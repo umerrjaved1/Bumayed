@@ -10,7 +10,12 @@ export async function SiteFooter() {
   const tb = await getTranslations("common");
   const tc = await getTranslations("categories");
   const th = await getTranslations("home");
-  const country = await selectedCountry();
+  let country: Awaited<ReturnType<typeof selectedCountry>> = "AE";
+  try {
+    country = await selectedCountry();
+  } catch (error) {
+    console.warn("Footer is showing without location data.", error);
+  }
   // Number plates are issued per UAE emirate, so only the UAE (or all of the GCC) lists them.
   const showPlates = country === undefined || country === "AE";
 

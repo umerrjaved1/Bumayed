@@ -92,17 +92,54 @@ export default async function HomePage({
   const tcommon = await getTranslations("common");
 
   // Public rows and counts come from a short-lived shared cache (see cache.ts).
-  const country = await selectedCountry();
-  // UAE keeps its own wording ("7 emirates"); every other view says GCC / regions.
-  const inUae = country === "AE";
-  const activeCountries = await getActiveCountryCodes();
-  const [{ featured, latest, popularMakes, counts }, session, regions] =
-    await Promise.all([
+  // If Postgres is down, still paint the homepage instead of a blank error.
+  let country: Awaited<ReturnType<typeof selectedCountry>> = "AE";
+  let activeCountries: Awaited<ReturnType<typeof getActiveCountryCodes>> = ["AE"];
+  let featured: Awaited<ReturnType<typeof getHomeData>>["featured"] = [];
+  let latest: Awaited<ReturnType<typeof getHomeData>>["latest"] = [];
+  let popularMakes: string[] = [];
+  let counts: Awaited<ReturnType<typeof getHomeData>>["counts"] = {
+    cars: 0,
+    motorcycles: 0,
+    boats: 0,
+    plates: 0,
+  };
+  let session: Awaited<ReturnType<typeof getSession>> = null;
+  let regions: Awaited<ReturnType<typeof getRegionsWithCities>> = [];
+  try {
+    country = await selectedCountry();
+    activeCountries = await getActiveCountryCodes();
+    const loaded = await Promise.all([
       getHomeData(country),
       getSession(),
       // Regions of the selected country for the search box (none for the whole GCC).
       country ? getRegionsWithCities(country) : Promise.resolve([]),
     ]);
+    featured = loaded[0].featured;
+    latest = loaded[0].latest;
+    popularMakes = loaded[0].popularMakes;
+    counts = loaded[0].counts;
+    session = loaded[1];
+    regions = loaded[2];
+  } catch (error) {
+    console.warn("Homepage is showing without live ads.", error);
+    regions = [
+      ["AUH", "Abu Dhabi", "أبوظبي"],
+      ["DXB", "Dubai", "دبي"],
+      ["SHJ", "Sharjah", "الشارقة"],
+      ["AJM", "Ajman", "عجمان"],
+      ["UAQ", "Umm Al Quwain", "أم القيوين"],
+      ["RAK", "Ras Al Khaimah", "رأس الخيمة"],
+      ["FUJ", "Fujairah", "الفجيرة"],
+    ].map(([code, nameEn, nameAr]) => ({
+      code,
+      nameEn,
+      nameAr,
+      cities: [],
+    }));
+  }
+  // UAE keeps its own wording ("7 emirates"); every other view says GCC / regions.
+  const inUae = country === "AE";
   const {
     cars: carCount,
     motorcycles: motoCount,
@@ -170,28 +207,21 @@ export default async function HomePage({
   return (
     <div className="overflow-x-clip">
       {/* ---------------- Hero ---------------- */}
-      <section className="relative isolate -mt-px overflow-hidden bg-ink text-ink-foreground">
+      <section className="relative isolate -mt-16 overflow-hidden bg-ink text-ink-foreground">
         <Image
           src={HERO_IMAGE}
           alt=""
           fill
           priority
           sizes="100vw"
-          className="-z-20 animate-ken-burns object-cover opacity-45"
+          className="-z-20 object-cover object-[72%_center] rtl:object-[28%_center]"
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/70 via-ink/80 to-ink" />
-        <div className="absolute inset-0 -z-10 bg-grid mask-fade-b opacity-60" />
-        {/* Ambient glows */}
-        <div
-          aria-hidden
-          className="absolute end-[-10%] -top-32 -z-10 size-[520px] animate-float rounded-full bg-accent/25 blur-[120px]"
-        />
-        <div
-          aria-hidden
-          className="absolute start-[-10%] -bottom-40 -z-10 size-[480px] rounded-full bg-primary/60 blur-[120px]"
-        />
+        {/* Dark on the copy side, open on the vehicle side. */}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink from-10% via-ink/75 via-[48%] to-ink/15 rtl:bg-gradient-to-l" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/20 to-ink/80" />
+        <div className="absolute inset-0 -z-10 bg-grid mask-fade-b opacity-30" />
 
-        <div className="mx-auto max-w-7xl px-4 pt-10 pb-14 sm:px-6 sm:pt-24 sm:pb-28 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 pt-28 pb-12 sm:px-6 sm:pt-32 sm:pb-16 lg:px-8">
           <div className="inline-flex animate-fade-up items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/85 backdrop-blur">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-pulse-ring rounded-full bg-success" />
@@ -201,11 +231,11 @@ export default async function HomePage({
           </div>
 
           <h1
-            className="mt-6 max-w-4xl animate-fade-up font-heading text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl lg:text-7xl"
+            className="mt-6 max-w-3xl animate-fade-up font-heading text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl lg:text-6xl"
             style={{ animationDelay: "80ms" }}
           >
-            {t("heroTitleLead")}{" "}
-            <span className="text-gradient-gold">{t("heroTitleAccent")}</span>
+            {t("heroTitleLead")}
+            <span className="block text-gradient-gold">{t("heroTitleAccent")}</span>
           </h1>
           <p
             className="mt-5 max-w-2xl animate-fade-up text-base text-white/70 sm:text-lg"
@@ -241,9 +271,12 @@ export default async function HomePage({
 
         {/* Stats strip */}
         <div className="border-t border-white/10 bg-white/[0.03] backdrop-blur">
-          <dl className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-white/10 px-4 sm:px-6 lg:px-8">
-            {stats.map((s) => (
-              <div key={s.label} className="px-2 py-5 text-center sm:py-6">
+          <dl className="mx-auto grid max-w-7xl grid-cols-3 px-4 sm:px-6 lg:px-8">
+            {stats.map((s, i) => (
+              <div
+                key={s.label}
+                className={`px-2 py-5 text-center sm:py-6 ${i > 0 ? "border-s border-white/10" : ""}`}
+              >
                 <dt className="sr-only">{s.label}</dt>
                 <dd className="font-heading text-2xl font-extrabold text-white sm:text-4xl">
                   <CountUp value={s.value} suffix={s.value > 10 ? "+" : ""} />
@@ -265,25 +298,15 @@ export default async function HomePage({
       />
 
       {/* ---------------- Categories (bento) ---------------- */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <SectionHeading
           title={t("browseCategories")}
           subtitle={t("categoriesSubtitle")}
         />
         <div className="mt-7 sm:mt-10">
-          <Rail className="sm:grid-cols-2 lg:grid-cols-5 lg:grid-rows-2">
+          <Rail className="sm:grid-cols-2 xl:grid-cols-4">
             {categories.map(({ key, href, icon, count }, i) => (
-              <Reveal
-                key={key}
-                delay={i * 110}
-                className={
-                  i === 0
-                    ? `${railItem} sm:col-span-2 lg:col-span-3 lg:row-span-2`
-                    : key === "plates"
-                      ? `${railItem} sm:col-span-2 lg:col-span-5`
-                      : `${railItem} lg:col-span-2`
-                }
-              >
+              <Reveal key={key} delay={i * 90} className={railItem}>
                 <CategoryCard
                   href={href}
                   icon={icon}
@@ -296,20 +319,14 @@ export default async function HomePage({
                         emirate="DXB"
                         code="A"
                         number="7"
-                        size="lg"
+                        size="sm"
                         label=""
                       />
                     ) : undefined
                   }
                   countLabel={t("adsCount", { count })}
                   ctaLabel={t("explore")}
-                  className={
-                    i === 0
-                      ? "h-full min-h-[22rem] sm:min-h-80 lg:min-h-[32rem]"
-                      : key === "plates"
-                        ? "h-full min-h-[18rem] sm:min-h-64"
-                        : "h-full min-h-[22rem] sm:min-h-72"
-                  }
+                  className="h-full min-h-64 sm:min-h-72"
                 />
               </Reveal>
             ))}

@@ -48,6 +48,7 @@ export function LanguageSwitcher() {
       lang={target}
       className={cn(
         "inline-flex h-10 items-center gap-1.5 rounded-full border bg-background/60 px-3.5 text-sm font-semibold transition-all hover:border-accent hover:bg-accent/10 active:scale-95 disabled:opacity-60 md:h-9",
+        "group-data-[overlay]/header:border-white/25 group-data-[overlay]/header:bg-white/10 group-data-[overlay]/header:text-white group-data-[overlay]/header:hover:bg-white/20",
       )}
     >
       {isPending ? (

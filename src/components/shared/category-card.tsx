@@ -52,7 +52,7 @@ export function CategoryCard({
       {visual && (
         <div
           aria-hidden
-          className="absolute inset-x-0 top-[28%] -z-[5] flex justify-center transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-105 lg:top-[22%] lg:justify-end lg:pe-16"
+          className="absolute inset-x-0 top-16 -z-[5] flex justify-center px-4 transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-105"
         >
           {visual}
         </div>
@@ -70,10 +70,12 @@ export function CategoryCard({
       </div>
 
       <div className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-1">
-        <h3 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
+        <h3 className="font-heading text-2xl font-bold tracking-tight">
           {title}
         </h3>
-        <p className="mt-2 max-w-sm text-sm text-white/75">{description}</p>
+        <p className="mt-1.5 line-clamp-2 max-w-sm text-sm text-white/75">
+          {description}
+        </p>
         {ctaLabel && (
           <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent">
             {ctaLabel}

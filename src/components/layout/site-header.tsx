@@ -20,11 +20,18 @@ export async function SiteHeader() {
   const tn = await getTranslations("nav");
   const td = await getTranslations("dashboard");
   const tauth = await getTranslations("auth");
-  const [session, countries, selected] = await Promise.all([
-    getSession(),
-    getActiveCountryCodes(),
-    selectedCountry(),
-  ]);
+  let session: Awaited<ReturnType<typeof getSession>> = null;
+  let countries: Awaited<ReturnType<typeof getActiveCountryCodes>> = [];
+  let selected: Awaited<ReturnType<typeof selectedCountry>> = "AE";
+  try {
+    [session, countries, selected] = await Promise.all([
+      getSession(),
+      getActiveCountryCodes(),
+      selectedCountry(),
+    ]);
+  } catch (error) {
+    console.warn("Header is showing without location data.", error);
+  }
 
   const role = session?.user?.role;
   const accountHref =
@@ -82,10 +89,10 @@ export async function SiteHeader() {
         >
           <BrandMark />
           <span className="flex flex-col leading-none">
-            <span className="font-heading text-lg font-extrabold tracking-tight text-foreground">
+            <span className="font-heading text-lg font-extrabold tracking-tight text-foreground group-data-[overlay]/header:text-white">
               {t("brand")}
             </span>
-            <span className="hidden text-[0.65rem] font-medium tracking-wide text-muted-foreground uppercase sm:block">
+            <span className="hidden text-[0.65rem] font-medium tracking-wide text-muted-foreground uppercase group-data-[overlay]/header:text-white/70 sm:block">
               {t("tagline")}
             </span>
           </span>
@@ -110,7 +117,7 @@ export async function SiteHeader() {
           <LanguageSwitcher />
           <Button
             variant="ghost"
-            className="hidden h-9 rounded-full px-3.5 sm:inline-flex"
+            className="hidden h-9 rounded-full px-3.5 group-data-[overlay]/header:text-white group-data-[overlay]/header:hover:bg-white/10 sm:inline-flex"
             render={<Link href={session?.user ? accountHref : "/auth/login"} />}
           >
             <UserRound className="size-4" aria-hidden />

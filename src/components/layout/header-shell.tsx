@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
- * Sticky header frame that turns from airy to compact glass once the page
- * scrolls, and shows a thin gold progress line for reading position.
+ * Sticky header. On the homepage it sits transparent over the photo until
+ * the page scrolls, then turns to compact glass. A thin gold line shows
+ * reading position.
  */
 export function HeaderShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
 
@@ -30,14 +34,19 @@ export function HeaderShell({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const overlay = onHome && !scrolled;
+
   return (
     <header
+      data-overlay={overlay || undefined}
       data-scrolled={scrolled || undefined}
       className={cn(
-        "group/header sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-500",
-        scrolled
-          ? "glass border-border/60 shadow-[0_8px_30px_-12px_oklch(0.2_0.04_258/0.18)]"
-          : "border-transparent bg-background",
+        "group/header sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow,color] duration-500",
+        overlay
+          ? "border-transparent bg-transparent text-white"
+          : scrolled
+            ? "glass border-border/60 text-foreground shadow-[0_8px_30px_-12px_oklch(0.2_0.04_258/0.18)]"
+            : "border-transparent bg-background text-foreground",
       )}
     >
       {children}

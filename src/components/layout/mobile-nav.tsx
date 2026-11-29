@@ -105,7 +105,7 @@ export function MobileNav({
           <Button
             variant="ghost"
             size="icon"
-            className="size-10 rounded-full md:hidden"
+            className="size-10 rounded-full group-data-[overlay]/header:text-white group-data-[overlay]/header:hover:bg-white/10 md:hidden"
             aria-label="Menu"
           />
         }
