@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   ChevronDown,
+  Bell,
   Heart,
   LayoutDashboard,
   LayoutList,
@@ -31,6 +32,7 @@ export type AccountMenuProps = {
     home: string;
     myListings: string;
     favorites: string;
+    notifications: string;
     signOut: string;
   };
 };
@@ -107,6 +109,13 @@ export function AccountMenu({
         >
           <Heart aria-hidden />
           {labels.favorites}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="min-h-9"
+          render={<Link href="/dashboard/notifications" />}
+        >
+          <Bell aria-hidden />
+          {labels.notifications}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

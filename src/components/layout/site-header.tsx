@@ -11,6 +11,8 @@ import { HeaderShell } from "@/components/layout/header-shell";
 import { NavLink } from "@/components/layout/nav-link";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { AccountMenu } from "@/components/layout/account-menu";
+import { NotificationBell } from "@/components/layout/notification-bell";
+import { countUnread } from "@/modules/notifications/service";
 import {
   MobileNav,
   type MobileNavAccount,
@@ -32,6 +34,16 @@ export async function SiteHeader() {
     ]);
   } catch (error) {
     console.warn("Header is showing without location data.", error);
+  }
+
+  // Unread notices for the bell; a failed count just hides the badge.
+  let unread = 0;
+  if (session?.user?.id) {
+    try {
+      unread = await countUnread(session.user.id);
+    } catch (error) {
+      console.warn("Header is showing without the unread count.", error);
+    }
   }
 
   const role = session?.user?.role;
@@ -116,6 +128,12 @@ export async function SiteHeader() {
             <CountrySwitcher countries={countries} selected={selected} />
           </div>
           <LanguageSwitcher />
+          {session?.user && (
+            <NotificationBell
+              count={unread}
+              label={td("notificationsUnread", { count: unread })}
+            />
+          )}
           {session?.user ? (
             <AccountMenu
               name={session.user.name ?? td("account")}
@@ -131,6 +149,7 @@ export async function SiteHeader() {
                       : td("title"),
                 myListings: td("listings"),
                 favorites: td("favoritesNav"),
+                notifications: td("notificationsNav"),
                 signOut: td("signOut"),
               }}
             />

@@ -451,7 +451,9 @@
     "notificationsEmpty": "No notifications yet. We will let you know when something happens with your ads.",
     "listingsEmptyTitle": "You have no ads yet",
     "listingsEmptyBody": "Post your first ad in a few minutes — it is free to list.",
-    "markRead": "Mark read"
+    "markRead": "Mark read",
+    "unread": "Unread",
+    "notificationsUnread": "{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}"
   },
   "admin": {
     "eyebrow": "BuMayed ops",

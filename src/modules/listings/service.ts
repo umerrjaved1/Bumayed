@@ -164,7 +164,10 @@ export async function transitionListing(input: {
     input.to === ListingStatus.PENDING ||
     input.to === ListingStatus.REJECTED ||
     input.to === ListingStatus.EXPIRED ||
-    (input.to === ListingStatus.ACTIVE && input.actor === "moderator");
+    // Moderator decisions on someone's ad: approval and removal. A seller
+    // removing or un-pausing their own ad needs no notice.
+    (input.to === ListingStatus.ACTIVE && input.actor === "moderator") ||
+    (input.to === ListingStatus.REMOVED && input.actor === "moderator");
   if (notifies) {
     const cycleAt =
       input.to === ListingStatus.PENDING
@@ -173,14 +176,18 @@ export async function transitionListing(input: {
           ? updated.approvedAt
           : input.to === ListingStatus.REJECTED
             ? updated.rejectedAt
-            : updated.expiresAt;
+            : input.to === ListingStatus.REMOVED
+              ? updated.removedAt
+              : updated.expiresAt;
     const { notifyListingEvent } =
       await import("@/modules/notifications/events");
     await notifyListingEvent({
       sellerId: updated.sellerId,
       listingId: updated.id,
+      slug: updated.slug,
       title: updated.title,
-      status: input.to as "PENDING" | "ACTIVE" | "REJECTED" | "EXPIRED",
+      status: input.to as
+        "PENDING" | "ACTIVE" | "REJECTED" | "REMOVED" | "EXPIRED",
       reason: input.rejectionReason,
       cycleAt,
     }).catch((err) => console.error("listing notification", err));

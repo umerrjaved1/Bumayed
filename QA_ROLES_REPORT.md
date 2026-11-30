@@ -83,7 +83,8 @@ authorized roles get 404, so no data changes.
    capability exists (`admin.admins.manage`), but there's no screen for it.
 3. **Catalog, Locations and Commercial pages are read-only** although the
    capability is called "manage". Packages can only be created through the API.
-4. **Remove needs no reason** on the server (Reject does). Consider requiring one
+4. **Remove needs no reason** on the server (Reject does). The seller is now notified
+   of a removal, but only with a generic explanation. Consider requiring one
    so the seller and the audit log have context.
 5. **Audit log shows raw IDs** (`User:1eaa2d70`) instead of names, and no before/after
    in the list view (the data is stored in metadata).
@@ -96,9 +97,44 @@ authorized roles get 404, so no data changes.
    fired, to avoid creating data; their authorization was confirmed in code and by the
    403s for other roles.
 
-## 6. Test data
+## 6. Seller notifications for moderation decisions
+
+Sellers are now clearly told when an admin or moderator acts on their ad.
+
+| Event | In-app (bell + inbox) | Email | Opens |
+|---|---|---|---|
+| Approved | "Your ad is live: {title}" | ✅ | the live ad |
+| Rejected | "Your ad was not approved: {title}" + "Reason: …" | ✅ | the ad preview (owner sees a "not approved" banner; guests get 404) |
+| Removed by a moderator (new) | "Your ad was removed: {title}" | ✅ | My listings |
+| Submitted / expiring / expired | Clear wording instead of "Status: PENDING" | ✅ | the ad |
+
+- Every notice is in English and Arabic. The status words like "ACTIVE" no longer appear in either.
+- **Header bell** with an unread count for every signed-in role (phone and desktop),
+  plus a Notifications item in the account menu. Opening a notice marks it read
+  and the count updates.
+- **Emails** include the link and the Arabic text under the English.
+- A seller removing their own ad, or re-activating it, sends nothing.
+- Removals reuse the existing "rejected" notification type and preference toggle,
+  marked `status: REMOVED`, so no database schema change was needed.
+
+Verified end to end on local data: the moderator approved, rejected and removed one ad each.
+The seller's bell went from 1 to 4 (en and ar), the inbox showed all three with the right
+text and icons, the dev email log showed all three emails, and clicking the rejected
+notice opened the ad preview and dropped the count to 3. Unit tests cover the wording,
+links and email text (120 tests pass).
+
+Still open:
+- **No seller edit screen exists**, so a rejected seller can read the reason but can't
+  fix and resubmit the ad in the UI. The lifecycle allows REJECTED → DRAFT → PENDING,
+  but there's no page for it.
+- The ad preview banner says "not approved" but doesn't repeat the reason (it's in the notice).
+- Sellers who signed up with a phone only get the in-app notice; SMS/WhatsApp is deferred.
+- Notices created before this change keep their old wording.
+
+## 7. Test data
+
 
 All QA changes to the local database were reversed: `seller.dev` reactivated,
-`bulk-boats-01` set back to PENDING, login rate-limit rows cleared. The two audit
-entries (`user.status_change`, `listing.reject`) and the seller notification
-from the test remain in the local database as evidence.
+`bulk-boats-01`, `bulk-cars-01` and `bulk-cars-16` set back to PENDING with their
+original dates, login rate-limit rows cleared. The audit
+entries and seller notifications from the tests remain in the local database as evidence.

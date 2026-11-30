@@ -1,0 +1,61 @@
+import { describe, expect, it, vi } from "vitest";
+
+// Pure helpers only: keep the database and email modules out of the test.
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/email", () => ({ sendEmail: vi.fn() }));
+vi.mock("@/modules/listings/invalidate", () => ({
+  invalidatePublicListings: vi.fn(),
+}));
+
+const { listingEventCopy, listingEventHref } = await import("./events");
+const { emailText } = await import("./service");
+
+describe("listing notification copy", () => {
+  it("says plainly that an approved ad is live, in both languages", () => {
+    const c = listingEventCopy("ACTIVE", "Toyota Camry 2021");
+    expect(c.titleEn).toBe("Your ad is live: Toyota Camry 2021");
+    expect(c.titleAr).toContain("Toyota Camry 2021");
+    expect(c.bodyEn).not.toMatch(/ACTIVE/);
+    expect(c.bodyAr).not.toMatch(/ACTIVE/);
+  });
+
+  it("includes the moderator's reason when an ad is rejected", () => {
+    const c = listingEventCopy("REJECTED", "BMW X5", "Photos are blurry");
+    expect(c.titleEn).toBe("Your ad was not approved: BMW X5");
+    expect(c.bodyEn).toBe("Reason: Photos are blurry");
+    expect(c.bodyAr).toBe("السبب: Photos are blurry");
+  });
+
+  it("has a removal message, with or without a reason", () => {
+    expect(listingEventCopy("REMOVED", "Ad").titleEn).toBe(
+      "Your ad was removed: Ad",
+    );
+    expect(listingEventCopy("REMOVED", "Ad", "Duplicate").bodyEn).toContain(
+      "Reason: Duplicate",
+    );
+  });
+
+  it("links to the ad, or to My listings when the ad is gone", () => {
+    expect(listingEventHref("ACTIVE", "toyota-1")).toBe("/listings/toyota-1");
+    expect(listingEventHref("REJECTED", "toyota-1")).toBe("/listings/toyota-1");
+    expect(listingEventHref("REMOVED", "toyota-1")).toBe("/dashboard/listings");
+    expect(listingEventHref("ACTIVE", null)).toBe("/dashboard/listings");
+  });
+});
+
+describe("notification email", () => {
+  it("contains English, the links and Arabic", () => {
+    const text = emailText(listingEventCopy("ACTIVE", "Ad"), {
+      href: "/listings/ad-1",
+    });
+    expect(text).toContain("approved");
+    expect(text).toMatch(/Open: https?:\/\/\S+\/en\/listings\/ad-1/);
+    expect(text).toMatch(/\/ar\/listings\/ad-1/);
+    expect(text).toContain("إعلانك منشور الآن");
+  });
+
+  it("omits link lines when there is nothing to open", () => {
+    const text = emailText(listingEventCopy("ACTIVE", "Ad"), {});
+    expect(text).not.toContain("Open:");
+  });
+});

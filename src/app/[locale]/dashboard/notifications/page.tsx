@@ -7,6 +7,25 @@ import { listInbox } from "@/modules/notifications/service";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Link and status stored with the notification. Older listing notices only
+ * kept listingId/status: they open My listings.
+ */
+function linkOf(data: unknown): { href: string | null; status: string | null } {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { href: null, status: null };
+  }
+  const d = data as Record<string, unknown>;
+  const status = typeof d.status === "string" ? d.status : null;
+  const href =
+    typeof d.href === "string" && d.href.startsWith("/")
+      ? d.href
+      : typeof d.listingId === "string"
+        ? "/dashboard/listings"
+        : null;
+  return { href, status };
+}
+
 export default async function NotificationsPage({
   params,
 }: {
@@ -26,10 +45,10 @@ export default async function NotificationsPage({
   return (
     <div>
       <PageHeader
-        title={current === "ar" ? "الإشعارات" : "Notifications"}
+        title={tdash("notificationsNav")}
         breadcrumb={[
           { label: tdash("title"), href: "/dashboard" },
-          { label: current === "ar" ? "الإشعارات" : "Notifications" },
+          { label: tdash("notificationsNav") },
         ]}
       />
       <div className="container-page max-w-3xl py-8 sm:py-10">
@@ -41,6 +60,7 @@ export default async function NotificationsPage({
               body: current === "ar" ? n.bodyAr : n.bodyEn,
               read: !!n.readAt,
               createdAt: n.createdAt.toISOString(),
+              ...linkOf(n.data),
             }))}
           />
         </div>

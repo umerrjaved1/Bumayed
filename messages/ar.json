@@ -451,7 +451,9 @@
     "notificationsEmpty": "لا توجد إشعارات بعد. سنبلغك عند حدوث أي جديد في إعلاناتك.",
     "listingsEmptyTitle": "ليس لديك إعلانات بعد",
     "listingsEmptyBody": "انشر إعلانك الأول خلال دقائق — النشر مجاني.",
-    "markRead": "تمييز كمقروء"
+    "markRead": "تمييز كمقروء",
+    "unread": "غير مقروء",
+    "notificationsUnread": "{count, plural, =0 {الإشعارات} other {الإشعارات، # غير مقروءة}}"
   },
   "admin": {
     "eyebrow": "تشغيل بوماید",

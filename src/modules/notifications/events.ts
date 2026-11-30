@@ -1,16 +1,98 @@
 import { invalidatePublicListings } from "@/modules/listings/invalidate";
-import { ListingStatus, NotificationType, PromotionStatus } from "@/generated/prisma/client";
+import {
+  ListingStatus,
+  NotificationType,
+  PromotionStatus,
+} from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { assertTransition } from "@/modules/listings/lifecycle";
 import { notify } from "./service";
 
 const SOON_MS = 3 * 24 * 60 * 60 * 1000;
 
+export type ListingEventStatus =
+  "PENDING" | "ACTIVE" | "REJECTED" | "REMOVED" | "EXPIRED" | "EXPIRY_SOON";
+
+/**
+ * Seller-facing wording for each ad status change, in both languages. Kept
+ * pure (no I/O) so it can be unit-tested. `title` is the ad title.
+ */
+export function listingEventCopy(
+  status: ListingEventStatus,
+  title: string,
+  reason?: string | null,
+) {
+  const why = reason?.trim();
+  switch (status) {
+    case "ACTIVE":
+      return {
+        titleEn: `Your ad is live: ${title}`,
+        titleAr: `إعلانك منشور الآن: ${title}`,
+        bodyEn: "Good news: your ad was approved and buyers can now see it.",
+        bodyAr: "أخبار سارة: تمت الموافقة على إعلانك وأصبح ظاهراً للمشترين.",
+      };
+    case "REJECTED":
+      return {
+        titleEn: `Your ad was not approved: ${title}`,
+        titleAr: `لم تتم الموافقة على إعلانك: ${title}`,
+        bodyEn: why ? `Reason: ${why}` : "Our team could not approve this ad.",
+        bodyAr: why
+          ? `السبب: ${why}`
+          : "لم يتمكن فريقنا من الموافقة على هذا الإعلان.",
+      };
+    case "REMOVED":
+      return {
+        titleEn: `Your ad was removed: ${title}`,
+        titleAr: `تمت إزالة إعلانك: ${title}`,
+        bodyEn: why
+          ? `Our team removed this ad. Reason: ${why}`
+          : "Our team removed this ad because it does not meet our listing rules.",
+        bodyAr: why
+          ? `أزال فريقنا هذا الإعلان. السبب: ${why}`
+          : "أزال فريقنا هذا الإعلان لأنه لا يتوافق مع قواعد النشر.",
+      };
+    case "PENDING":
+      return {
+        titleEn: `Ad submitted for review: ${title}`,
+        titleAr: `تم إرسال الإعلان للمراجعة: ${title}`,
+        bodyEn: "We will let you know as soon as a moderator has reviewed it.",
+        bodyAr: "سنخبرك فور مراجعته من قبل المشرف.",
+      };
+    case "EXPIRY_SOON":
+      return {
+        titleEn: `Your ad expires soon: ${title}`,
+        titleAr: `إعلانك ينتهي قريباً: ${title}`,
+        bodyEn: "Renew it from My listings to keep it visible to buyers.",
+        bodyAr: "جدّده من صفحة إعلاناتي ليبقى ظاهراً للمشترين.",
+      };
+    case "EXPIRED":
+      return {
+        titleEn: `Your ad has expired: ${title}`,
+        titleAr: `انتهت صلاحية إعلانك: ${title}`,
+        bodyEn: "It is no longer shown to buyers. Renew it from My listings.",
+        bodyAr: "لم يعد ظاهراً للمشترين. جدّده من صفحة إعلاناتي.",
+      };
+  }
+}
+
+/**
+ * Where a listing notification should take the seller. The ad page shows
+ * owners a preview (with a "rejected" / "pending" banner) even when it is not public.
+ */
+export function listingEventHref(
+  status: ListingEventStatus,
+  slug?: string | null,
+) {
+  if (status === "REMOVED" || !slug) return "/dashboard/listings";
+  return `/listings/${slug}`;
+}
+
 export async function notifyListingEvent(input: {
   sellerId: string;
   listingId: string;
+  slug?: string | null;
   title: string;
-  status: "PENDING" | "ACTIVE" | "REJECTED" | "EXPIRED" | "EXPIRY_SOON";
+  status: ListingEventStatus;
   reason?: string | null;
   /**
    * When this cycle started (submittedAt, approvedAt, rejectedAt or expiresAt).
@@ -23,25 +105,27 @@ export async function notifyListingEvent(input: {
     PENDING: NotificationType.LISTING_SUBMITTED,
     ACTIVE: NotificationType.LISTING_APPROVED,
     REJECTED: NotificationType.LISTING_REJECTED,
+    // No separate enum value (that would need a schema change): a removal is
+    // delivered with the "rejected" preferences and marked by data.status.
+    REMOVED: NotificationType.LISTING_REJECTED,
     EXPIRED: NotificationType.LISTING_EXPIRED,
     EXPIRY_SOON: NotificationType.LISTING_EXPIRY_SOON,
   } as const;
   const type = map[input.status];
-  const reason = input.reason ? ` ${input.reason}` : "";
+  const href = listingEventHref(input.status, input.slug);
   return notify({
     userId: input.sellerId,
     type,
     dedupKey: `${type}:${input.listingId}:${input.status === "EXPIRY_SOON" ? "soon" : input.status}:${input.cycleAt?.toISOString() ?? "-"}`,
-    copy: {
-      titleEn: `Listing update: ${input.title}`,
-      titleAr: `تحديث الإعلان: ${input.title}`,
-      bodyEn: `Status: ${input.status}.${reason}`,
-      bodyAr: `الحالة: ${input.status}.${reason}`,
+    copy: listingEventCopy(input.status, input.title, input.reason),
+    data: {
+      listingId: input.listingId,
+      status: input.status,
+      href,
+      ...(input.slug ? { slug: input.slug } : {}),
     },
-    data: { listingId: input.listingId, status: input.status },
   });
 }
-
 export async function notifyPaymentResult(input: {
   userId: string;
   paymentId: string;
@@ -70,13 +154,20 @@ export async function sweepExpiryNotifications(now = new Date()) {
       status: ListingStatus.ACTIVE,
       expiresAt: { gt: now, lte: soon },
     },
-    select: { id: true, sellerId: true, title: true, expiresAt: true },
+    select: {
+      id: true,
+      slug: true,
+      sellerId: true,
+      title: true,
+      expiresAt: true,
+    },
     take: 100,
   });
   for (const row of expiring) {
     await notifyListingEvent({
       sellerId: row.sellerId,
       listingId: row.id,
+      slug: row.slug,
       title: row.title,
       status: "EXPIRY_SOON",
       cycleAt: row.expiresAt,
@@ -85,7 +176,14 @@ export async function sweepExpiryNotifications(now = new Date()) {
 
   const expired = await prisma.listing.findMany({
     where: { status: ListingStatus.ACTIVE, expiresAt: { lte: now } },
-    select: { id: true, sellerId: true, title: true, status: true, expiresAt: true },
+    select: {
+      id: true,
+      slug: true,
+      sellerId: true,
+      title: true,
+      status: true,
+      expiresAt: true,
+    },
     take: 100,
   });
   for (const row of expired) {
@@ -98,6 +196,7 @@ export async function sweepExpiryNotifications(now = new Date()) {
     await notifyListingEvent({
       sellerId: row.sellerId,
       listingId: row.id,
+      slug: row.slug,
       title: row.title,
       status: "EXPIRED",
       cycleAt: row.expiresAt,
@@ -159,7 +258,9 @@ async function backfillMissingExpiry(now: Date): Promise<number> {
   });
   for (const row of rows) {
     const from = (row.approvedAt ?? row.createdAt).getTime();
-    const expiresAt = new Date(Math.max(from + RUN_MS, now.getTime() + GRACE_MS));
+    const expiresAt = new Date(
+      Math.max(from + RUN_MS, now.getTime() + GRACE_MS),
+    );
     await prisma.listing.update({ where: { id: row.id }, data: { expiresAt } });
   }
   return rows.length;
