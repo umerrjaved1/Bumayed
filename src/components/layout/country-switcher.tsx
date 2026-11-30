@@ -97,8 +97,8 @@ export function CountrySwitcher({
             aria-checked={active === o.value}
             onClick={() => choose(o.value)}
             className={cn(
-              "flex min-h-12 items-center gap-3 rounded-2xl px-3 text-start text-[0.95rem] font-medium transition-colors active:scale-[0.98]",
-              active === o.value ? "bg-accent/10" : "hover:bg-muted",
+              "flex min-h-12 items-center gap-3 rounded-lg px-3 text-start text-[0.95rem] font-medium transition-colors",
+              active === o.value ? "bg-muted font-semibold" : "hover:bg-muted",
             )}
           >
             <span className="flex-1">
@@ -109,7 +109,7 @@ export function CountrySwitcher({
                 </span>
               )}
             </span>
-            {active === o.value && <Check className="size-4 text-accent" aria-hidden />}
+            {active === o.value && <Check className="size-4 text-primary" aria-hidden />}
           </button>
         ))}
       </div>
@@ -121,15 +121,15 @@ export function CountrySwitcher({
       <DropdownMenuTrigger
         aria-label={`${t("change")}: ${currentLabel}`}
         disabled={pending}
-        className="inline-flex h-10 items-center gap-1.5 rounded-full border bg-background/60 px-3.5 text-sm font-semibold transition-all hover:border-accent hover:bg-accent/10 active:scale-95 disabled:opacity-60 group-data-[overlay]/header:border-white/25 group-data-[overlay]/header:bg-white/10 group-data-[overlay]/header:text-white group-data-[overlay]/header:hover:bg-white/20 md:h-9"
+        className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-60 md:h-9"
       >
         {pending ? (
           <Loader2 className="size-4 animate-spin" aria-hidden />
         ) : (
-          <Globe className="size-4 text-accent" aria-hidden />
+          <Globe className="size-4 text-muted-foreground" aria-hidden />
         )}
         {currentLabel}
-        <ChevronDown className="size-3.5 text-muted-foreground group-data-[overlay]/header:text-white/70" aria-hidden />
+        <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-52">
         {options.map((o) => (
@@ -142,7 +142,7 @@ export function CountrySwitcher({
             {o.sub && (
               <span className="text-xs text-muted-foreground">{o.sub}</span>
             )}
-            {active === o.value && <Check className="size-4 text-accent" aria-hidden />}
+            {active === o.value && <Check className="size-4 text-primary" aria-hidden />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

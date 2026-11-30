@@ -34,7 +34,7 @@ export default async function ForgotPasswordPage({
       subtitle={emailAvailable ? t("forgotSubtitle") : undefined}
       icon={
         emailAvailable ? undefined : (
-          <span className="grid size-14 place-items-center rounded-2xl bg-accent/15 text-accent">
+          <span className="grid size-14 place-items-center rounded-full bg-warning/15 text-accent-strong">
             <MailX className="size-7" aria-hidden />
           </span>
         )

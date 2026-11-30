@@ -48,7 +48,7 @@ export function VerifyResult({
       <AuthShell
         title={t("verifyDoneTitle")}
         icon={
-          <span className="grid size-14 place-items-center rounded-2xl bg-success/15 text-success">
+          <span className="grid size-14 place-items-center rounded-full bg-success/15 text-success">
             <CheckCircle2 className="size-8 animate-in zoom-in-50 duration-500" aria-hidden />
           </span>
         }
@@ -64,7 +64,7 @@ export function VerifyResult({
         </div>
         <Button
           variant="accent"
-          className="mt-6 h-12 w-full rounded-xl text-base font-semibold"
+          className="mt-6 h-12 w-full text-base"
           render={<Link href={next} />}
         >
           {signedIn ? t("goDashboard") : t("continueNow")}
@@ -77,7 +77,7 @@ export function VerifyResult({
     <AuthShell
       title={t("verifyFailedTitle")}
       icon={
-        <span className="grid size-14 place-items-center rounded-2xl bg-destructive/10 text-destructive">
+        <span className="grid size-14 place-items-center rounded-full bg-destructive/10 text-destructive">
           <MailX className="size-7" aria-hidden />
         </span>
       }
@@ -96,7 +96,7 @@ export function VerifyResult({
         ) : (
           <Button
             variant="accent"
-            className="h-12 w-full rounded-xl font-semibold"
+            className="h-12 w-full text-base"
             render={<Link href="/auth/login" />}
           >
             {t("backToLogin")}

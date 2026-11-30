@@ -78,7 +78,7 @@ export function ListingGallery({
 
   return (
     <div>
-      <div className="group relative -mx-4 overflow-hidden bg-muted sm:mx-0 sm:rounded-2xl">
+      <div className="group relative -mx-4 overflow-hidden bg-muted sm:mx-0 sm:rounded-xl">
         <div
           ref={track}
           className="flex aspect-[4/3] snap-x sm:aspect-[16/10] snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden"
@@ -112,7 +112,7 @@ export function ListingGallery({
         </div>
 
         {badges && (
-          <div className="pointer-events-none absolute start-3 bottom-8 flex gap-1.5 sm:top-3 sm:bottom-auto">
+          <div className="pointer-events-none absolute start-3 bottom-3 flex gap-1.5 sm:top-3 sm:bottom-auto">
             {badges}
           </div>
         )}
@@ -123,7 +123,7 @@ export function ListingGallery({
               type="button"
               onClick={() => go(index - 1)}
               aria-label={t("prevPhoto")}
-              className="absolute start-3 top-1/2 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 shadow-md transition-opacity hover:bg-background sm:flex sm:opacity-0 sm:group-hover:opacity-100"
+              className="absolute start-3 top-1/2 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/95 shadow-raised transition-colors hover:bg-background sm:flex"
             >
               <ChevronLeft className="size-5 rtl:rotate-180" aria-hidden />
             </button>
@@ -131,33 +131,31 @@ export function ListingGallery({
               type="button"
               onClick={() => go(index + 1)}
               aria-label={t("nextPhoto")}
-              className="absolute end-3 top-1/2 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 shadow-md transition-opacity hover:bg-background sm:flex sm:opacity-0 sm:group-hover:opacity-100"
+              className="absolute end-3 top-1/2 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/95 shadow-raised transition-colors hover:bg-background sm:flex"
             >
               <ChevronRight className="size-5 rtl:rotate-180" aria-hidden />
             </button>
           </>
         )}
 
-        {/* Bottom fade so the dots and counter stay readable on bright photos */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 to-transparent sm:hidden" />
 
         {count > 1 && (
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-9 flex justify-center gap-1.5 sm:hidden"
+            className="pointer-events-none absolute inset-x-0 bottom-3.5 flex justify-center gap-1.5 sm:hidden"
             aria-hidden
           >
             {photos.slice(0, 10).map((src, i) => (
               <span
                 key={src}
-                className={`h-1.5 rounded-full shadow-sm transition-all duration-500 ease-[var(--ease-spring)] ${
-                  i === Math.min(index, 9) ? "w-5 bg-white" : "w-1.5 bg-white/55"
+                className={`h-1.5 rounded-full shadow-[0_0_2px_rgba(0,0,0,0.5)] transition-all duration-300 ${
+                  i === Math.min(index, 9) ? "w-4 bg-white" : "w-1.5 bg-white/60"
                 }`}
               />
             ))}
           </div>
         )}
 
-        <div className="pointer-events-none absolute end-3 bottom-8 flex items-center gap-1.5 rounded-full bg-black/55 sm:bottom-3 px-2.5 py-1 text-xs font-medium text-white tabular-nums backdrop-blur-sm">
+        <div className="pointer-events-none absolute end-3 bottom-3 flex items-center gap-1.5 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white tabular-nums">
           <Expand className="size-3.5" aria-hidden />
           <span dir="ltr">
             {index + 1} / {count}
@@ -166,7 +164,7 @@ export function ListingGallery({
       </div>
 
       {count > 1 && (
-        <div className="mt-2 hidden [scrollbar-width:none] gap-2 overflow-x-auto pb-1 sm:flex">
+        <div className="mt-3 hidden [scrollbar-width:none] gap-2 overflow-x-auto pb-1 sm:flex">
           {photos.map((src, i) => (
             <button
               key={src}
@@ -174,10 +172,10 @@ export function ListingGallery({
               onClick={() => go(i)}
               aria-label={t("openPhoto", { n: i + 1, total: count })}
               aria-current={i === index}
-              className={`relative aspect-video w-20 shrink-0 overflow-hidden rounded-md border-2 transition sm:w-24 ${
+              className={`relative aspect-[4/3] w-20 shrink-0 overflow-hidden rounded-md ring-2 ring-offset-2 transition sm:w-24 ${
                 i === index
-                  ? "border-accent"
-                  : "border-transparent opacity-70 hover:opacity-100"
+                  ? "ring-primary"
+                  : "ring-transparent opacity-75 hover:opacity-100"
               }`}
             >
               <Image

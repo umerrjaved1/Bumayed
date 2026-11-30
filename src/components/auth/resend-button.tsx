@@ -80,7 +80,7 @@ export function ResendButton({
         variant={variant}
         onClick={resend}
         disabled={state === "sending" || waiting || !identifier}
-        className="h-11 w-full rounded-xl font-semibold"
+        className="h-11 w-full"
       >
         {state === "sending" ? (
           <Loader2 className="size-4 animate-spin" aria-hidden />

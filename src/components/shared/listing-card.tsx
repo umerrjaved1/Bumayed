@@ -3,18 +3,14 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  ArrowUpRight,
-  Calendar,
+  BadgeCheck,
   Camera,
   Car,
   CircleGauge,
-  Gauge,
   Hash,
   Heart,
   MapPin,
   Ship,
-  Sparkles,
-  Zap,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { PriceDisplay } from "@/components/shared/price-display";
@@ -56,7 +52,10 @@ export type ListingCardData = Partial<
     | "plateCode"
     | "plateNumber"
     | "plateType"
-  >;
+  > & {
+    /** Only the seller type is read; saved "Recently viewed" entries omit it. */
+    seller?: Pick<ListingPublicDto["seller"], "type">;
+  };
 
 /** Heart on the card photo: save without opening the ad. */
 function SaveHeart({ listingId, title }: { listingId: string; title: string }) {
@@ -72,18 +71,12 @@ function SaveHeart({ listingId, title }: { listingId: string; title: string }) {
       aria-pressed={on}
       aria-label={`${on ? t("remove") : t("add")}: ${title}`}
       className={cn(
-        "absolute end-3 top-3 z-10 grid size-10 place-items-center rounded-full shadow-md backdrop-blur transition-all duration-300 active:scale-90",
-        on
-          ? "bg-white text-destructive"
-          : "bg-black/35 text-white hover:bg-black/55",
+        "absolute end-2.5 top-2.5 z-10 grid size-9 place-items-center rounded-full bg-white/95 shadow-xs transition-colors hover:bg-white disabled:opacity-60",
+        on ? "text-destructive" : "text-foreground/80 hover:text-foreground",
       )}
     >
       <Heart
-        key={on ? "on" : "off"}
-        className={cn(
-          "size-[1.15rem]",
-          on && "animate-in fill-current duration-300 zoom-in-50",
-        )}
+        className={cn("size-[1.1rem]", on && "fill-current")}
         aria-hidden
       />
     </button>
@@ -100,6 +93,7 @@ export function ListingCard({
   const t = useTranslations("listing");
   const te = useTranslations("emirates");
   const tp = useTranslations("plates");
+  const tf = useTranslations("filters");
   const locale = useLocale();
   // Region names come with the ad; entries saved on this device before
   // countries existed fall back to the UAE emirate names.
@@ -125,17 +119,29 @@ export function ListingCard({
   const nf = new Intl.NumberFormat(locale === "ar" ? "ar-AE" : "en-AE");
   const photoCount = listing.photoCount || listing.photos.length;
 
+  const specs = plate
+    ? [tp(`type.${plate.type}`)]
+    : [
+        new Intl.NumberFormat(locale === "ar" ? "ar-AE" : "en-AE", {
+          useGrouping: false,
+        }).format(listing.year),
+        ...(listing.mileageKm != null
+          ? [`${nf.format(listing.mileageKm)} ${t("km")}`]
+          : []),
+      ];
+  const sellerType = listing.seller?.type;
+
   return (
     <div className="group/card relative h-full">
       <Link
         href={`/listings/${listing.slug}`}
-        className="block h-full rounded-2xl outline-offset-4"
+        className="block h-full rounded-xl outline-offset-2"
       >
-        <article className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07] transition-all duration-500 ease-[var(--ease-out-expo)] group-hover/card:-translate-y-1.5 group-hover/card:shadow-[0_24px_48px_-20px_oklch(0.2_0.05_258/0.35)] group-hover/card:ring-accent/40 group-active/card:scale-[0.985]">
-          {/* Photo */}
-          <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-primary/85 to-ink sm:aspect-[4/3]">
+        <article className="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow] duration-200 group-hover/card:border-primary/25 group-hover/card:shadow-raised">
+          {/* Photo: one fixed ratio everywhere so grids line up */}
+          <div className="relative aspect-[4/3] overflow-hidden bg-muted">
             {plate ? (
-              <div className="grid h-full place-items-center">
+              <div className="grid h-full place-items-center bg-[linear-gradient(135deg,var(--surface),var(--secondary))]">
                 <PlateBadge
                   {...plate}
                   label={tp("label", {
@@ -143,7 +149,6 @@ export function ListingCard({
                     code: plate.code,
                     number: plate.number,
                   })}
-                  className="transition-transform duration-500 group-hover/card:scale-105"
                 />
               </div>
             ) : listing.photos[0] ? (
@@ -152,98 +157,86 @@ export function ListingCard({
                 alt={listing.title}
                 fill
                 priority={priority}
-                sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
-                className="object-cover transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover/card:scale-[1.07]"
+                sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 85vw"
+                className="object-cover"
               />
             ) : (
               <div className="grid h-full place-items-center">
-                <Icon
-                  className="size-14 text-primary-foreground/30 transition-transform duration-500 group-hover/card:scale-110"
-                  aria-hidden
-                />
+                <Icon className="size-12 text-muted-foreground/50" aria-hidden />
                 <span className="sr-only">{t("photoPlaceholder")}</span>
               </div>
             )}
 
-            {/* Legibility gradient */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-black/10" />
-
             {/* Badges */}
-            <div className="absolute start-3 top-3 flex flex-wrap gap-1.5">
-              {listing.featured && (
-                <span className="relative inline-flex items-center gap-1 overflow-hidden rounded-full bg-accent px-2.5 py-1 text-[0.7rem] font-semibold text-accent-foreground shadow-md">
-                  <Sparkles className="size-3" aria-hidden />
-                  {t("featured")}
-                  <span className="absolute inset-0 shimmer-bg" aria-hidden />
-                </span>
-              )}
-              {listing.urgent && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-destructive px-2.5 py-1 text-[0.7rem] font-semibold text-white shadow-md">
-                  <Zap className="size-3" aria-hidden />
-                  {t("urgent")}
-                </span>
-              )}
-            </div>
+            {(listing.featured || listing.urgent) && (
+              <div className="absolute start-2.5 top-2.5 flex flex-wrap gap-1.5">
+                {listing.featured && (
+                  <span className="inline-flex h-6 items-center rounded-md bg-accent px-2 text-xs font-semibold text-accent-foreground">
+                    {t("featured")}
+                  </span>
+                )}
+                {listing.urgent && (
+                  <span className="inline-flex h-6 items-center rounded-md bg-destructive px-2 text-xs font-semibold text-white">
+                    {t("urgent")}
+                  </span>
+                )}
+              </div>
+            )}
 
-            {/* Photo count + hover arrow */}
-            {photoCount > 0 && !plate && (
+            {photoCount > 1 && !plate && (
               <span
-                className="absolute start-3 bottom-3 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.7rem] font-medium text-white glass-dark"
+                className="absolute start-2.5 bottom-2.5 inline-flex h-6 items-center gap-1 rounded-md bg-black/60 px-2 text-xs font-medium text-white tabular-nums"
                 aria-label={t("photos", { count: photoCount })}
               >
-                <Camera className="size-3" aria-hidden />
+                <Camera className="size-3.5" aria-hidden />
                 {nf.format(photoCount)}
               </span>
             )}
-            <span
-              aria-hidden
-              className="absolute end-3 bottom-3 grid size-9 translate-y-3 place-items-center rounded-full bg-white text-ink opacity-0 shadow-lg transition-all duration-500 ease-[var(--ease-spring)] group-hover/card:translate-y-0 group-hover/card:opacity-100"
-            >
-              <ArrowUpRight className="size-4 rtl:-scale-x-100" />
-            </span>
           </div>
 
-          {/* Body */}
-          <div className="flex flex-1 flex-col p-4">
-            <h3 className="line-clamp-1 font-heading text-[0.95rem] font-semibold tracking-tight transition-colors group-hover/card:text-primary">
-              {listing.title}
-            </h3>
-            <div className="mt-1 flex items-baseline gap-2">
+          {/* Body: price first, then title, then specs */}
+          <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <PriceDisplay
                 // Older "Recently viewed" entries saved before countries existed are in dirhams.
                 amount={listing.price ?? listing.priceAed}
                 currency={listing.currency ?? "AED"}
-                className="font-heading text-xl font-bold"
+                className="font-heading text-lg font-bold text-primary"
               />
               {listing.negotiable && (
-                <span className="rounded-md bg-success/10 px-1.5 py-0.5 text-xs font-semibold text-success">
+                <span className="text-xs font-semibold text-success">
                   {t("negotiable")}
                 </span>
               )}
             </div>
+            <h3 className="mt-1 line-clamp-1 text-[0.9375rem] font-semibold text-foreground">
+              {listing.title}
+            </h3>
 
-            <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-4 text-xs text-muted-foreground">
-              {plate ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1">
-                  <Hash className="size-3" aria-hidden />
-                  {tp(`type.${plate.type}`)}
+            <p className="mt-1.5 mb-3 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground tabular-nums">
+              {specs.map((s, i) => (
+                <span key={s} className="inline-flex items-center gap-2">
+                  {i > 0 && (
+                    <span aria-hidden className="size-1 rounded-full bg-border" />
+                  )}
+                  {s}
                 </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 tabular-nums">
-                  <Calendar className="size-3" aria-hidden />
-                  {listing.year}
-                </span>
-              )}
-              {listing.mileageKm != null && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 tabular-nums">
-                  <Gauge className="size-3" aria-hidden />
-                  {nf.format(listing.mileageKm)} {t("km")}
-                </span>
-              )}
-              <span className="ms-auto inline-flex items-center gap-1">
-                <MapPin className="size-3.5 text-accent" aria-hidden />
-                {regionLabel}
+              ))}
+            </p>
+
+            <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground">
+              <span className="inline-flex min-w-0 items-center gap-1">
+                <MapPin className="size-3.5 shrink-0" aria-hidden />
+                <span className="truncate">{regionLabel}</span>
               </span>
+              {sellerType && (
+                <span className="inline-flex shrink-0 items-center gap-1 font-medium">
+                  {sellerType === "dealer" && (
+                    <BadgeCheck className="size-3.5 text-primary" aria-hidden />
+                  )}
+                  {tf(sellerType)}
+                </span>
+              )}
             </div>
           </div>
         </article>

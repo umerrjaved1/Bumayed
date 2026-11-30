@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
 
-/** BuMayed monogram: a gold "B" road-curve on a midnight tile. */
+/** BuMayed monogram: a gold "B" on a midnight tile. */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "relative grid size-9 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-primary to-ink text-accent shadow-[0_6px_16px_-6px_var(--primary)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-105",
+        "grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-accent",
         className,
       )}
     >
@@ -24,7 +24,6 @@ export function BrandMark({ className }: { className?: string }) {
           strokeLinecap="round"
         />
       </svg>
-      <span className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/15 to-transparent" />
     </span>
   );
 }

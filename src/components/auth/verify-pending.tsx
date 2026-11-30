@@ -33,19 +33,15 @@ function IconBadge({
   tone?: "gold" | "green" | "red";
 }) {
   const tones = {
-    gold: "bg-accent/15 text-accent",
+    gold: "bg-warning/15 text-accent-strong",
     green: "bg-success/15 text-success",
     red: "bg-destructive/10 text-destructive",
   } as const;
   return (
     <span
-      className={`relative grid size-14 place-items-center rounded-2xl ${tones[tone]}`}
+      className={`grid size-14 place-items-center rounded-full ${tones[tone]}`}
     >
-      <span
-        aria-hidden
-        className="animate-pulse-ring absolute inset-0 rounded-2xl bg-current opacity-20"
-      />
-      <span className="relative">{children}</span>
+      {children}
     </span>
   );
 }
@@ -65,14 +61,14 @@ function Callout({
       role="alert"
       className={
         tone === "gold"
-          ? "flex gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-4"
-          : "flex gap-3 rounded-2xl border border-success/40 bg-success/10 p-4"
+          ? "flex gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4"
+          : "flex gap-3 rounded-lg border border-success/30 bg-success/5 p-4"
       }
     >
       <TriangleAlert
         className={
           tone === "gold"
-            ? "mt-0.5 size-5 shrink-0 text-accent"
+            ? "mt-0.5 size-5 shrink-0 text-accent-strong"
             : "mt-0.5 size-5 shrink-0 text-success"
         }
         aria-hidden
@@ -138,7 +134,7 @@ export function VerifyPending({
             <div className="flex flex-col gap-2">
               <Button
                 variant="accent"
-                className="h-12 rounded-xl text-base font-semibold"
+                className="h-12 text-base"
                 render={<Link href="/dashboard/listings/new" />}
               >
                 <Megaphone className="size-4" aria-hidden />
@@ -146,7 +142,7 @@ export function VerifyPending({
               </Button>
               <Button
                 variant="outline"
-                className="h-11 rounded-xl"
+                className="h-11"
                 render={<Link href="/cars" />}
               >
                 <Compass className="size-4" aria-hidden />
@@ -162,7 +158,7 @@ export function VerifyPending({
             </div>
           ) : (
             <Button
-              className="h-12 w-full rounded-xl text-base font-semibold"
+              className="h-12 w-full text-base"
               render={<Link href="/auth/login" />}
             >
               {t("signIn")}
@@ -225,7 +221,7 @@ export function VerifyPending({
           {!failed && (
             <Button
               variant="accent"
-              className="h-12 rounded-xl text-base font-semibold"
+              className="h-12 text-base"
               render={
                 <a
                   href={inboxLink(email)}

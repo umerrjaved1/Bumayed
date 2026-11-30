@@ -32,7 +32,7 @@ export function BackButton({
       onClick={onClick}
       aria-label={label}
       className={cn(
-        "glass grid size-10 place-items-center rounded-full text-foreground shadow-lg transition-transform active:scale-90",
+        "grid size-10 place-items-center rounded-full bg-background/95 text-foreground shadow-raised",
         className,
       )}
     >

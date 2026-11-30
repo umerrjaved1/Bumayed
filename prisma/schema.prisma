@@ -465,6 +465,9 @@ model Listing {
   model        VehicleModel?   @relation(fields: [modelId], references: [id])
   trimId       String?         @db.Uuid
   trim         VehicleTrim?    @relation(fields: [trimId], references: [id])
+  /// Typed by the seller when their make/model is not in the catalog ("Other").
+  customMake   String?         @db.VarChar(60)
+  customModel  String?         @db.VarChar(60)
   year         Int?
   mileageKm    Int?
   emirateId    String          @db.Uuid

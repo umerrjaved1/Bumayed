@@ -73,7 +73,7 @@ export async function SiteHeader() {
 
   return (
     <HeaderShell>
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="container-page flex h-16 items-center gap-2 sm:gap-3">
         <MobileNav
           links={links}
           brandLabel={t("brand")}
@@ -84,15 +84,15 @@ export async function SiteHeader() {
 
         <Link
           href="/"
-          className="group flex items-center gap-2.5"
+          className="flex shrink-0 items-center gap-2.5 rounded-lg"
           aria-label={t("brand")}
         >
           <BrandMark />
           <span className="flex flex-col leading-none">
-            <span className="font-heading text-lg font-extrabold tracking-tight text-foreground group-data-[overlay]/header:text-white">
+            <span className="font-heading text-lg font-extrabold tracking-tight text-primary">
               {t("brand")}
             </span>
-            <span className="hidden text-[0.65rem] font-medium tracking-wide text-muted-foreground uppercase group-data-[overlay]/header:text-white/70 sm:block">
+            <span className="mt-0.5 hidden text-[0.65rem] font-medium tracking-wide text-muted-foreground uppercase sm:block">
               {t("tagline")}
             </span>
           </span>
@@ -100,7 +100,7 @@ export async function SiteHeader() {
 
         <nav
           aria-label="Main"
-          className="ms-6 hidden items-center gap-0.5 md:flex"
+          className="ms-4 hidden items-center lg:flex xl:ms-8"
         >
           {links.map((link) => (
             <NavLink key={link.href} href={link.href}>
@@ -109,23 +109,25 @@ export async function SiteHeader() {
           ))}
         </nav>
 
-        <div className="ms-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-1 sm:gap-1.5">
           {/* Only appears once more than one country is switched on */}
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <CountrySwitcher countries={countries} selected={selected} />
           </div>
           <LanguageSwitcher />
           <Button
             variant="ghost"
-            className="hidden h-9 rounded-full px-3.5 group-data-[overlay]/header:text-white group-data-[overlay]/header:hover:bg-white/10 sm:inline-flex"
+            className="hidden max-w-44 sm:inline-flex"
             render={<Link href={session?.user ? accountHref : "/auth/login"} />}
           >
-            <UserRound className="size-4" aria-hidden />
-            {session?.user ? (session.user.name ?? t("login")) : t("login")}
+            <UserRound className="size-4 text-muted-foreground" aria-hidden />
+            <span className="truncate">
+              {session?.user ? (session.user.name ?? t("login")) : t("login")}
+            </span>
           </Button>
           <Button
             variant="accent"
-            className="hidden h-9 rounded-full px-4 font-semibold md:inline-flex"
+            className="ms-1 hidden md:inline-flex"
             render={
               <Link
                 href={
@@ -134,10 +136,7 @@ export async function SiteHeader() {
               />
             }
           >
-            <Plus
-              className="size-4 transition-transform duration-300 group-hover/button:rotate-90"
-              aria-hidden
-            />
+            <Plus className="size-4" strokeWidth={2.5} aria-hidden />
             {t("postAd")}
           </Button>
         </div>

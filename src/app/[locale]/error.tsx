@@ -23,7 +23,7 @@ export default function Error({
 
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center">
-      <span className="grid size-16 place-items-center rounded-2xl bg-destructive/10 text-destructive">
+      <span className="grid size-14 place-items-center rounded-full bg-destructive/10 text-destructive">
         <TriangleAlert className="size-7" aria-hidden />
       </span>
       <h1 className="mt-5 font-heading text-2xl font-bold sm:text-3xl">
@@ -31,19 +31,11 @@ export default function Error({
       </h1>
       <p className="mt-2 text-muted-foreground">{t("errorBody")}</p>
       <div className="mt-8 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-        <Button
-          onClick={reset}
-          variant="accent"
-          className="h-11 rounded-xl px-6 font-semibold"
-        >
+        <Button onClick={reset} variant="accent" size="lg">
           <RotateCcw className="size-4" aria-hidden />
           {tc("retry")}
         </Button>
-        <Button
-          variant="outline"
-          className="h-11 rounded-xl px-6"
-          render={<Link href="/" />}
-        >
+        <Button variant="outline" size="lg" render={<Link href="/" />}>
           <Home className="size-4" aria-hidden />
           {t("goHome")}
         </Button>

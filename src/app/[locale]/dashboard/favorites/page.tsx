@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/shared/page-header";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
@@ -27,29 +28,36 @@ export default async function FavoritesPage({
   const rows = await repo.listFavorites(user.id);
   const items = rows.map((r) => toPublicDto(r.listing));
   const t = await getTranslations("favorites");
+  const tdash = await getTranslations("dashboard");
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <h1 className="font-heading text-[2rem] font-extrabold tracking-tight sm:text-4xl">
-        {t("title")}
-      </h1>
-      {items.length === 0 ? (
-        <div className="mt-6">
-          <EmptyState
-            icon={Heart}
-            title={t("emptyTitle")}
-            body={t("emptyBody")}
-            actionLabel={t("browse")}
-            actionHref="/cars"
-          />
-        </div>
-      ) : (
-        <div className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {items.map((l) => (
-            <ListingCard key={l.id} listing={l} />
-          ))}
-        </div>
-      )}
+    <div>
+      <PageHeader
+        title={t("title")}
+        breadcrumb={[
+          { label: tdash("title"), href: "/dashboard" },
+          { label: t("title") },
+        ]}
+      />
+      <div className="container-page py-8 sm:py-10">
+        {items.length === 0 ? (
+          <div className="mt-0">
+            <EmptyState
+              icon={Heart}
+              title={t("emptyTitle")}
+              body={t("emptyBody")}
+              actionLabel={t("browse")}
+              actionHref="/cars"
+            />
+          </div>
+        ) : (
+          <div className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+            {items.map((l) => (
+              <ListingCard key={l.id} listing={l} />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -94,9 +94,9 @@ export function LoginForm({
       {justRegistered && !error && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm"
+          className="flex items-start gap-2 rounded-lg border border-primary/15 bg-primary/[0.04] p-3 text-sm"
         >
-          <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+          <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
           <span>
             {t("registeredPleaseSignIn")} {t("existingAccountHint")}
           </span>
@@ -126,7 +126,7 @@ export function LoginForm({
             id="login-country"
             value={dial}
             onChange={(e) => setDial(e.target.value)}
-            className="h-10 rounded-xl border border-input bg-transparent px-2 text-sm font-medium outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-10 rounded-lg border border-input bg-background px-2 text-sm font-medium outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15"
           >
             {GCC_COUNTRIES.map((c) => (
               <option key={c.code} value={c.dial}>
@@ -158,7 +158,7 @@ export function LoginForm({
       {error && (
         <div
           role="alert"
-          className="space-y-2 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+          className="space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
         >
           <p className="flex items-start gap-2">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -178,7 +178,7 @@ export function LoginForm({
       <Button
         type="submit"
         variant="accent"
-        className="h-12 w-full rounded-xl text-base font-semibold"
+        className="h-12 w-full text-base"
         disabled={pending}
       >
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}

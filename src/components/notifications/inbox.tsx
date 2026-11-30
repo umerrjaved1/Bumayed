@@ -31,8 +31,8 @@ export function Inbox({
 
   if (rows.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-3xl border border-dashed px-6 py-12 text-center">
-        <span className="grid size-14 place-items-center rounded-2xl bg-primary/[0.07] text-primary">
+      <div className="flex flex-col items-center rounded-xl border border-dashed bg-surface px-6 py-12 text-center">
+        <span className="grid size-12 place-items-center rounded-full bg-primary/[0.08] text-primary">
           <BellOff className="size-6" aria-hidden />
         </span>
         <p className="mt-4 max-w-sm text-sm text-muted-foreground">

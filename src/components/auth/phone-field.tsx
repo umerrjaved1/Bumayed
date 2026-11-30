@@ -75,8 +75,8 @@ export function PhoneField({
             value={dial}
             onChange={(e) => onDialChange(e.target.value)}
             className={cn(
-              "h-11 appearance-none rounded-xl border border-input bg-transparent ps-3 pe-8 text-sm font-medium outline-none transition-colors",
-              "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+              "h-11 appearance-none rounded-lg border border-input bg-background ps-3 pe-8 text-sm font-medium outline-none transition-colors",
+              "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15",
               invalid && "border-destructive",
             )}
           >

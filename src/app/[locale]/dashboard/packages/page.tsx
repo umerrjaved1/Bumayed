@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/shared/page-header";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
@@ -22,24 +23,33 @@ export default async function PackagesPage({
     redirect(`/${locale}/dashboard`);
   }
   const t = await getTranslations("packages");
+  const tdash = await getTranslations("dashboard");
   const packages = await listActivePackages();
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold">{t("title")}</h1>
-      <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
-      <div className="mt-8">
-        <PackagesClient
-          packages={packages.map((p) => ({
-            id: p.id,
-            name: p.name,
-            nameAr: p.nameAr,
-            priceAed: p.priceAed,
-            validityDays: p.validityDays,
-            featuredSlots: p.featuredSlots,
-            monthlyListingQuota: p.monthlyListingQuota,
-          }))}
-        />
+    <div>
+      <PageHeader
+        title={t("title")}
+        description={t("subtitle")}
+        breadcrumb={[
+          { label: tdash("title"), href: "/dashboard" },
+          { label: t("title") },
+        ]}
+      />
+      <div className="container-page max-w-3xl py-8 sm:py-10">
+        <div className="mt-0">
+          <PackagesClient
+            packages={packages.map((p) => ({
+              id: p.id,
+              name: p.name,
+              nameAr: p.nameAr,
+              priceAed: p.priceAed,
+              validityDays: p.validityDays,
+              featuredSlots: p.featuredSlots,
+              monthlyListingQuota: p.monthlyListingQuota,
+            }))}
+          />
+        </div>
       </div>
     </div>
   );

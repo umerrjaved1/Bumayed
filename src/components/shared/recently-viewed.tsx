@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { History, X } from "lucide-react";
+import { X } from "lucide-react";
+import { SectionHeading } from "@/components/shared/section-heading";
+import { Button } from "@/components/ui/button";
 import {
   ListingCard,
   type ListingCardData,
@@ -75,27 +77,14 @@ export function RecentlyViewedRail({
   }
 
   return (
-    <section className="mx-auto max-w-7xl animate-fade-up px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h2 className="flex items-center gap-2 font-heading text-[1.7rem] leading-tight font-bold tracking-tight sm:text-4xl">
-            <History className="size-6 text-accent sm:size-7" aria-hidden />
-            {title}
-          </h2>
-          <p className="mt-1.5 text-sm text-muted-foreground sm:mt-2 sm:text-base">
-            {subtitle}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={clear}
-          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground active:scale-95"
-        >
+    <section className="container-page pb-10 sm:pb-14">
+      <SectionHeading title={title} subtitle={subtitle}>
+        <Button variant="ghost" size="sm" onClick={clear} className="shrink-0 text-muted-foreground">
           <X className="size-4" aria-hidden />
           {clearLabel}
-        </button>
-      </div>
-      <div className="mt-7">
+        </Button>
+      </SectionHeading>
+      <div className="mt-6">
         <Rail className="sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {items.map((l) => (
             <div key={l.slug} className={`${railItem} h-auto sm:h-full`}>

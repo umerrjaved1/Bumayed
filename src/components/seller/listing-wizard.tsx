@@ -58,6 +58,9 @@ type WizardRegion = {
 };
 type WizardCountry = { code: GccCode; nameEn: string; nameAr: string };
 
+/** Select value meaning "not in the list: I will type it". */
+const OTHER = "__other__";
+
 export function ListingWizard({
   defaultCountry = "AE",
 }: {
@@ -82,6 +85,9 @@ export function ListingWizard({
   const [makes, setMakes] = useState<MakeOpt[]>([]);
   const [makeId, setMakeId] = useState("");
   const [modelId, setModelId] = useState("");
+  // Typed by the seller when they pick "Other" (make or model not in the list).
+  const [customMake, setCustomMake] = useState("");
+  const [customModel, setCustomModel] = useState("");
   const [trimId, setTrimId] = useState("");
   const [year, setYear] = useState(String(new Date().getFullYear() - 1));
   const [mileageKm, setMileageKm] = useState("");
@@ -115,6 +121,8 @@ export function ListingWizard({
     : "";
   const [videoUrl, setVideoUrl] = useState("");
 
+  const makeIsOther = makeId === OTHER;
+  const modelIsOther = makeIsOther || modelId === OTHER;
   const models = useMemo(
     () => makes.find((m) => m.id === makeId)?.models ?? [],
     [makes, makeId],
@@ -203,9 +211,11 @@ export function ListingWizard({
       description,
       price: Number(priceInput),
       negotiable,
-      makeId: isPlates ? null : makeId || null,
-      modelId: isPlates ? null : modelId || null,
-      trimId: isPlates ? null : trimId || null,
+      makeId: isPlates || makeIsOther ? null : makeId || null,
+      modelId: isPlates || modelIsOther ? null : modelId || null,
+      customMake: !isPlates && makeIsOther ? customMake.trim() : null,
+      customModel: !isPlates && modelIsOther ? customModel.trim() : null,
+      trimId: isPlates || modelIsOther ? null : trimId || null,
       year: isPlates ? null : Number(year),
       mileageKm: isPlates || mileageKm === "" ? null : Number(mileageKm),
       emirateCode,
@@ -301,6 +311,15 @@ export function ListingWizard({
         );
       }
     }
+    if (step === "specs" && !isPlates) {
+      if (
+        (makeIsOther && !customMake.trim()) ||
+        (modelIsOther && !customModel.trim())
+      ) {
+        setError(t("otherRequired"));
+        return;
+      }
+    }
     if (step === "details") {
       if (title.trim().length < 8) {
         setError(t("titleTooShort"));
@@ -334,19 +353,26 @@ export function ListingWizard({
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {t("stepOf", { current: stepIndex + 1, total: STEPS.length })} —{" "}
-        {t(`steps.${step}`)}
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
+      <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
+        {t("title")}
+      </h1>
+      <p className="mt-1.5 text-sm text-muted-foreground" aria-live="polite">
+        <span className="font-semibold text-foreground">
+          {t("stepOf", { current: stepIndex + 1, total: STEPS.length })}
+        </span>{" "}
+        — {t(`steps.${step}`)}
       </p>
 
-      <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
-        <div
-          className="h-full bg-accent transition-all"
-          style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }}
-        />
-      </div>
+      {/* Segmented progress: one bar per step */}
+      <ol className="mt-4 flex gap-1.5" aria-hidden>
+        {STEPS.map((s, i) => (
+          <li
+            key={s}
+            className={`h-1.5 flex-1 rounded-full transition-colors ${i <= stepIndex ? "bg-primary" : "bg-muted"}`}
+          />
+        ))}
+      </ol>
 
       {error && (
         <Alert variant="destructive" className="mt-6">
@@ -467,6 +493,7 @@ export function ListingWizard({
                   setMakeId(e.target.value);
                   setModelId("");
                   setTrimId("");
+                  setCustomModel("");
                 }}
               >
                 <option value="">{t("select")}</option>
@@ -475,26 +502,61 @@ export function ListingWizard({
                     {m.nameEn}
                   </option>
                 ))}
+                <option value={OTHER}>{t("other")}</option>
               </select>
             </Field>
-            <Field label={t("model")}>
-              <select
-                className="flex h-9 w-full rounded-lg border px-3 text-sm"
-                value={modelId}
-                onChange={(e) => {
-                  setModelId(e.target.value);
-                  setTrimId("");
-                }}
-              >
-                <option value="">{t("select")}</option>
-                {models.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.nameEn}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            {trims.length > 0 && (
+            {makeIsOther && (
+              <Field label={t("otherMake")}>
+                <Input
+                  value={customMake}
+                  onChange={(e) => setCustomMake(e.target.value)}
+                  maxLength={60}
+                  placeholder={t("otherMakePlaceholder")}
+                />
+              </Field>
+            )}
+            {makeIsOther ? (
+              <Field label={t("otherModel")}>
+                <Input
+                  value={customModel}
+                  onChange={(e) => setCustomModel(e.target.value)}
+                  maxLength={60}
+                  placeholder={t("otherModelPlaceholder")}
+                />
+              </Field>
+            ) : (
+              <>
+                <Field label={t("model")}>
+                  <select
+                    className="flex h-9 w-full rounded-lg border px-3 text-sm"
+                    value={modelId}
+                    onChange={(e) => {
+                      setModelId(e.target.value);
+                      setTrimId("");
+                    }}
+                  >
+                    <option value="">{t("select")}</option>
+                    {models.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.nameEn}
+                      </option>
+                    ))}
+                    {makeId && <option value={OTHER}>{t("other")}</option>}
+                  </select>
+                </Field>
+                {modelIsOther && (
+                  <Field label={t("otherModel")}>
+                    <Input
+                      value={customModel}
+                      onChange={(e) => setCustomModel(e.target.value)}
+                      maxLength={60}
+                      placeholder={t("otherModelPlaceholder")}
+                    />
+                  </Field>
+                )}
+              </>
+            )}
+            {!modelIsOther && trims.length > 0 && (
               <Field label={t("trim")}>
                 <select
                   className="flex h-9 w-full rounded-lg border px-3 text-sm"

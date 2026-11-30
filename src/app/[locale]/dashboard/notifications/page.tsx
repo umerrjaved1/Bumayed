@@ -1,5 +1,6 @@
+import { PageHeader } from "@/components/shared/page-header";
 import { redirect } from "next/navigation";
-import { getLocale, setRequestLocale } from "next-intl/server";
+import { getLocale, setRequestLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { Inbox } from "@/components/notifications/inbox";
 import { listInbox } from "@/modules/notifications/service";
@@ -20,22 +21,29 @@ export default async function NotificationsPage({
     );
   const items = await listInbox(session.user.id);
   const current = await getLocale();
+  const tdash = await getTranslations("dashboard");
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold">
-        {current === "ar" ? "الإشعارات" : "Notifications"}
-      </h1>
-      <div className="mt-6">
-        <Inbox
-          items={items.map((n) => ({
-            id: n.id,
-            title: current === "ar" ? n.titleAr : n.titleEn,
-            body: current === "ar" ? n.bodyAr : n.bodyEn,
-            read: !!n.readAt,
-            createdAt: n.createdAt.toISOString(),
-          }))}
-        />
+    <div>
+      <PageHeader
+        title={current === "ar" ? "الإشعارات" : "Notifications"}
+        breadcrumb={[
+          { label: tdash("title"), href: "/dashboard" },
+          { label: current === "ar" ? "الإشعارات" : "Notifications" },
+        ]}
+      />
+      <div className="container-page max-w-3xl py-8 sm:py-10">
+        <div className="mt-0">
+          <Inbox
+            items={items.map((n) => ({
+              id: n.id,
+              title: current === "ar" ? n.titleAr : n.titleEn,
+              body: current === "ar" ? n.bodyAr : n.bodyEn,
+              read: !!n.readAt,
+              createdAt: n.createdAt.toISOString(),
+            }))}
+          />
+        </div>
       </div>
     </div>
   );

@@ -13,11 +13,12 @@ type CategoryCardProps = {
   /** Shown instead of a photo, e.g. a sample number plate. */
   visual?: React.ReactNode;
   countLabel?: string;
+  /** Kept for API compatibility; the whole tile is the link. */
   ctaLabel?: string;
   className?: string;
 };
 
-/** Photo-led category tile: the image zooms, copy lifts and the arrow slides on hover. */
+/** Category tile: photo on top, name + live ad count below. */
 export function CategoryCard({
   href,
   icon: Icon,
@@ -26,64 +27,52 @@ export function CategoryCard({
   image,
   visual,
   countLabel,
-  ctaLabel,
   className,
 }: CategoryCardProps) {
   return (
     <Link
       href={href}
       className={cn(
-        "group relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-3xl bg-ink p-6 text-white ring-1 ring-foreground/10 transition-shadow duration-500 hover:shadow-[0_30px_60px_-25px_oklch(0.2_0.05_258/0.55)] sm:p-7",
+        "group flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow] duration-200 hover:border-primary/30 hover:shadow-raised",
         className,
       )}
     >
-      {image ? (
-        <Image
-          src={image}
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          className="-z-10 object-cover transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-110"
-        />
-      ) : (
-        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-primary to-ink" />
-      )}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-ink/5" />
-      {visual && (
-        <div
-          aria-hidden
-          className="absolute inset-x-0 top-16 -z-[5] flex justify-center px-4 transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-105"
-        >
-          {visual}
-        </div>
-      )}
-
-      <div className="absolute start-6 top-6 flex items-center gap-2 sm:start-7 sm:top-7">
-        <span className="glass-dark grid size-11 place-items-center rounded-2xl text-accent transition-all duration-500 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-accent group-hover:text-accent-foreground">
-          <Icon className="size-5" aria-hidden />
-        </span>
-        {countLabel && (
-          <span className="glass-dark rounded-full px-3 py-1 text-xs font-medium">
-            {countLabel}
-          </span>
-        )}
+      <div className="relative aspect-[16/10] overflow-hidden bg-[linear-gradient(135deg,var(--surface),var(--secondary))]">
+        {image ? (
+          <Image
+            src={image}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 25vw, 50vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        ) : visual ? (
+          <div aria-hidden className="grid h-full place-items-center px-3">
+            {visual}
+          </div>
+        ) : null}
       </div>
-
-      <div className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-1">
-        <h3 className="font-heading text-2xl font-bold tracking-tight">
-          {title}
-        </h3>
-        <p className="mt-1.5 line-clamp-2 max-w-sm text-sm text-white/75">
-          {description}
-        </p>
-        {ctaLabel && (
-          <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent">
-            {ctaLabel}
-            <span className="grid size-7 place-items-center rounded-full bg-accent/15 transition-all duration-500 ease-[var(--ease-spring)] group-hover:translate-x-1 group-hover:bg-accent group-hover:text-accent-foreground rtl:group-hover:-translate-x-1">
-              <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
-            </span>
-          </span>
-        )}
+      <div className="flex flex-1 items-start gap-3 p-3.5 sm:p-4">
+        <span className="mt-0.5 hidden size-9 shrink-0 place-items-center rounded-lg bg-primary/[0.07] text-primary sm:grid">
+          <Icon className="size-[1.1rem]" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="flex items-start justify-between gap-2 font-heading text-[0.9375rem] leading-snug font-bold sm:text-base">
+            <span className="min-w-0">{title}</span>
+            <ArrowRight
+              className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary rtl:rotate-180"
+              aria-hidden
+            />
+          </h3>
+          {countLabel && (
+            <p className="text-sm font-medium text-muted-foreground tabular-nums">
+              {countLabel}
+            </p>
+          )}
+          <p className="mt-1 hidden text-sm text-muted-foreground lg:block">
+            <span className="line-clamp-2">{description}</span>
+          </p>
+        </div>
       </div>
     </Link>
   );

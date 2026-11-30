@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Megaphone } from "lucide-react";
+import { Megaphone, Plus } from "lucide-react";
+import { PageHeader } from "@/components/shared/page-header";
 import type { ListingPublicDto } from "@/modules/listings/types";
 
 const TABS = [
@@ -24,6 +25,7 @@ const TABS = [
 export function SellerListings() {
   const t = useTranslations("sellerListings");
   const td = useTranslations("dashboard");
+  const tn = useTranslations("nav");
   const [tab, setTab] = useState<(typeof TABS)[number]>("ALL");
   const [items, setItems] = useState<ListingPublicDto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,91 +75,132 @@ export function SellerListings() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
-        <Button render={<Link href="/dashboard/listings/new" />}>
-          {t("new")}
-        </Button>
-      </div>
-
-      <div className="mt-6 flex flex-wrap gap-2">
-        {TABS.map((s) => (
+    <div>
+      <PageHeader
+        title={t("title")}
+        breadcrumb={[
+          { label: td("title"), href: "/dashboard" },
+          { label: t("title") },
+        ]}
+        actions={
           <Button
-            key={s}
-            size="sm"
-            variant={tab === s ? "default" : "outline"}
-            onClick={() => {
-              setTab(s);
-              load(s);
-            }}
+            variant="accent"
+            size="lg"
+            render={<Link href="/dashboard/listings/new" />}
           >
-            {t(`tabs.${s}`)}
+            <Plus className="size-4" strokeWidth={2.5} aria-hidden />
+            {t("new")}
           </Button>
-        ))}
-      </div>
+        }
+      >
+        <div
+          role="tablist"
+          aria-label={t("title")}
+          className="-mx-4 scrollbar-none overflow-x-auto px-4 sm:mx-0 sm:px-0"
+        >
+          <div className="flex min-w-max gap-1 border-b">
+            {TABS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                role="tab"
+                aria-selected={tab === s}
+                onClick={() => {
+                  setTab(s);
+                  load(s);
+                }}
+                className={
+                  tab === s
+                    ? "-mb-px h-11 border-b-2 border-accent px-3 text-sm font-semibold text-foreground"
+                    : "-mb-px h-11 border-b-2 border-transparent px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                }
+              >
+                {t(`tabs.${s}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </PageHeader>
 
-      {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
-
-      <ul className="mt-6 space-y-3">
-        {(items ?? []).map((l) => (
-          <li
-            key={l.id}
-            className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+      <div className="container-page py-6 sm:py-8">
+        {error && (
+          <p
+            role="alert"
+            className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
           >
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-medium">{l.title}</p>
-                <Badge variant="secondary">{l.category}</Badge>
-              </div>
-              <PriceDisplay
-                amount={l.price}
-                currency={l.currency}
-                className="text-sm"
-              />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                render={<Link href={`/listings/${l.slug}`} />}
-              >
-                {t("view")}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                render={<Link href={`/dashboard/listings/${l.id}/promote`} />}
-              >
-                {t("promote")}
-              </Button>
-              {(
-                [
-                  ["submit", "actions.submit"],
-                  ["pause", "actions.pause"],
-                  ["reactivate", "actions.reactivate"],
-                  ["renew", "actions.renew"],
-                  ["sold", "actions.sold"],
-                  ["remove", "actions.remove"],
-                ] as const
-              ).map(([action, label]) => (
-                <Button
-                  key={action}
-                  size="sm"
-                  variant={action === "remove" ? "destructive" : "outline"}
-                  disabled={pending}
-                  onClick={() => act(l.id, action)}
-                >
-                  {t(label)}
-                </Button>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ul>
+            {error}
+          </p>
+        )}
 
-      {!pending && items?.length === 0 && (
-        <div className="mt-8">
+        {pending && items === null && (
+          <ul className="space-y-3" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <li
+                key={i}
+                className="h-24 animate-pulse rounded-xl border bg-muted/60"
+              />
+            ))}
+          </ul>
+        )}
+
+        <ul className="space-y-3">
+          {(items ?? []).map((l) => (
+            <li
+              key={l.id}
+              className="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between"
+            >
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="truncate font-semibold">{l.title}</p>
+                  <Badge variant="secondary">{tn(l.category as "cars")}</Badge>
+                </div>
+                <PriceDisplay
+                  amount={l.price}
+                  currency={l.currency}
+                  className="mt-1 block font-heading text-base font-bold text-primary"
+                />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  render={<Link href={`/listings/${l.slug}`} />}
+                >
+                  {t("view")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  render={<Link href={`/dashboard/listings/${l.id}/promote`} />}
+                >
+                  {t("promote")}
+                </Button>
+                {(
+                  [
+                    ["submit", "actions.submit"],
+                    ["pause", "actions.pause"],
+                    ["reactivate", "actions.reactivate"],
+                    ["renew", "actions.renew"],
+                    ["sold", "actions.sold"],
+                    ["remove", "actions.remove"],
+                  ] as const
+                ).map(([action, label]) => (
+                  <Button
+                    key={action}
+                    size="sm"
+                    variant={action === "remove" ? "destructive" : "outline"}
+                    disabled={pending}
+                    onClick={() => act(l.id, action)}
+                  >
+                    {t(label)}
+                  </Button>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        {!pending && items?.length === 0 && (
           <EmptyState
             icon={Megaphone}
             title={td("listingsEmptyTitle")}
@@ -165,8 +208,8 @@ export function SellerListings() {
             actionLabel={td("postAd")}
             actionHref="/dashboard/listings/new"
           />
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

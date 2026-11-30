@@ -64,7 +64,7 @@ export default async function ContactPage({
               {href ? (
                 <a
                   href={href}
-                  className="font-medium hover:text-accent hover:underline"
+                  className="font-medium hover:text-primary hover:underline"
                   target={href.startsWith("http") ? "_blank" : undefined}
                   rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
                 >

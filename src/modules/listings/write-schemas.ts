@@ -21,6 +21,9 @@ const baseListingSchema = z.object({
   makeId: z.string().uuid().nullish(),
   modelId: z.string().uuid().nullish(),
   trimId: z.string().uuid().nullish(),
+  /** Typed by the seller when the make/model is not in the catalog ("Other"). */
+  customMake: z.string().trim().max(60).nullish(),
+  customModel: z.string().trim().max(60).nullish(),
   // Plates have no model year; every other category requires one (checked below).
   year: z.coerce
     .number()

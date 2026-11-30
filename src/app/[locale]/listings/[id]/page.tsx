@@ -47,6 +47,7 @@ import { Link } from "@/i18n/navigation";
 import { Rail } from "@/components/motion/rail";
 import { railItem } from "@/components/motion/rail-item";
 import { publicMetadata } from "@/lib/seo";
+import { SectionHeading } from "@/components/shared/section-heading";
 
 const CATEGORY_ICONS = {
   cars: Car,
@@ -296,12 +297,12 @@ export default async function ListingDetailPage({
     listing.featured || listing.urgent ? (
       <>
         {listing.featured && (
-          <Badge className="bg-accent text-accent-foreground shadow-md">
+          <Badge variant="featured" className="h-6 px-2">
             {tl("featured")}
           </Badge>
         )}
         {listing.urgent && (
-          <Badge variant="destructive" className="shadow-md">
+          <Badge className="h-6 bg-destructive px-2 text-white">
             {tl("urgent")}
           </Badge>
         )}
@@ -309,9 +310,12 @@ export default async function ListingDetailPage({
     ) : null;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-0 pb-32 sm:px-6 sm:pt-8 lg:px-8 lg:pb-12">
+    <div className="container-page pt-0 pb-28 sm:pt-6 lg:pb-14">
       {previewMessage && (
-        <p className="mt-4 mb-4 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm sm:mt-0 sm:mb-6">
+        <p
+          role="status"
+          className="mt-4 mb-4 rounded-lg border border-warning/50 bg-warning/10 px-4 py-3 text-sm font-medium sm:mt-0 sm:mb-6"
+        >
           {previewMessage}
         </p>
       )}
@@ -372,7 +376,7 @@ export default async function ListingDetailPage({
           }),
         }}
       />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:gap-10">
         {/* Main column */}
         <div className="relative min-w-0">
           {/* Where am I: breadcrumb on larger screens, a back button on phones */}
@@ -408,7 +412,7 @@ export default async function ListingDetailPage({
             className="absolute start-0 top-3 z-20 sm:hidden"
           />
           {plate && (
-            <div className="relative -mx-4 mb-4 flex aspect-[16/9] items-center justify-center overflow-hidden bg-gradient-to-br from-primary/85 to-ink sm:mx-0 sm:aspect-[16/7] sm:rounded-2xl">
+            <div className="relative -mx-4 mb-4 flex aspect-[16/9] items-center justify-center overflow-hidden border-b bg-[linear-gradient(135deg,var(--surface),var(--secondary))] sm:mx-0 sm:aspect-[16/7] sm:rounded-xl sm:border">
               <PlateBadge {...plate} size="lg" label={plateLabel} />
               {badges && (
                 <div className="absolute start-3 top-3 flex gap-1.5">
@@ -425,9 +429,9 @@ export default async function ListingDetailPage({
               badges={plate ? null : badges}
             />
           ) : (
-            <div className="relative -mx-4 flex aspect-[4/3] items-center justify-center overflow-hidden bg-gradient-to-br from-primary/85 to-ink sm:mx-0 sm:aspect-[16/10] sm:rounded-2xl">
+            <div className="relative -mx-4 flex aspect-[4/3] items-center justify-center overflow-hidden bg-muted sm:mx-0 sm:aspect-[16/10] sm:rounded-xl">
               <Icon
-                className="size-20 text-primary-foreground/40"
+                className="size-20 text-muted-foreground/40"
                 aria-hidden
               />
               {badges && (
@@ -438,30 +442,26 @@ export default async function ListingDetailPage({
             </div>
           )}
 
-          {/* Title / price: on phones it slides up over the photo like a sheet */}
-          <div className="relative z-10 -mx-4 -mt-5 rounded-t-[1.75rem] bg-background px-4 pt-3 sm:mx-0 sm:mt-6 sm:rounded-none sm:p-0">
-            <div
-              className="mx-auto mb-4 h-1 w-10 rounded-full bg-foreground/10 sm:hidden"
-              aria-hidden
-            />
-            <h1 className="font-heading text-[1.6rem] leading-tight font-bold tracking-tight sm:text-3xl">
+          {/* Title / price */}
+          <div className="mt-4 sm:mt-6">
+            <h1 className="font-heading text-2xl leading-tight font-bold tracking-tight sm:text-[1.75rem]">
               {listing.title}
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <PriceDisplay
                 amount={listing.price}
                 currency={listing.currency}
-                className="font-heading text-[1.75rem] font-extrabold sm:text-3xl"
+                className="font-heading text-2xl font-extrabold text-primary sm:text-3xl"
               />
               {listing.negotiable && (
-                <span className="rounded-lg bg-success/10 px-2 py-1 text-xs font-semibold text-success">
+                <span className="rounded-md bg-success/10 px-2 py-1 text-xs font-semibold text-success">
                   {tl("negotiable")}
                 </span>
               )}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1">
-                <MapPin className="size-4 text-accent" aria-hidden />
+                <MapPin className="size-4" aria-hidden />
                 {locationLabel}
               </span>
               <span className="inline-flex items-center gap-1">
@@ -478,30 +478,30 @@ export default async function ListingDetailPage({
               {highlights.map(({ icon: HIcon, label }) => (
                 <li
                   key={label}
-                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border bg-card px-3 text-sm font-medium"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border bg-surface px-3 text-sm font-medium"
                 >
-                  <HIcon className="size-4 text-accent" aria-hidden />
+                  <HIcon className="size-4 text-muted-foreground" aria-hidden />
                   {label}
                 </li>
               ))}
             </ul>
 
             {/* Actions */}
-            <div className="mt-4 flex items-center gap-2">
+            <div className="mt-5 flex items-center gap-2 border-y py-3">
               <FavoriteButton
                 key={listing.id}
                 listingId={listing.id}
                 initial={favorited}
-                className="h-11 flex-1 rounded-xl sm:h-9 sm:flex-none"
+                className="h-10 flex-1 sm:flex-none"
               />
               <ShareButton
                 title={listing.title}
-                className="h-11 flex-1 rounded-xl sm:h-9 sm:flex-none"
+                className="h-10 flex-1 sm:flex-none"
               />
               <ReportDialog
                 listingId={listing.id}
                 requireGuestContact={!session?.user?.id}
-                triggerClassName="h-11 w-11 shrink-0 rounded-xl border sm:h-9 sm:w-auto sm:border-0"
+                triggerClassName="h-10 w-10 shrink-0 border sm:ms-auto sm:w-auto sm:border-0"
                 labelClassName="sr-only sm:not-sr-only"
               />
             </div>
@@ -509,7 +509,7 @@ export default async function ListingDetailPage({
 
           {/* Specifications */}
           <section className="mt-8">
-            <h2 className="font-heading text-xl font-bold">{t("specs")}</h2>
+            <h2 className="font-heading text-lg font-bold">{t("specs")}</h2>
             <div className="mt-4">
               <SpecList specs={specs} />
             </div>
@@ -517,7 +517,7 @@ export default async function ListingDetailPage({
 
           {/* Description */}
           <section className="mt-8">
-            <h2 className="font-heading text-xl font-bold">
+            <h2 className="font-heading text-lg font-bold">
               {t("description")}
             </h2>
             <div className="mt-3">
@@ -532,9 +532,9 @@ export default async function ListingDetailPage({
           {/* Social video */}
           {video && (
             <section className="mt-8">
-              <h2 className="font-heading text-xl font-bold">{t("video")}</h2>
+              <h2 className="font-heading text-lg font-bold">{t("video")}</h2>
               {video.embedUrl ? (
-                <div className="mt-4 aspect-video overflow-hidden rounded-2xl border">
+                <div className="mt-4 aspect-video overflow-hidden rounded-xl border">
                   <iframe
                     src={video.embedUrl}
                     title={t("video")}
@@ -547,7 +547,8 @@ export default async function ListingDetailPage({
               ) : (
                 <Button
                   variant="outline"
-                  className="mt-4 h-11 rounded-xl"
+                  size="lg"
+                  className="mt-4"
                   render={
                     <a
                       href={video.watchUrl}
@@ -565,85 +566,89 @@ export default async function ListingDetailPage({
         </div>
 
         {/* Seller panel */}
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <h2 className="mb-3 font-heading text-xl font-bold lg:sr-only">
-            {t("sellerTitle")}
-          </h2>
-          <div className="overflow-hidden rounded-3xl border bg-card shadow-[0_20px_50px_-30px_oklch(0.2_0.05_258/0.35)]">
-            <div className="relative isolate overflow-hidden bg-ink p-5 text-ink-foreground">
-              <div
-                aria-hidden
-                className="absolute -end-10 -top-16 -z-10 size-44 rounded-full bg-accent/25 blur-3xl"
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+          <section
+            aria-labelledby="seller-heading"
+            className="rounded-xl border bg-card"
+          >
+            <h2 id="seller-heading" className="sr-only">
+              {t("sellerTitle")}
+            </h2>
+            {/* Desktop: price stays beside the contact buttons while scrolling */}
+            <div className="hidden border-b p-5 lg:block">
+              <PriceDisplay
+                amount={listing.price}
+                currency={listing.currency}
+                className="block font-heading text-2xl font-extrabold text-primary"
               />
-              <div className="flex items-center gap-3">
-                <Avatar className="size-14 ring-2 ring-accent/60">
-                  <AvatarFallback className="bg-accent font-heading text-lg font-bold text-accent-foreground">
-                    {/* Same name as the label beside it (the dealer name for dealers). */}
-                    {Array.from(sellerName.trim())[0]?.toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 font-heading text-lg font-bold">
-                    <span className="truncate">{sellerName}</span>
-                    {listing.seller.verified && (
-                      <BadgeCheck
-                        className="size-5 shrink-0 text-success"
-                        aria-label={t("verified")}
-                      />
-                    )}
-                  </p>
-                  <p className="text-xs text-white/60">
-                    {t(listing.seller.type)} ·{" "}
-                    {t("memberSince", { year: listing.seller.since })}
-                  </p>
-                </div>
-              </div>
+              {listing.negotiable && (
+                <span className="mt-1 inline-block text-xs font-semibold text-success">
+                  {tl("negotiable")}
+                </span>
+              )}
             </div>
-            <div className="p-5">
-              <div className="mb-4 hidden flex-col gap-2 lg:flex">
-                <Button
-                  size="lg"
-                  className="h-12 rounded-xl text-base"
-                  render={<a href={telHref} />}
-                >
-                  <Phone className="size-4" aria-hidden />
-                  {t("call")}
-                </Button>
-                <Button
-                  size="lg"
-                  className="h-12 rounded-xl bg-[#25D366] text-base text-white hover:bg-[#1ebe5b]"
-                  render={
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
+            <div className="flex items-center gap-3 p-5">
+              <Avatar className="size-12">
+                <AvatarFallback className="bg-primary font-heading text-lg font-bold text-primary-foreground">
+                  {/* Same name as the label beside it (the dealer name for dealers). */}
+                  {Array.from(sellerName.trim())[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 font-heading text-base font-bold">
+                  <span className="truncate">{sellerName}</span>
+                  {listing.seller.verified && (
+                    <BadgeCheck
+                      className="size-5 shrink-0 text-primary"
+                      aria-label={t("verified")}
                     />
-                  }
-                >
-                  <MessageCircle className="size-4" aria-hidden />
-                  {t("whatsapp")}
-                </Button>
+                  )}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {t(listing.seller.type)} ·{" "}
+                  {t("memberSince", { year: listing.seller.since })}
+                </p>
               </div>
-              <p className="flex gap-2 text-xs leading-relaxed text-muted-foreground">
-                <ShieldCheck
-                  className="size-4 shrink-0 text-success"
-                  aria-hidden
-                />
-                {t("safetyNote")}
-              </p>
             </div>
-          </div>
+            <div className="hidden flex-col gap-2 border-t p-5 lg:flex">
+              <Button size="xl" render={<a href={telHref} />}>
+                <Phone className="size-4" aria-hidden />
+                {t("call")}
+              </Button>
+              <Button
+                size="xl"
+                variant="whatsapp"
+                render={
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+              >
+                <MessageCircle className="size-4" aria-hidden />
+                {t("whatsapp")}
+              </Button>
+            </div>
+          </section>
+          <p className="flex gap-2.5 rounded-xl border bg-surface p-4 text-sm leading-relaxed text-muted-foreground">
+            <ShieldCheck
+              className="mt-0.5 size-4 shrink-0 text-success"
+              aria-hidden
+            />
+            {t("safetyNote")}
+          </p>
         </aside>
       </div>
 
       {/* Phones: contact stays one tap away while scrolling */}
-      <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 lg:hidden">
-        <div className="mx-auto flex max-w-xl items-center gap-2 rounded-[1.4rem] border border-foreground/[0.06] p-2 ps-4 shadow-[0_18px_40px_-18px_oklch(0.2_0.05_258/0.45)] glass">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <div className="container-page flex items-center gap-2 py-2.5">
           <div className="min-w-0 flex-1">
             <PriceDisplay
               amount={listing.price}
               currency={listing.currency}
-              className="block truncate font-heading text-base font-extrabold"
+              className="block truncate font-heading text-base font-extrabold text-primary"
             />
             <p className="truncate text-xs text-muted-foreground">
               {sellerName}
@@ -652,7 +657,7 @@ export default async function ListingDetailPage({
           <Button
             size="lg"
             aria-label={t("call")}
-            className="h-12 shrink-0 rounded-2xl px-4 max-[399px]:w-12 max-[399px]:px-0"
+            className="h-11 shrink-0 px-4 max-[399px]:w-11 max-[399px]:px-0"
             render={<a href={telHref} />}
           >
             <Phone className="size-[1.1rem]" aria-hidden />
@@ -660,8 +665,9 @@ export default async function ListingDetailPage({
           </Button>
           <Button
             size="lg"
+            variant="whatsapp"
             aria-label={t("whatsapp")}
-            className="h-12 shrink-0 rounded-2xl bg-[#25D366] px-4 text-white hover:bg-[#1ebe5b] max-[339px]:w-12 max-[339px]:px-0"
+            className="h-11 shrink-0 px-4 max-[339px]:w-11 max-[339px]:px-0"
             render={
               <a
                 href={whatsappHref}
@@ -678,11 +684,9 @@ export default async function ListingDetailPage({
 
       {/* Similar listings */}
       {similar.length > 0 && (
-        <section className="mt-12">
-          <h2 className="font-heading text-2xl font-bold tracking-tight">
-            {t("similar")}
-          </h2>
-          <div className="mt-5">
+        <section className="mt-12 border-t pt-10">
+          <SectionHeading title={t("similar")} />
+          <div className="mt-6">
             <Rail className="sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
               {similar.map((l) => (
                 <div key={l.slug} className={railItem}>

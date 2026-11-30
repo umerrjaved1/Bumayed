@@ -10,10 +10,10 @@ export function VerifyEmailBanner({ email }: { email: string }) {
   return (
     <div
       role="status"
-      className="mt-6 flex flex-col gap-4 rounded-2xl border border-accent/40 bg-accent/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+      className="mt-6 flex flex-col gap-4 rounded-lg border border-warning/40 bg-warning/10 p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex items-start gap-3">
-        <MailWarning className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
+        <MailWarning className="mt-0.5 size-5 shrink-0 text-accent-strong" aria-hidden />
         <div className="text-sm">
           <p className="font-semibold">{t("bannerVerifyTitle")}</p>
           <p className="mt-0.5 text-muted-foreground">

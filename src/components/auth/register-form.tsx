@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2, TriangleAlert } from "lucide-react";
+import { Loader2, Store, TriangleAlert, UserRound } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -190,28 +190,47 @@ export function RegisterForm({
       <div
         role="group"
         aria-label={t("accountType")}
-        className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1"
+        className="grid grid-cols-2 gap-2"
       >
-        {(["individual", "dealer"] as const).map((type) => (
-          <button
-            key={type}
-            type="button"
-            aria-pressed={accountType === type}
-            onClick={() => setAccountType(type)}
-            className={cn(
-              "h-10 rounded-lg text-sm font-semibold transition-all duration-300",
-              accountType === type
-                ? "bg-background text-foreground shadow-sm ring-1 ring-foreground/5"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {t(type)}
-          </button>
-        ))}
+        {(["individual", "dealer"] as const).map((type) => {
+          const TypeIcon = type === "dealer" ? Store : UserRound;
+          const on = accountType === type;
+          return (
+            <button
+              key={type}
+              type="button"
+              aria-pressed={on}
+              onClick={() => setAccountType(type)}
+              className={cn(
+                "flex flex-col items-start gap-1 rounded-lg border p-3 text-start transition-colors",
+                on
+                  ? "border-primary bg-primary/[0.04] ring-1 ring-primary"
+                  : "border-input hover:border-foreground/30",
+              )}
+            >
+              <span className="flex w-full items-center justify-between">
+                <TypeIcon
+                  className={cn("size-5", on ? "text-primary" : "text-muted-foreground")}
+                  aria-hidden
+                />
+                <span
+                  aria-hidden
+                  className={cn(
+                    "grid size-4 place-items-center rounded-full border",
+                    on ? "border-primary bg-primary" : "border-input",
+                  )}
+                >
+                  {on && <span className="size-1.5 rounded-full bg-primary-foreground" />}
+                </span>
+              </span>
+              <span className="text-sm font-semibold">{t(type)}</span>
+              <span className="text-xs leading-snug text-muted-foreground">
+                {type === "dealer" ? t("dealerHint") : t("individualHint")}
+              </span>
+            </button>
+          );
+        })}
       </div>
-      <p className="-mt-2 text-xs text-muted-foreground">
-        {accountType === "dealer" ? t("dealerHint") : t("individualHint")}
-      </p>
 
       <div className="space-y-2">
         <Label htmlFor="displayName">{t("displayName")}</Label>
@@ -249,7 +268,7 @@ export function RegisterForm({
         </div>
       )}
 
-      <fieldset className="space-y-4 rounded-2xl border p-4">
+      <fieldset className="space-y-4 rounded-lg border p-4">
         <legend className="px-1 text-sm font-semibold">
           {t("mobileLabel")} / {t("emailLabel")}
         </legend>
@@ -366,7 +385,7 @@ export function RegisterForm({
       {formError && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+          className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{formError}</span>
@@ -376,7 +395,7 @@ export function RegisterForm({
       <Button
         type="submit"
         variant="accent"
-        className="h-12 w-full rounded-xl text-base font-semibold"
+        className="h-12 w-full text-base"
         disabled={pending}
       >
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}

@@ -41,7 +41,7 @@ export function MobileFilterDrawer({
         render={
           <Button
             variant="outline"
-            className="relative h-10 shrink-0 rounded-xl px-3.5 font-semibold lg:hidden"
+            className="relative h-10 shrink-0 lg:hidden"
             aria-label={t("showFilters")}
           />
         }
@@ -49,7 +49,7 @@ export function MobileFilterDrawer({
         <SlidersHorizontal className="size-4" aria-hidden />
         {t("title")}
         {activeCount > 0 && (
-          <span className="grid min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[0.7rem] font-bold text-accent-foreground tabular-nums animate-in zoom-in-50">
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[0.7rem] font-bold text-primary-foreground tabular-nums">
             {activeCount}
           </span>
         )}
@@ -57,17 +57,17 @@ export function MobileFilterDrawer({
       <SheetContent
         side="bottom"
         initialFocus={headingRef}
-        className="max-h-[88dvh] gap-0 overflow-y-auto rounded-t-[1.75rem] pb-[env(safe-area-inset-bottom)]"
+        className="max-h-[90dvh] gap-0 overflow-y-auto rounded-t-xl"
       >
         <div
           aria-hidden
-          className="mx-auto mt-2.5 h-1.5 w-11 shrink-0 rounded-full bg-foreground/15"
+          className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-foreground/15"
         />
-        <SheetHeader className="pt-3">
+        <SheetHeader className="border-b pt-2 pb-3">
           <SheetTitle
             ref={headingRef}
             tabIndex={-1}
-            className="text-start font-heading text-xl font-bold outline-none"
+            className="text-start font-heading text-lg font-bold outline-none"
           >
             {t("title")}
           </SheetTitle>
@@ -77,7 +77,7 @@ export function MobileFilterDrawer({
             </SheetDescription>
           )}
         </SheetHeader>
-        <div className="px-4">
+        <div className="px-4 pt-4">
           <FilterForm {...props} onApplied={() => setOpen(false)} />
         </div>
       </SheetContent>

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-/** Header link with an animated underline and an active-page indicator. */
+/** Header link; the current section is marked with a gold underline. */
 export function NavLink({ href, children }: { href: string; children: ReactNode }) {
   const pathname = usePathname();
   const active = pathname === href || pathname.startsWith(`${href}/`);
@@ -13,13 +13,11 @@ export function NavLink({ href, children }: { href: string; children: ReactNode 
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
-        "after:absolute after:inset-x-3.5 after:bottom-1 after:h-[2px] after:origin-center after:scale-x-0 after:rounded-full after:bg-accent after:transition-transform after:duration-300 after:ease-[var(--ease-out-expo)]",
-        "hover:text-foreground hover:after:scale-x-100",
-        "group-data-[overlay]/header:text-white/75 group-data-[overlay]/header:hover:text-white",
+        "relative inline-flex h-16 items-center px-3 text-sm font-medium transition-colors",
+        "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent after:opacity-0 after:transition-opacity",
         active
-          ? "text-foreground after:scale-x-100 group-data-[overlay]/header:text-white"
-          : "text-muted-foreground",
+          ? "text-foreground after:opacity-100"
+          : "text-muted-foreground hover:text-foreground",
       )}
     >
       {children}

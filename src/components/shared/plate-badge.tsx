@@ -66,7 +66,7 @@ export function PlateBadge({
       aria-label={label}
       dir="ltr"
       className={cn(
-        "inline-flex flex-col items-stretch text-neutral-900 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.55)] select-none",
+        "inline-flex flex-col items-stretch text-neutral-900 shadow-[0_4px_14px_-6px_rgba(0,0,0,0.3)] ring-1 ring-black/10 select-none",
         TYPE_STYLE[type],
         s.box,
         className,

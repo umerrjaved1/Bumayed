@@ -139,13 +139,12 @@ export function SearchBar({
   }
 
   const categories = CATEGORIES.filter((c) => c !== "plates" || showPlates);
-  const activeIndex = Math.max(0, categories.indexOf(category));
 
   const chips =
     recent.length > 0 || popular.length > 0 ? (
       <div className="-mx-4 mt-3 scrollbar-none flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
         {recent.length > 0 && (
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-white/55">
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-white/70">
             <History className="size-3.5" aria-hidden />
             {t("recentSearches")}
           </span>
@@ -154,16 +153,16 @@ export function SearchBar({
           <Link
             key={recentHref(r)}
             href={recentHref(r)}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 text-sm font-medium text-white transition-colors hover:bg-white/20 active:scale-95"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-3 text-sm font-medium text-white transition-colors hover:bg-white/20"
           >
             {r.keyword || tn(r.category)}
             {r.emirate && (
-              <span className="text-white/60">· {regionName(r.emirate)}</span>
+              <span className="text-white/70">· {regionName(r.emirate)}</span>
             )}
           </Link>
         ))}
         {popular.length > 0 && (
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-white/55 sm:ms-2">
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-white/70 sm:ms-2">
             <TrendingUp className="size-3.5" aria-hidden />
             {t("popularSearches")}
           </span>
@@ -172,7 +171,7 @@ export function SearchBar({
           <Link
             key={make}
             href={`/cars?make=${encodeURIComponent(make)}`}
-            className="inline-flex h-10 shrink-0 items-center rounded-full border border-white/10 bg-white/5 px-3 text-sm text-white/85 transition-colors hover:border-accent/60 hover:text-white active:scale-95"
+            className="inline-flex h-9 shrink-0 items-center rounded-md border border-white/15 bg-white/5 px-3 text-sm text-white/90 transition-colors hover:bg-white/15 hover:text-white"
           >
             {make}
           </Link>
@@ -184,25 +183,13 @@ export function SearchBar({
     <div>
       <form
         onSubmit={onSubmit}
-        className="rounded-2xl bg-card/95 p-2 text-card-foreground shadow-[0_30px_80px_-30px_oklch(0.1_0.05_258/0.8)] ring-1 ring-white/20 backdrop-blur-xl sm:p-2.5"
+        className="rounded-xl bg-card p-3 text-card-foreground shadow-overlay sm:p-4"
       >
         <div
           role="radiogroup"
           aria-label={t("search")}
-          className="relative mb-2 grid rounded-xl bg-muted p-1"
-          style={{
-            gridTemplateColumns: `repeat(${categories.length}, minmax(0, 1fr))`,
-          }}
+          className="mb-3 scrollbar-none flex overflow-x-auto border-b"
         >
-          {/* Sliding selection pill */}
-          <span
-            aria-hidden
-            className="absolute inset-y-1 start-1 rounded-lg bg-background shadow-sm ring-1 ring-foreground/5 transition-transform duration-500 ease-[var(--ease-spring)]"
-            style={{
-              width: `calc((100% - 0.5rem) / ${categories.length})`,
-              transform: `translateX(calc(${activeIndex * 100}% * var(--dir, 1)))`,
-            }}
-          />
           {categories.map((c) => {
             const Icon = CATEGORY_ICONS[c];
             return (
@@ -212,14 +199,14 @@ export function SearchBar({
                 role="radio"
                 aria-checked={category === c}
                 onClick={() => setCategory(c)}
-                className={`relative z-10 inline-flex h-10 items-center justify-center gap-1 rounded-lg px-1 text-xs font-semibold transition-colors duration-300 sm:gap-2 sm:text-sm ${
+                className={`relative inline-flex h-11 min-w-fit flex-1 items-center justify-center gap-2 border-b-2 px-2.5 text-[0.8125rem] font-semibold whitespace-nowrap transition-colors sm:text-sm ${
                   category === c
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "border-accent text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Icon
-                  className={`size-4 transition-all duration-300 ${category === c ? "scale-110 text-accent" : ""}`}
+                  className={`hidden size-4 sm:block ${category === c ? "text-primary" : ""}`}
                   aria-hidden
                 />
                 {tn(c)}
@@ -228,9 +215,9 @@ export function SearchBar({
           })}
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="group/search relative flex flex-1 items-center">
+          <div className="relative flex flex-1 items-center">
             <Search
-              className="pointer-events-none absolute start-3.5 size-5 text-muted-foreground transition-colors group-focus-within/search:text-accent"
+              className="pointer-events-none absolute start-3.5 size-5 text-muted-foreground"
               aria-hidden
             />
             <Input
@@ -239,21 +226,23 @@ export function SearchBar({
               placeholder={t("searchPlaceholder")}
               enterKeyHint="search"
               aria-label={t("search")}
-              className="h-12 flex-1 rounded-xl border-0 bg-transparent ps-11 text-base text-card-foreground shadow-none placeholder:text-muted-foreground focus-visible:bg-muted/60 focus-visible:ring-0"
+              className="h-12 flex-1 ps-11 text-base"
             />
           </div>
           {regions.length > 0 && (
             <>
-              <div className="hidden h-8 w-px bg-border sm:block" aria-hidden />
               <Select
                 value={emirate}
                 onValueChange={(v) => setEmirate(v ?? "")}
               >
                 <SelectTrigger
-                  className="h-12 rounded-xl border-0 bg-transparent text-card-foreground shadow-none hover:bg-muted/60 data-[size=default]:h-12 sm:w-52"
+                  className="h-12 w-full data-[size=default]:h-12 sm:w-52"
                   aria-label={regionPlaceholder}
                 >
-                  <MapPin className="size-4 text-accent" aria-hidden />
+                  <MapPin
+                    className="size-4 text-muted-foreground"
+                    aria-hidden
+                  />
                   <SelectValue placeholder={regionPlaceholder}>
                     {(v: string) => (v ? regionName(v) : regionPlaceholder)}
                   </SelectValue>
@@ -272,7 +261,7 @@ export function SearchBar({
             type="submit"
             variant="accent"
             size="xl"
-            className="h-12 rounded-xl px-7 font-semibold"
+            className="h-12 px-8"
             disabled={pending}
           >
             {pending ? (

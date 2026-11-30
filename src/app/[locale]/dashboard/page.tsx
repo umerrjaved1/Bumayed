@@ -3,7 +3,17 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  ArrowRight,
+  Bell,
+  Heart,
+  LayoutList,
+  Package,
+  Plus,
+  ShieldCheck,
+  Store,
+} from "lucide-react";
+import { PageHeader } from "@/components/shared/page-header";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { listMyListings } from "@/modules/listings/seller-service";
 import { prisma } from "@/lib/prisma";
@@ -38,114 +48,142 @@ export default async function DashboardPage({
   const needsEmailVerification =
     !!account?.email && !account.emailVerifiedAt && isEmailDeliveryConfigured();
 
+  const tiles = [
+    {
+      href: "/dashboard/listings",
+      icon: LayoutList,
+      title: t("listings"),
+      body: t("listingCount", { count: listings.length }),
+      cta: t("manageListings"),
+    },
+    {
+      href: "/dashboard/favorites",
+      icon: Heart,
+      title: t("favoritesNav"),
+      cta: t("viewFavorites"),
+    },
+    {
+      href: "/dashboard/notifications",
+      icon: Bell,
+      title: t("notificationsNav"),
+      cta: t("notificationsNav"),
+    },
+    ...(session.user.role === "DEALER"
+      ? [
+          {
+            href: "/dashboard/dealer",
+            icon: Store,
+            title: t("dealerNav"),
+            cta: t("dealerNav"),
+          },
+          {
+            href: "/dashboard/packages",
+            icon: Package,
+            title: t("packagesNav"),
+            cta: t("packagesNav"),
+          },
+        ]
+      : []),
+    ...(session.user.role === "MODERATOR" || session.user.role === "SUPER_ADMIN"
+      ? [
+          {
+            href: "/admin",
+            icon: ShieldCheck,
+            title: t("adminNav"),
+            cta: t("adminNav"),
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
-      <p className="mt-2 text-muted-foreground">
-        {t("welcome", { name: session.user.name ?? "there" })}
-      </p>
+    <div>
+      <PageHeader
+        title={t("title")}
+        description={t("welcome", { name: session.user.name ?? "there" })}
+        actions={
+          <Button
+            variant="accent"
+            size="lg"
+            render={<Link href="/dashboard/listings/new" />}
+          >
+            <Plus className="size-4" strokeWidth={2.5} aria-hidden />
+            {t("postAd")}
+          </Button>
+        }
+      />
+      <div className="container-page py-8 sm:py-10">
+        {needsEmailVerification && account?.email && (
+          <div className="mb-6 [&>*]:mt-0">
+            <VerifyEmailBanner email={account.email} />
+          </div>
+        )}
 
-      {needsEmailVerification && account?.email && (
-        <VerifyEmailBanner email={account.email} />
-      )}
-
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("account")}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm text-muted-foreground">
-            <p>
-              {t("role")}: {session.user.role}
-            </p>
-            <p>
-              {t("email")}: {session.user.email ?? "—"}
-            </p>
-            <p>
-              {t("phone")}: {session.user.phone ?? "—"}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("listings")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              {t("listingCount", { count: listings.length })}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button render={<Link href="/dashboard/listings" />}>
-                {t("manageListings")}
-              </Button>
-              <Button
-                variant="outline"
-                render={<Link href="/dashboard/listings/new" />}
-              >
-                {t("postAd")}
-              </Button>
-              {session.user.role === "DEALER" ? (
-                <Button
-                  variant="outline"
-                  render={<Link href="/dashboard/packages" />}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {tiles.map(({ href, icon: Icon, title, body, cta }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className="group flex h-full items-start gap-4 rounded-xl border bg-card p-5 transition-[border-color,box-shadow] hover:border-primary/30 hover:shadow-raised"
                 >
-                  {t("packagesNav")}
-                </Button>
-              ) : null}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("favoritesNav")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Button
-              variant="outline"
-              render={<Link href="/dashboard/favorites" />}
-            >
-              {t("viewFavorites")}
-            </Button>
-            <Button
-              variant="ghost"
-              render={<Link href="/dashboard/notifications" />}
-            >
-              {t("notificationsNav")}
-            </Button>
-          </CardContent>
-        </Card>
-        {session.user.role === "DEALER" ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("dealerNav")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Button
-                variant="outline"
-                render={<Link href="/dashboard/dealer" />}
-              >
-                {t("dealerNav")}
-              </Button>
-            </CardContent>
-          </Card>
-        ) : null}
-        {session.user.role === "MODERATOR" ||
-        session.user.role === "SUPER_ADMIN" ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("adminNav")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Button variant="outline" render={<Link href="/admin" />}>
-                {t("adminNav")}
-              </Button>
-            </CardContent>
-          </Card>
-        ) : null}
-      </div>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/[0.07] text-primary">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-heading text-base font-bold">
+                      {title}
+                    </span>
+                    {body && (
+                      <span className="mt-0.5 block text-sm text-muted-foreground">
+                        {body}
+                      </span>
+                    )}
+                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                      {cta}
+                      <ArrowRight
+                        className="size-4 rtl:rotate-180"
+                        aria-hidden
+                      />
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-      <div className="mt-8">
-        <SignOutButton label={t("signOut")} />
+          <section
+            aria-labelledby="account-heading"
+            className="h-fit rounded-xl border bg-card"
+          >
+            <h2
+              id="account-heading"
+              className="border-b px-5 py-4 font-heading text-base font-bold"
+            >
+              {t("account")}
+            </h2>
+            <dl className="divide-y text-sm">
+              {[
+                { label: t("role"), value: session.user.role },
+                { label: t("email"), value: session.user.email ?? "—" },
+                { label: t("phone"), value: session.user.phone ?? "—" },
+              ].map(({ label, value }) => (
+                <div
+                  key={label}
+                  className="flex items-center justify-between gap-4 px-5 py-3"
+                >
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="truncate font-medium" dir="auto">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="border-t p-4">
+              <SignOutButton label={t("signOut")} />
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

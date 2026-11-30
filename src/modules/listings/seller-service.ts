@@ -42,11 +42,19 @@ async function resolveVideo(videoUrl: string | null | undefined) {
  */
 function normalizeCategoryFields(data: ListingWriteInput) {
   if (data.category !== "plates") {
+    // A typed name replaces the catalog link, never sits beside it: a typed
+    // make has no catalog models, so its model (and trim) are typed too.
+    const customMake = data.customMake?.trim() || null;
+    const customModel = data.customModel?.trim() || null;
+    const makeId = customMake ? null : (data.makeId ?? null);
+    const modelId = customMake || customModel ? null : (data.modelId ?? null);
     return {
       specs: data.specs,
-      makeId: data.makeId ?? null,
-      modelId: data.modelId ?? null,
-      trimId: data.trimId ?? null,
+      makeId,
+      modelId,
+      customMake,
+      customModel: makeId || customMake ? customModel : null,
+      trimId: customMake || customModel ? null : (data.trimId ?? null),
       year: data.year ?? null,
       mileageKm: data.mileageKm ?? null,
     };
@@ -63,6 +71,8 @@ function normalizeCategoryFields(data: ListingWriteInput) {
     },
     makeId: null,
     modelId: null,
+    customMake: null,
+    customModel: null,
     trimId: null,
     year: null,
     mileageKm: null,
@@ -133,6 +143,8 @@ export async function createSellerListing(input: {
     make: fields.makeId ? { connect: { id: fields.makeId } } : undefined,
     model: fields.modelId ? { connect: { id: fields.modelId } } : undefined,
     trim: fields.trimId ? { connect: { id: fields.trimId } } : undefined,
+    customMake: fields.customMake,
+    customModel: fields.customModel,
     year: fields.year,
     mileageKm: fields.mileageKm,
     emirate: { connect: { id: emirate.id } },
@@ -244,6 +256,8 @@ ${input.data.description}`,
     trim: fields.trimId
       ? { connect: { id: fields.trimId } }
       : { disconnect: true },
+    customMake: fields.customMake,
+    customModel: fields.customModel,
     year: fields.year,
     mileageKm: fields.mileageKm,
     emirate: { connect: { id: emirate.id } },

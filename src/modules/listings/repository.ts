@@ -68,6 +68,8 @@ function keywordWhere(keyword: string): Prisma.ListingWhereInput[] {
       { make: { nameAr: { contains: v, mode: "insensitive" as const } } },
       { model: { nameEn: { contains: v, mode: "insensitive" as const } } },
       { model: { nameAr: { contains: v, mode: "insensitive" as const } } },
+      { customMake: { contains: v, mode: "insensitive" as const } },
+      { customModel: { contains: v, mode: "insensitive" as const } },
       // Number plates: "1234" finds the plate even if the title was edited.
       { specs: { path: ["plateNumber"], string_contains: v } },
       { specs: { path: ["plateCode"], equals: v.toUpperCase() } },

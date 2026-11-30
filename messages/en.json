@@ -70,7 +70,8 @@
     "statRegions": "Regions covered",
     "statCountries": "Countries",
     "heroEyebrowGcc": "Live across the GCC",
-    "heroSubtitleGcc": "Browse moderated ads from dealers and private sellers across the Gulf."
+    "heroSubtitleGcc": "Browse moderated ads from dealers and private sellers across the Gulf.",
+    "heroTitleGcc": "Find your next car, motorcycle or boat in the Gulf"
   },
   "categories": {
     "cars": "Cars",
@@ -665,6 +666,12 @@
     "videoUrl": "Social video URL (optional)",
     "videoHint": "One YouTube, Instagram or TikTok link.",
     "select": "Select…",
+    "other": "Other (not in the list)",
+    "otherMake": "Type the make",
+    "otherMakePlaceholder": "e.g. Zotye",
+    "otherModel": "Type the model",
+    "otherModelPlaceholder": "e.g. T600",
+    "otherRequired": "Please type the make and model, or pick one from the list.",
     "back": "Back",
     "next": "Next",
     "saveDraft": "Save draft",

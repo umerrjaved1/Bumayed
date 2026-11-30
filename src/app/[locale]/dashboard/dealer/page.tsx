@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/shared/page-header";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
@@ -24,30 +25,39 @@ export default async function DealerDashboardPage({
   }
 
   const t = await getTranslations("dealerDashboard");
+  const tdash = await getTranslations("dashboard");
   const data = await getDealerDashboard({
     id: session.user.id,
     role: session.user.role,
   });
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
-      <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
-      <div className="mt-8">
-        <DealerDashboardClient
-          initial={{
-            profile: data.profile
-              ? {
-                  ...data.profile,
-                  verifiedAt: data.profile.verifiedAt
-                    ? data.profile.verifiedAt.toISOString()
-                    : null,
-                }
-              : null,
-            inventory: data.inventory,
-            subscription: data.subscription,
-          }}
-        />
+    <div>
+      <PageHeader
+        title={t("title")}
+        description={t("subtitle")}
+        breadcrumb={[
+          { label: tdash("title"), href: "/dashboard" },
+          { label: t("title") },
+        ]}
+      />
+      <div className="container-page py-8 sm:py-10">
+        <div className="mt-0">
+          <DealerDashboardClient
+            initial={{
+              profile: data.profile
+                ? {
+                    ...data.profile,
+                    verifiedAt: data.profile.verifiedAt
+                      ? data.profile.verifiedAt.toISOString()
+                      : null,
+                  }
+                : null,
+              inventory: data.inventory,
+              subscription: data.subscription,
+            }}
+          />
+        </div>
       </div>
     </div>
   );

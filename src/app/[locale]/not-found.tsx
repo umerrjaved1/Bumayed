@@ -20,50 +20,30 @@ export default function NotFound() {
   ];
 
   return (
-    <div className="relative isolate overflow-hidden bg-ink text-ink-foreground">
-      <div className="bg-grid mask-fade-b absolute inset-0 -z-10 opacity-50" />
-      <div
-        aria-hidden
-        className="animate-float absolute -top-24 end-[-10%] -z-10 size-96 rounded-full bg-accent/20 blur-[110px]"
-      />
-      <div className="mx-auto max-w-3xl px-4 pt-14 pb-20 text-center sm:pt-20">
-        <p className="animate-fade-up text-gradient-gold font-heading text-7xl font-extrabold sm:text-8xl">
+    <div className="bg-ink text-ink-foreground">
+      <div className="mx-auto max-w-3xl px-4 pt-12 pb-16 text-center sm:pt-16">
+        <p className="font-heading text-6xl font-extrabold text-accent sm:text-7xl">
           404
         </p>
-        <h1
-          className="animate-fade-up mt-3 font-heading text-2xl font-bold sm:text-4xl"
-          style={{ animationDelay: "80ms" }}
-        >
+        <h1 className="mt-3 font-heading text-2xl font-bold sm:text-3xl">
           {t("notFoundTitle")}
         </h1>
-        <p
-          className="animate-fade-up mx-auto mt-3 max-w-md text-white/65"
-          style={{ animationDelay: "140ms" }}
-        >
+        <p className="mx-auto mt-2 max-w-md text-white/75">
           {t("notFoundHint")}
         </p>
 
-        <div
-          className="animate-fade-up mt-8 text-start"
-          style={{ animationDelay: "200ms" }}
-        >
+        <div className="mt-8 text-start">
           <SearchBar />
         </div>
 
-        <ul
-          className="animate-fade-up mt-6 grid grid-cols-3 gap-2 sm:gap-3"
-          style={{ animationDelay: "260ms" }}
-        >
+        <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
           {categories.map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link
                 href={href}
-                className="group flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-2 py-4 text-sm font-semibold transition-all hover:border-accent/60 hover:bg-white/10 active:scale-95"
+                className="flex h-full flex-col items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-2 py-4 text-sm font-semibold transition-colors hover:bg-white/10"
               >
-                <Icon
-                  className="size-6 text-accent transition-transform duration-300 group-hover:scale-110"
-                  aria-hidden
-                />
+                <Icon className="size-6 text-accent" aria-hidden />
                 {label}
               </Link>
             </li>
@@ -72,7 +52,8 @@ export default function NotFound() {
 
         <Button
           variant="ghost"
-          className="mt-6 h-11 rounded-full px-5 text-white hover:bg-white/10 hover:text-white"
+          size="lg"
+          className="mt-6 text-white hover:bg-white/10 hover:text-white"
           render={<Link href="/" />}
         >
           <Home className="size-4" aria-hidden />

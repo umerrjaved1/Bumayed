@@ -321,7 +321,7 @@ export function FilterForm({
 
       {category === "cars" && (
         <>
-          <Separator />
+          <Separator className="my-1" />
           <FilterSelect
             id="f-transmission"
             label={t("transmission")}
@@ -371,10 +371,11 @@ export function FilterForm({
         />
       )}
 
-      <div className="flex gap-2 pt-2 max-lg:sticky max-lg:bottom-0 max-lg:-mx-4 max-lg:border-t max-lg:bg-popover/95 max-lg:px-4 max-lg:py-3 max-lg:backdrop-blur">
+      <div className="flex gap-2 pt-2 max-lg:sticky max-lg:bottom-0 max-lg:-mx-4 max-lg:border-t max-lg:bg-popover max-lg:px-4 max-lg:py-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <Button
           type="submit"
-          className="flex-1 max-lg:h-11 max-lg:rounded-xl max-lg:text-sm"
+          size="lg"
+          className="flex-1 max-lg:h-11"
           disabled={pending}
         >
           {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
@@ -383,7 +384,8 @@ export function FilterForm({
         <Button
           type="button"
           variant="outline"
-          className="max-lg:h-11 max-lg:rounded-xl max-lg:px-4"
+          size="lg"
+          className="max-lg:h-11"
           onClick={reset}
           disabled={pending}
         >

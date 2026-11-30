@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/shared/page-header";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
@@ -24,15 +25,21 @@ export default async function PromotePage({
   if (!listing || listing.sellerId !== session.user.id) notFound();
 
   const t = await getTranslations("promote");
+  const tdash = await getTranslations("dashboard");
   const offers = await listPromotionOffers();
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold">{t("title")}</h1>
-      <p className="mt-2 text-muted-foreground">
-        {listing.title}. {t("subtitle")}
-      </p>
-      <div className="mt-8">
+    <div>
+      <PageHeader
+        title={t("title")}
+        description={`${listing.title}. ${t("subtitle")}`}
+        breadcrumb={[
+          { label: tdash("title"), href: "/dashboard" },
+          { label: tdash("listings"), href: "/dashboard/listings" },
+          { label: t("title") },
+        ]}
+      />
+      <div className="container-page max-w-3xl py-8 sm:py-10">
         <PromoteClient
           listingId={listing.id}
           offers={offers.map((o) => ({
