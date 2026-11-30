@@ -18,7 +18,8 @@ import {
   PLATE_EMIRATES,
   PLATE_NUMBER_RE,
   PLATE_TYPES,
-  normalizePlateCode,
+  PLATE_CODES,
+  plateCodeOptions,
   normalizePlateNumber,
   plateTitle,
   type PlateEmirate,
@@ -397,9 +398,11 @@ export function ListingWizard({
               <select
                 className="flex h-9 w-full rounded-lg border px-3 text-sm"
                 value={plateEmirate}
-                onChange={(e) =>
-                  setPlateEmirate(e.target.value as PlateEmirate)
-                }
+                onChange={(e) => {
+                  const next = e.target.value as PlateEmirate;
+                  setPlateEmirate(next);
+                  if (!PLATE_CODES[next].includes(plateCode)) setPlateCode("");
+                }}
               >
                 {PLATE_EMIRATES.map((c) => (
                   <option key={c} value={c}>
@@ -410,15 +413,20 @@ export function ListingWizard({
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label={tp("code")}>
-                <Input
+                <select
+                  className="flex h-9 w-full rounded-lg border px-3 text-sm"
                   value={plateCode}
-                  onChange={(e) =>
-                    setPlateCode(normalizePlateCode(e.target.value))
-                  }
-                  maxLength={2}
-                  autoCapitalize="characters"
-                  placeholder="A"
-                />
+                  onChange={(e) => setPlateCode(e.target.value)}
+                >
+                  <option value="" disabled>
+                    —
+                  </option>
+                  {plateCodeOptions(plateEmirate, plateCode).map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
               </Field>
               <Field label={tp("number")}>
                 <Input

@@ -24,7 +24,34 @@ export type PlateType = (typeof PLATE_TYPES)[number];
 
 export const PLATE_DIGIT_COUNTS = ["1", "2", "3", "4", "5"] as const;
 
-export const PLATE_CODE_RE = /^[A-Z0-9]{1,2}$/;
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
+const letters = (s: string) => s.split(" ");
+
+/** Codes in use per issuing emirate, for the code dropdowns. */
+export const PLATE_CODES: Record<PlateEmirate, string[]> = {
+  AUH: [...range(1, 21), "50"],
+  DXB: [
+    ...letters("A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"),
+    ...letters("AA BB CC DD"),
+  ],
+  SHJ: range(1, 4),
+  AJM: letters("A B C D E H"),
+  UAQ: letters("A B C D E F G H I X"),
+  RAK: letters("A B C D I K M N S V X Y Z"),
+  FUJ: letters("A B C D E F G K M P R S T"),
+};
+
+/** Dropdown options for an emirate, keeping an existing out-of-list value selectable. */
+export function plateCodeOptions(
+  emirate: PlateEmirate,
+  current?: string,
+): string[] {
+  const list = PLATE_CODES[emirate];
+  return current && !list.includes(current) ? [...list, current] : list;
+}
+
+export const PLATE_CODE_RE =/^[A-Z0-9]{1,2}$/;
 export const PLATE_NUMBER_RE = /^\d{1,5}$/;
 
 export type PlateDetails = {

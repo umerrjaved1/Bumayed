@@ -32,6 +32,13 @@ const MOTO_TYPES = [
   "adventure",
   "scooter",
 ] as const;
+import {
+  PLATE_CODES,
+  plateCodeOptions,
+  type PlateEmirate,
+} from "@/modules/listings/plates";
+
+const ALL_PLATE_CODES = [...new Set(Object.values(PLATE_CODES).flat())];
 const PLATE_TYPES = ["private", "motorcycle", "classic"] as const;
 const PLATE_DIGITS = ["1", "2", "3", "4", "5"] as const;
 const BOAT_TYPES = [
@@ -155,20 +162,17 @@ export function FilterForm({
             options={EMIRATES.map((c) => ({ value: c, label: te(c) }))}
           />
           <div className="grid grid-cols-2 gap-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="f-plateCode">{tp("code")}</Label>
-              <Input
-                id="f-plateCode"
-                value={form.plateCode}
-                maxLength={2}
-                autoCapitalize="characters"
-                onChange={(e) =>
-                  set("plateCode")(
-                    e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""),
-                  )
-                }
-              />
-            </div>
+            <FilterSelect
+              id="f-plateCode"
+              label={tp("code")}
+              value={form.plateCode}
+              anyLabel={t("any")}
+              onChange={set("plateCode")}
+              options={(form.plateEmirate
+                ? plateCodeOptions(form.plateEmirate as PlateEmirate, form.plateCode)
+                : ALL_PLATE_CODES
+              ).map((c) => ({ value: c, label: c }))}
+            />
             <FilterSelect
               id="f-plateDigits"
               label={tp("digits")}
