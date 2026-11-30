@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Info, Loader2, TriangleAlert } from "lucide-react";
+import { ChevronDown, Info, Loader2, Mail, Smartphone, TriangleAlert } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -102,12 +102,14 @@ export function LoginForm({
     }
   }
 
+  const IdentifierIcon = looksLikePhone(identifier) ? Smartphone : Mail;
+
   return (
     <form onSubmit={onSubmit} className="space-y-5">
       {justRegistered && !error && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-lg border border-primary/15 bg-primary/[0.04] p-3 text-sm"
+          className="flex items-start gap-2.5 rounded-lg border border-primary/15 bg-primary/[0.04] p-3 text-sm"
         >
           <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
           <span>
@@ -117,36 +119,46 @@ export function LoginForm({
       )}
       <div className="space-y-2">
         <Label htmlFor="identifier">{t("identifier")}</Label>
-        <Input
-          id="identifier"
-          name="identifier"
-          autoComplete="username"
-          required
-          value={identifier}
-          onChange={(e) => setIdentifier(e.target.value)}
-          placeholder={t("identifierPlaceholder")}
-          dir="ltr"
-          className="text-start"
-        />
+        <div className="relative" dir="ltr">
+          <IdentifierIcon
+            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            id="identifier"
+            name="identifier"
+            autoComplete="username"
+            required
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            placeholder={t("identifierPlaceholder")}
+            dir="ltr"
+            className="ps-10 text-start"
+          />
+        </div>
       </div>
       {/* A number typed without a country code needs to know which country */}
       {looksLikePhone(identifier) && !hasCountryCode(identifier) && (
-        <div className="-mt-2 flex items-center gap-2 text-sm animate-in fade-in slide-in-from-top-1 duration-300">
-          <label htmlFor="login-country" className="text-muted-foreground">
-            {t("loginCountryHint")}
-          </label>
-          <select
-            id="login-country"
-            value={dial}
-            onChange={(e) => setDial(e.target.value)}
-            className="h-10 rounded-lg border border-input bg-background px-2 text-sm font-medium outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15"
-          >
-            {GCC_COUNTRIES.map((c) => (
-              <option key={c.code} value={c.dial}>
-                {locale === "ar" ? c.nameAr : c.shortEn} +{c.dial}
-              </option>
-            ))}
-          </select>
+        <div className="space-y-2">
+          <Label htmlFor="login-country">{t("loginCountryHint")}</Label>
+          <div className="relative">
+            <select
+              id="login-country"
+              value={dial}
+              onChange={(e) => setDial(e.target.value)}
+              className="h-11 w-full appearance-none rounded-lg border border-input bg-background ps-3 pe-10 text-sm font-medium outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15"
+            >
+              {GCC_COUNTRIES.map((c) => (
+                <option key={c.code} value={c.dial}>
+                  {locale === "ar" ? c.nameAr : c.shortEn} +{c.dial}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+          </div>
         </div>
       )}
       <div className="space-y-2">
@@ -154,7 +166,7 @@ export function LoginForm({
           <Label htmlFor="password">{t("password")}</Label>
           <Link
             href="/auth/forgot-password"
-            className="inline-flex min-h-8 items-center text-xs text-muted-foreground hover:text-primary"
+            className="inline-flex min-h-8 items-center text-xs font-medium text-primary hover:underline"
           >
             {t("forgotLink")}
           </Link>
@@ -191,15 +203,16 @@ export function LoginForm({
       <Button
         type="submit"
         variant="accent"
-        className="h-12 w-full text-base"
+        size="xl"
+        className="w-full"
         disabled={pending}
       >
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {pending ? t("signingIn") : t("signIn")}
       </Button>
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="border-t pt-5 text-center text-sm text-muted-foreground">
         {t("noAccount")}{" "}
-        <Link href="/auth/register" className="font-semibold text-primary">
+        <Link href="/auth/register" className="font-semibold text-primary hover:underline">
           {t("registerLink")}
         </Link>
       </p>

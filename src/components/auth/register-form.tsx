@@ -202,30 +202,40 @@ export function RegisterForm({
               aria-pressed={on}
               onClick={() => setAccountType(type)}
               className={cn(
-                "flex flex-col items-start gap-1 rounded-lg border p-3 text-start transition-colors",
+                "flex items-start gap-3 rounded-lg border p-3 text-start transition-colors",
                 on
                   ? "border-primary bg-primary/[0.04] ring-1 ring-primary"
-                  : "border-input hover:border-foreground/30",
+                  : "border-input bg-background hover:border-foreground/25 hover:bg-muted/40",
               )}
             >
-              <span className="flex w-full items-center justify-between">
-                <TypeIcon
-                  className={cn("size-5", on ? "text-primary" : "text-muted-foreground")}
-                  aria-hidden
-                />
-                <span
-                  aria-hidden
-                  className={cn(
-                    "grid size-4 place-items-center rounded-full border",
-                    on ? "border-primary bg-primary" : "border-input",
-                  )}
-                >
-                  {on && <span className="size-1.5 rounded-full bg-primary-foreground" />}
-                </span>
+              <span
+                className={cn(
+                  "grid size-9 shrink-0 place-items-center rounded-lg",
+                  on
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground",
+                )}
+              >
+                <TypeIcon className="size-4" aria-hidden />
               </span>
-              <span className="text-sm font-semibold">{t(type)}</span>
-              <span className="text-xs leading-snug text-muted-foreground">
-                {type === "dealer" ? t("dealerHint") : t("individualHint")}
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold">{t(type)}</span>
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "grid size-4 shrink-0 place-items-center rounded-full border",
+                      on ? "border-primary bg-primary" : "border-input bg-background",
+                    )}
+                  >
+                    {on && (
+                      <span className="size-1.5 rounded-full bg-primary-foreground" />
+                    )}
+                  </span>
+                </span>
+                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                  {type === "dealer" ? t("dealerHint") : t("individualHint")}
+                </span>
               </span>
             </button>
           );
@@ -268,13 +278,15 @@ export function RegisterForm({
         </div>
       )}
 
-      <fieldset className="space-y-4 rounded-lg border p-4">
-        <legend className="px-1 text-sm font-semibold">
-          {t("mobileLabel")} / {t("emailLabel")}
-        </legend>
-        <p className="-mt-2 text-xs leading-relaxed text-muted-foreground">
-          {t("contactHint")}
-        </p>
+      <div className="space-y-4 rounded-lg border bg-surface/80 p-4">
+        <div>
+          <p className="text-sm font-semibold">
+            {t("mobileLabel")} / {t("emailLabel")}
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            {t("contactHint")}
+          </p>
+        </div>
         <FieldError id="contact-error" message={errors.contact} />
         <PhoneField
           id="phone"
@@ -294,6 +306,11 @@ export function RegisterForm({
           helpText={t("phoneHelp")}
           describedBy="phone-hint phone-error"
         />
+        <div className="flex items-center gap-3" aria-hidden>
+          <span className="h-px flex-1 bg-border" />
+          <span className="text-xs font-medium text-muted-foreground">{t("or")}</span>
+          <span className="h-px flex-1 bg-border" />
+        </div>
         <div className="space-y-2">
           <Label htmlFor="email">{t("emailLabel")}</Label>
           <Input
@@ -315,7 +332,7 @@ export function RegisterForm({
           />
           <FieldError id="email-error" message={errors.email} />
         </div>
-      </fieldset>
+      </div>
 
       <div className="space-y-2">
         <Label htmlFor="password">{t("password")}</Label>
@@ -339,7 +356,16 @@ export function RegisterForm({
       </div>
 
       <div className="space-y-2">
-        <div className="flex items-start gap-2.5">
+        <div
+          className={cn(
+            "flex items-start gap-3 rounded-lg border p-3 transition-colors",
+            errors.terms
+              ? "border-destructive bg-destructive/5"
+              : terms
+                ? "border-primary/30 bg-primary/[0.04]"
+                : "border-input",
+          )}
+        >
           <input
             id="acceptTerms"
             name="acceptTerms"
@@ -395,7 +421,8 @@ export function RegisterForm({
       <Button
         type="submit"
         variant="accent"
-        className="h-12 w-full text-base"
+        size="xl"
+        className="w-full"
         disabled={pending}
       >
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
@@ -405,9 +432,9 @@ export function RegisterForm({
             ? t("creating")
             : t("createAccount")}
       </Button>
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="border-t pt-5 text-center text-sm text-muted-foreground">
         {t("haveAccount")}{" "}
-        <Link href="/auth/login" className="font-semibold text-primary">
+        <Link href="/auth/login" className="font-semibold text-primary hover:underline">
           {t("signIn")}
         </Link>
       </p>

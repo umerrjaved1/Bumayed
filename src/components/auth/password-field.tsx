@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -54,7 +54,11 @@ export function PasswordField({
 
   return (
     <div>
-      <div className="relative">
+      <div className="relative" dir="ltr">
+        <Lock
+          className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
         <Input
           id={id}
           name={name}
@@ -68,7 +72,7 @@ export function PasswordField({
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           dir="ltr"
-          className="pe-11 text-start"
+          className="ps-10 pe-11 text-start"
         />
         <button
           type="button"
