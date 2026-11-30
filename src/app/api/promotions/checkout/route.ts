@@ -18,7 +18,12 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    const result = await startPromotionCheckout({ user, listingId, type });
+    const result = await startPromotionCheckout({
+      user,
+      listingId,
+      type,
+      useSlot: body.useSlot === true,
+    });
     return NextResponse.json(result);
   } catch (err) {
     return adminErrorResponse(err, "Failed to start promotion checkout");

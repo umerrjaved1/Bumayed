@@ -131,22 +131,87 @@ export async function notifyListingEvent(input: {
     },
   });
 }
+const BOOST_NAMES = {
+  PREMIUM: { en: "Premium", ar: "بريميوم" },
+  FEATURED: { en: "Featured", ar: "مميز" },
+  URGENT: { en: "Urgent", ar: "عاجل" },
+} as const;
+
+export type PaymentCopyAction =
+  "grant" | "mark_failed" | "mark_cancelled" | "revoke";
+
+type PaymentWhat = {
+  kind: "PROMOTION" | "PACKAGE";
+  boostType?: string | null;
+  packageName?: string | null;
+  listingTitle?: string | null;
+};
+
+/** Seller-facing wording for a payment result, in both languages. Pure, so it is unit-tested. */
+export function paymentResultCopy(action: PaymentCopyAction, what?: PaymentWhat) {
+  const boost = what?.boostType
+    ? BOOST_NAMES[what.boostType as keyof typeof BOOST_NAMES]
+    : undefined;
+  const itemEn =
+    what?.kind === "PACKAGE"
+      ? `the ${what.packageName ?? "dealer"} package`
+      : `the ${boost?.en ?? "boost"} boost${what?.listingTitle ? ` for "${what.listingTitle}"` : ""}`;
+  const itemAr =
+    what?.kind === "PACKAGE"
+      ? `باقة ${what.packageName ?? "المعرض"}`
+      : `ترويج ${boost?.ar ?? ""}${what?.listingTitle ? ` لإعلان "${what.listingTitle}"` : ""}`.trim();
+  switch (action) {
+    case "grant":
+      return {
+        titleEn: "Payment received",
+        titleAr: "تم استلام الدفعة",
+        bodyEn: `Thank you. ${cap(itemEn)} is now active.`,
+        bodyAr: `شكراً لك. ${itemAr} مفعّل الآن.`,
+      };
+    case "mark_failed":
+      return {
+        titleEn: "Payment failed",
+        titleAr: "فشلت عملية الدفع",
+        bodyEn: `Your payment for ${itemEn} did not go through. You have not been charged. You can try again from your ad.`,
+        bodyAr: `لم تكتمل عملية الدفع عن ${itemAr}. لم يتم خصم أي مبلغ. يمكنك المحاولة مرة أخرى من إعلانك.`,
+      };
+    case "mark_cancelled":
+      return {
+        titleEn: "Payment cancelled",
+        titleAr: "تم إلغاء الدفعة",
+        bodyEn: `Your payment for ${itemEn} was cancelled. You have not been charged.`,
+        bodyAr: `تم إلغاء الدفعة عن ${itemAr}. لم يتم خصم أي مبلغ.`,
+      };
+    case "revoke":
+      return {
+        titleEn: "Payment refunded",
+        titleAr: "تم استرداد المبلغ",
+        bodyEn: `Your payment for ${itemEn} was refunded and it has been removed.`,
+        bodyAr: `تم استرداد مبلغ ${itemAr} وتمت إزالته.`,
+      };
+  }
+}
+
+function cap(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export async function notifyPaymentResult(input: {
   userId: string;
   paymentId: string;
-  action: string;
+  action: PaymentCopyAction;
+  what?: PaymentWhat;
 }) {
   return notify({
     userId: input.userId,
     type: NotificationType.PAYMENT_RESULT,
     dedupKey: `PAYMENT_RESULT:${input.paymentId}:${input.action}`,
-    copy: {
-      titleEn: "Payment update",
-      titleAr: "تحديث الدفع",
-      bodyEn: `Payment ${input.paymentId.slice(0, 8)} is ${input.action}.`,
-      bodyAr: `الدفعة ${input.paymentId.slice(0, 8)}: ${input.action}.`,
+    copy: paymentResultCopy(input.action, input.what),
+    data: {
+      paymentId: input.paymentId,
+      action: input.action,
+      href: "/dashboard/payments",
     },
-    data: { paymentId: input.paymentId, action: input.action },
   });
 }
 

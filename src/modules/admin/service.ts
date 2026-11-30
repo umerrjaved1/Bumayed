@@ -295,11 +295,36 @@ export async function getLocations(user: SessionUser) {
 
 export async function getCommercial(user: SessionUser) {
   assertCan(user, "admin.commercial.manage");
-  const [packages, promotionPrices] = await Promise.all([
+  const [packages, promotionPrices, payments] = await Promise.all([
     repo.listPackages(),
     repo.listPromotionPrices(),
+    repo.paymentsOverview(),
   ]);
-  return { packages, promotionPrices };
+  return { packages, promotionPrices, payments };
+}
+
+export async function savePromotionPrice(
+  actor: SessionUser,
+  input: {
+    type: PromotionType;
+    priceAed: number;
+    durationDays: number;
+    isActive: boolean;
+  },
+  ip?: string | null,
+) {
+  assertCan(actor, "admin.commercial.manage");
+  const { type, ...data } = input;
+  const saved = await repo.updatePromotionPrice(type, data);
+  await writeAuditLog({
+    actorId: actor.id,
+    action: "promotionPrice.update",
+    targetType: "PromotionPrice",
+    targetId: saved.id,
+    metadata: { type, ...data },
+    ip,
+  });
+  return saved;
 }
 
 export async function savePackage(

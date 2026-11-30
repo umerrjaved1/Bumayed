@@ -502,9 +502,10 @@ async function seedCommercialDraft() {
     { type: PromotionType.PREMIUM, priceAed: 149, durationDays: 15 },
     { type: PromotionType.URGENT, priceAed: 49, durationDays: 3 },
   ]) {
+    // Only create: once an admin edits a price in the panel, re-seeding must not undo it.
     await prisma.promotionPrice.upsert({
       where: { type: row.type },
-      update: row,
+      update: {},
       create: row,
     });
   }

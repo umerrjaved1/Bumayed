@@ -276,6 +276,47 @@ export async function listPromotionPrices() {
   return prisma.promotionPrice.findMany({ orderBy: { type: "asc" } });
 }
 
+export async function updatePromotionPrice(
+  type: PromotionType,
+  data: { priceAed: number; durationDays: number; isActive: boolean },
+) {
+  return prisma.promotionPrice.upsert({
+    where: { type },
+    update: data,
+    create: { type, ...data },
+  });
+}
+
+/** Money in (succeeded, not refunded) and the latest payments, for the commercial page. */
+export async function paymentsOverview() {
+  const [revenue, recent] = await Promise.all([
+    prisma.payment.aggregate({
+      where: { status: "SUCCEEDED" },
+      _sum: { amountAed: true },
+      _count: true,
+    }),
+    prisma.payment.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: {
+        id: true,
+        purpose: true,
+        amountAed: true,
+        status: true,
+        provider: true,
+        metadata: true,
+        createdAt: true,
+        user: { select: { email: true } },
+      },
+    }),
+  ]);
+  return {
+    revenueAed: revenue._sum.amountAed ?? 0,
+    paidCount: revenue._count,
+    recent,
+  };
+}
+
 export async function listContentPages() {
   return prisma.contentPage.findMany({ orderBy: { slug: "asc" } });
 }

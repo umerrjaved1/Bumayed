@@ -421,7 +421,7 @@ export function ListingWizard({
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
+    <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
       <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
         {editing ? t("editTitle") : t("title")}
       </h1>
@@ -769,6 +769,7 @@ export function ListingWizard({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={6}
+                className="field-sizing-fixed break-words"
               />
             </Field>
           </>

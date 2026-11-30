@@ -3,9 +3,9 @@ import { requireSessionUser } from "@/lib/auth-session";
 import { adminErrorResponse } from "@/modules/admin/http";
 import {
   activeProvider,
-  applySignedWebhook,
   buildSandboxEvent,
   getOwnedPayment,
+  handleWebhook,
   sandboxPaymentsAllowed,
 } from "@/modules/payments/service";
 import type { ProviderEvent } from "@/modules/payments/events";
@@ -21,7 +21,8 @@ const OUTCOMES: Record<string, ProviderEvent["type"]> = {
 
 /**
  * Sandbox stand-in for the provider. It signs an event and feeds the same
- * webhook handler. Calling this twice with the same event id is a duplicate.
+ * webhook handler a real provider uses. Calling this twice with the same
+ * event id is a duplicate.
  */
 export async function POST(request: Request) {
   try {
@@ -49,8 +50,13 @@ export async function POST(request: Request) {
       idempotencyKey: payment.idempotencyKey,
       type,
       providerEventId: eventId,
+      amountMinor: payment.amountAed * 100,
+      currency: payment.currency,
     });
-    const result = await applySignedWebhook(signed.body, signed.signature);
+    const result = await handleWebhook(
+      signed.body,
+      new Headers({ "x-bumayed-signature": signed.signature }),
+    );
     return NextResponse.json(result);
   } catch (err) {
     return adminErrorResponse(err, "Sandbox simulation failed");

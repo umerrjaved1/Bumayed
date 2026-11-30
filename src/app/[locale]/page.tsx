@@ -27,6 +27,8 @@ import { selectedCountry } from "@/lib/country";
 import { getRegionsWithCities } from "@/modules/locations/service";
 import { RecentlyViewedRail } from "@/components/shared/recently-viewed";
 import { Link } from "@/i18n/navigation";
+import { BoostTiers } from "@/components/payments/boost-tiers";
+import { listPromotionOffers } from "@/modules/payments/service";
 
 export const dynamic = "force-dynamic";
 
@@ -80,6 +82,8 @@ export default async function HomePage({
   };
   let session: Awaited<ReturnType<typeof getSession>> = null;
   let regions: Awaited<ReturnType<typeof getRegionsWithCities>> = [];
+  // Boost prices for the pricing teaser; the section is simply hidden if they cannot load.
+  const boostOffers = await listPromotionOffers().catch(() => []);
   try {
     country = await selectedCountry();
     const loaded = await Promise.all([
@@ -338,6 +342,31 @@ export default async function HomePage({
           </ol>
         </div>
       </section>
+
+      {/* ---------------- Boost teaser: posting is free, boosting is optional ---------------- */}
+      {boostOffers.length > 0 && (
+        <section className="border-y bg-surface">
+          <div className="container-page py-10 sm:py-14">
+            <SectionHeading title={t("boostTitle")} subtitle={t("boostSubtitle")} />
+            <div className="mt-8">
+              <BoostTiers offers={boostOffers} />
+            </div>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button
+                variant="accent"
+                size="lg"
+                render={<Link href="/dashboard/listings/new" />}
+              >
+                {t("boostPostCta")}
+              </Button>
+              <Button variant="outline" size="lg" render={<Link href="/pricing" />}>
+                {t("boostSeeAll")}
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+              </Button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ---------------- Dealer CTA ---------------- */}
       <section className="container-page py-10 sm:py-14">

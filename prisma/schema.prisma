@@ -581,6 +581,7 @@ model FeaturedPromotion {
   updatedAt DateTime        @updatedAt
 
   @@index([status, endsAt])
+  @@index([listingId, status, endsAt])
   @@map("featured_promotions")
 }
 
@@ -634,6 +635,9 @@ model Payment {
   status         PaymentStatus  @default(INITIATED)
   idempotencyKey String         @unique
   metadata       Json           @default("{}") // safe fields only — never card data
+  /// Hosted payment page of the provider, kept so an unfinished payment can be resumed.
+  checkoutUrl    String?
+  paidAt         DateTime?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
@@ -642,6 +646,7 @@ model Payment {
   subscription      Subscription[]
 
   @@index([userId, status])
+  @@index([status, createdAt])
   @@map("payments")
 }
 

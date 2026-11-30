@@ -12,6 +12,9 @@ export type ProviderEvent = {
   type: PaymentEventType;
   idempotencyKey: string;
   providerRef?: string;
+  /** Amount the provider actually collected, in minor units (fils). Checked before granting. */
+  amountMinor?: number;
+  currency?: string;
 };
 
 /**
@@ -43,12 +46,18 @@ export function decideEntitlement(input: {
   }
 
   if (input.event.type === "payment.failed") {
-    if (input.paymentStatus === "SUCCEEDED") return "ignore";
+    // A failed attempt can be retried on the same hosted page, so only an
+    // unpaid payment is marked failed.
+    if (input.paymentStatus === "SUCCEEDED" || input.paymentStatus === "REFUNDED") {
+      return "ignore";
+    }
     return "mark_failed";
   }
 
   if (input.event.type === "payment.cancelled") {
-    if (input.paymentStatus === "SUCCEEDED") return "ignore";
+    if (input.paymentStatus === "SUCCEEDED" || input.paymentStatus === "REFUNDED") {
+      return "ignore";
+    }
     return "mark_cancelled";
   }
 
@@ -58,4 +67,16 @@ export function decideEntitlement(input: {
   }
 
   return "ignore";
+}
+
+/** True when the provider collected exactly what we asked for (or did not report an amount). */
+export function amountMatches(
+  event: Pick<ProviderEvent, "amountMinor" | "currency">,
+  expected: { amountAed: number; currency: string },
+): boolean {
+  if (event.amountMinor == null) return true;
+  if (event.currency && event.currency.toUpperCase() !== expected.currency.toUpperCase()) {
+    return false;
+  }
+  return event.amountMinor === expected.amountAed * 100;
 }

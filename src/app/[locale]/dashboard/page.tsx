@@ -10,6 +10,7 @@ import {
   LayoutList,
   Package,
   Plus,
+  Receipt,
   ShieldCheck,
   Store,
 } from "lucide-react";
@@ -61,6 +62,12 @@ export default async function DashboardPage({
       icon: Heart,
       title: t("favoritesNav"),
       cta: t("viewFavorites"),
+    },
+    {
+      href: "/dashboard/payments",
+      icon: Receipt,
+      title: t("paymentsNav"),
+      cta: t("paymentsNav"),
     },
     {
       href: "/dashboard/notifications",

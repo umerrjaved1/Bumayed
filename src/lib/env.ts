@@ -41,7 +41,11 @@ const envSchema = z.object({
   SMS_PROVIDER_API_KEY: z.string().optional(),
 
   // Phase 7 — payments (provider selected by client: telr | ni | stripe)
-  PAYMENT_PROVIDER: z.enum(["sandbox", "telr", "ni", "stripe"]).default("sandbox"),
+  // An empty value (as in .env.example) means "not chosen yet" = sandbox.
+  PAYMENT_PROVIDER: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.enum(["sandbox", "telr", "ni", "stripe"]).default("sandbox"),
+  ),
   PAYMENT_PROVIDER_API_KEY: z.string().optional(),
   PAYMENT_PROVIDER_WEBHOOK_SECRET: z.string().optional(),
   // The sandbox lets a buyer mark their own payment as paid. It is always on

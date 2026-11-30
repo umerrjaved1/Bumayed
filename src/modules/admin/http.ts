@@ -27,6 +27,10 @@ const STATUS: Record<string, number> = {
   INVALID_VIDEO_URL: 400,
   NOT_EDITABLE: 409,
   PAYMENTS_UNAVAILABLE: 503,
+  PAYMENT_CLOSED: 409,
+  BOOST_LIMIT: 400,
+  NO_SLOT_LEFT: 409,
+  PROVIDER_ERROR: 502,
 };
 
 /** Prisma error codes that mean bad input, not a server fault. */

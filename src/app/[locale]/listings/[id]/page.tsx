@@ -294,9 +294,10 @@ export default async function ListingDetailPage({
       ];
 
   const badges =
-    listing.featured || listing.urgent ? (
+    listing.premium || listing.featured || listing.urgent ? (
       <>
-        {listing.featured && (
+        {listing.premium && <Badge className="h-6 px-2">{tl("premium")}</Badge>}
+        {listing.featured && !listing.premium && (
           <Badge variant="featured" className="h-6 px-2">
             {tl("featured")}
           </Badge>
@@ -366,6 +367,7 @@ export default async function ListingDetailPage({
             photoCount: listing.photoCount,
             featured: listing.featured,
             urgent: listing.urgent,
+            premium: listing.premium,
             plateEmirate: listing.plateEmirate,
             plateCode: listing.plateCode,
             plateNumber: listing.plateNumber,

@@ -69,6 +69,13 @@ export const packageUpsertSchema = z.object({
   sortOrder: z.number().int().optional(),
 });
 
+export const promotionPriceSchema = z.object({
+  type: z.enum(["FEATURED", "PREMIUM", "URGENT"]),
+  priceAed: z.number().int().min(1).max(100000),
+  durationDays: z.number().int().min(1).max(365),
+  isActive: z.boolean(),
+});
+
 export const adminRoleSchema = z.object({
   role: z.enum([Role.MODERATOR, Role.SUPER_ADMIN, Role.INDIVIDUAL, Role.DEALER]),
 });

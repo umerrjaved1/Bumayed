@@ -48,6 +48,7 @@ export type ListingCardData = Partial<
     | "photoCount"
     | "featured"
     | "urgent"
+    | "premium"
     | "plateEmirate"
     | "plateCode"
     | "plateNumber"
@@ -168,7 +169,7 @@ export function ListingCard({
             )}
 
             {/* Badges */}
-            {(listing.featured || listing.urgent) && (
+            {(listing.premium || listing.featured || listing.urgent) && (
               <div className="absolute start-2.5 top-2.5 flex flex-wrap gap-1.5">
                 {listing.featured && (
                   <span className="inline-flex h-6 items-center rounded-md bg-accent px-2 text-xs font-semibold text-accent-foreground">

@@ -28,7 +28,8 @@
     "terms": "Terms & Conditions",
     "privacy": "Privacy Policy",
     "contact": "Contact",
-    "plates": "Number plates"
+    "plates": "Number plates",
+    "pricing": "Pricing"
   },
   "home": {
     "heroTitle": "Find your next car, motorcycle or boat in the UAE",
@@ -71,7 +72,11 @@
     "statCountries": "Countries",
     "heroEyebrowGcc": "Live across the GCC",
     "heroSubtitleGcc": "Browse moderated ads from dealers and private sellers across the Gulf.",
-    "heroTitleGcc": "Find your next car, motorcycle or boat in the Gulf"
+    "heroTitleGcc": "Find your next car, motorcycle or boat in the Gulf",
+    "boostTitle": "Sell faster with a boost",
+    "boostSubtitle": "Posting your ad is always free. Add a boost only if you want more eyes on it.",
+    "boostPostCta": "Post a free ad",
+    "boostSeeAll": "See all pricing"
   },
   "categories": {
     "cars": "Cars",
@@ -90,6 +95,7 @@
     "mileage": "Mileage",
     "featured": "Featured",
     "urgent": "Urgent",
+    "premium": "Premium",
     "negotiable": "Negotiable",
     "photoPlaceholder": "Photo coming soon",
     "photos": "{count, plural, one {# photo} other {# photos}}",
@@ -472,7 +478,8 @@
     "listingsEmptyBody": "Post your first ad in a few minutes — it is free to list.",
     "markRead": "Mark read",
     "unread": "Unread",
-    "notificationsUnread": "{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}"
+    "notificationsUnread": "{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}",
+    "paymentsNav": "Payments"
   },
   "admin": {
     "eyebrow": "BuMayed ops",
@@ -568,7 +575,20 @@
     "confirmSuspendUser": "Suspend {name}? They will be signed out and unable to sign in until reactivated.",
     "confirmBlockUser": "Block {name}? They will be signed out and permanently unable to sign in until an admin reactivates them.",
     "youLabel": "You",
-    "confirmRemoveListing": "Remove \"{title}\" from the site? The seller will be notified and the ad cannot be restored from here."
+    "confirmRemoveListing": "Remove \"{title}\" from the site? The seller will be notified and the ad cannot be restored from here.",
+    "revenueHeading": "Revenue",
+    "revenueTotal": "Total paid",
+    "paidCount": "Paid orders",
+    "providerLabel": "Payment provider",
+    "promotionPricesHint": "Boost prices are in AED. Changes apply to new purchases only; running boosts keep their paid duration.",
+    "boostPrice": "Price (AED)",
+    "boostDays": "Days",
+    "boostOnSale": "On sale",
+    "save": "Save",
+    "boostPriceSaved": "Boost price saved",
+    "recentPayments": "Recent payments",
+    "noPayments": "No payments yet.",
+    "dealerPackage": "Dealer package"
   },
   "dealerDashboard": {
     "title": "Dealer dashboard",
@@ -602,21 +622,48 @@
     "noProfile": "No dealer profile found for this account."
   },
   "checkout": {
-    "eyebrow": "Sandbox checkout",
-    "title": "Payment simulation",
-    "body": "This sandbox stands in until a payment provider is chosen. A promotion or package is activated only after the signed webhook, not when you leave this page.",
-    "success": "Simulate success",
-    "fail": "Simulate failure",
-    "cancel": "Simulate cancel",
-    "refund": "Simulate refund",
-    "recorded": "Provider event recorded",
-    "result": "Webhook result",
-    "error": "Could not record the payment event",
-    "back": "Back to dashboard"
+    "title": "Checkout",
+    "subtitle": "Review your order and pay securely.",
+    "orderSummary": "Order summary",
+    "item": "Item",
+    "forAd": "For ad",
+    "reference": "Reference",
+    "total": "Total",
+    "packageLine": "Dealer package · {name}",
+    "payButton": "Pay",
+    "secureNote": "You will pay on our secure payment partner's page. We never see or store your card details.",
+    "confirmingTitle": "Confirming your payment…",
+    "confirmingBody": "This usually takes a few seconds. Please keep this page open.",
+    "slowTitle": "Still confirming",
+    "slowBody": "Your payment is taking longer than usual. You will get a notification as soon as it is confirmed, so you can safely leave this page. Check Payments for the latest status.",
+    "leftProvider": "You left the payment page without paying. You have not been charged.",
+    "paidTitle": "Payment received",
+    "paidBody": "Thank you! Your purchase is now active.",
+    "failedTitle": "Payment failed",
+    "failedBody": "Your payment did not go through and you have not been charged. You can try again.",
+    "cancelledTitle": "Payment cancelled",
+    "cancelledBody": "This payment was cancelled and you have not been charged. You can start again.",
+    "refundedTitle": "Payment refunded",
+    "refundedBody": "This payment was refunded and the purchase has been removed.",
+    "tryAgain": "Try again",
+    "viewAds": "View my ads",
+    "viewPayments": "Payment history",
+    "sandboxTitle": "Test mode",
+    "sandboxBody": "No real payment provider is connected yet. Choose an outcome to see what a buyer would experience. Nothing is charged.",
+    "success": "Simulate successful payment",
+    "fail": "Simulate failed payment",
+    "cancel": "Simulate cancelled payment",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "PAYMENTS_UNAVAILABLE": "Payments are not available right now.",
+      "PAYMENT_CLOSED": "This payment is already complete.",
+      "PROVIDER_ERROR": "We could not reach the payment service. Please try again in a moment.",
+      "NOT_FOUND": "We could not find this payment."
+    }
   },
   "packages": {
     "title": "Dealer packages",
-    "subtitle": "Prices and quotas come from the database. Checkout uses the sandbox until a provider is selected.",
+    "subtitle": "Pick a package for your showroom. Posting is free; packages add featured slots.",
     "days": "days",
     "slots": "{count} featured slots",
     "unlimited": "unlimited listings",
@@ -625,16 +672,55 @@
     "error": "Could not start checkout"
   },
   "promote": {
-    "title": "Promote listing",
-    "subtitle": "Prices and durations are configured in the database.",
-    "days": "days",
-    "buy": "Continue",
-    "slotUsed": "Featured slot from your package applied",
-    "error": "Could not start promotion",
+    "title": "Boost your ad",
+    "subtitle": "Get more views for “{title}”. Posting is free; boosting is optional.",
     "types": {
       "FEATURED": "Featured",
       "PREMIUM": "Premium",
       "URGENT": "Urgent"
+    },
+    "tagline": {
+      "URGENT": "A quick push to sell fast.",
+      "FEATURED": "More eyes on your ad for a full week.",
+      "PREMIUM": "Maximum visibility until it sells."
+    },
+    "forDays": "for {days, plural, one {# day} other {# days}}",
+    "perks": {
+      "badge": {
+        "URGENT": "“Urgent” badge on your ad",
+        "FEATURED": "“Featured” badge on your ad",
+        "PREMIUM": "“Premium” badge on your ad"
+      },
+      "search": "Listed above regular ads in search results",
+      "home": "Shown in the Featured row on the home page",
+      "top": "Ranked above Featured and Urgent ads"
+    },
+    "popular": "Most popular",
+    "boostFor": "Boost for",
+    "extendFor": "Extend for",
+    "activeUntil": "Active until {date}.",
+    "extendHint": "Buying again adds {days} more days.",
+    "useSlot": "Use a package slot ({count} left)",
+    "slotUsed": "Featured slot from your package applied",
+    "freeNote": "Posting ads is always free, however many you post. Boosts are optional and paid per ad.",
+    "secureNote": "You pay by card on our payment partner's secure page. Your boost starts as soon as the payment is confirmed.",
+    "limitNote": "An ad can be boosted up to 90 days ahead.",
+    "unavailableTitle": "Boost payments are opening soon",
+    "unavailableBody": "Online payments are not switched on yet. Your ad is still live and free. Please check back shortly.",
+    "notLiveTitle": "This ad is not live",
+    "notLiveBody": "Only live ads can be boosted. Once your ad is approved, come back here.",
+    "noOffersTitle": "No boosts available",
+    "noOffersBody": "Boost options are not available right now. Please try again later.",
+    "backToListings": "Back to my ads",
+    "boostLine": "{type} boost · {days, plural, one {# day} other {# days}}",
+    "errors": {
+      "generic": "Could not start the boost. Please try again.",
+      "BOOST_LIMIT": "An ad can be boosted up to 90 days ahead. Let the current boost run down first.",
+      "LISTING_NOT_ACTIVE": "Only live ads can be boosted.",
+      "PAYMENTS_UNAVAILABLE": "Payments are not available yet.",
+      "PRICE_UNAVAILABLE": "This boost is not available right now.",
+      "NO_SLOT_LEFT": "You have no featured slots left in your package.",
+      "FORBIDDEN": "You cannot do that for this ad."
     }
   },
   "wizard": {
@@ -725,7 +811,7 @@
     "title": "My listings",
     "new": "Post an Ad",
     "view": "View",
-    "promote": "Promote",
+    "promote": "Boost",
     "empty": "No listings in this tab yet.",
     "loading": "Loading…",
     "error": "Something went wrong.",
@@ -801,5 +887,48 @@
     "allHint": "Every country",
     "change": "Change country",
     "showing": "Showing ads in {country}"
+  },
+  "payments": {
+    "title": "Payments",
+    "subtitle": "Your boosts and package purchases.",
+    "emptyTitle": "No payments yet",
+    "emptyBody": "Posting is free. When you boost an ad, your payment will show up here.",
+    "emptyAction": "Go to my ads",
+    "resume": "Continue payment",
+    "status": {
+      "SUCCEEDED": "Paid",
+      "PENDING": "Awaiting payment",
+      "INITIATED": "Awaiting payment",
+      "FAILED": "Failed",
+      "CANCELLED": "Cancelled",
+      "REFUNDED": "Refunded"
+    }
+  },
+  "pricing": {
+    "title": "Pricing",
+    "subtitle": "Posting ads is free. Boosts and dealer packages are optional.",
+    "freeTitle": "Posting ads is always free",
+    "freeBody": "Post as many ads as you like with no fee. You only pay if you choose to boost an ad or, as a dealer, buy a package.",
+    "postFree": "Post a free ad",
+    "soon": "Online payments are opening soon. Prices below are what you will pay.",
+    "boostTitle": "Boost an ad",
+    "boostSubtitle": "A one-time payment per ad. Boosted ads appear above regular ads in search.",
+    "noOffers": "Boost options are not available right now.",
+    "boostHow": "To boost, open one of your live ads in My ads and choose Boost. Buying the same boost again extends it.",
+    "boostCta": "Go to my ads",
+    "packagesTitle": "Dealer packages",
+    "packagesSubtitle": "For showrooms and traders who sell often. Includes featured slots you can use on your ads.",
+    "packagesCta": "Get a dealer package",
+    "faqTitle": "Questions",
+    "q1": "Is posting really free?",
+    "a1": "Yes. Posting is free and there is no limit on how many ads you post. Boosts and dealer packages are the only paid options.",
+    "q2": "What does a boost do?",
+    "a2": "A boosted ad gets a badge and appears above regular ads in search results. Featured and Premium ads also appear in the Featured row on the home page. Premium ranks above Featured and Urgent.",
+    "q3": "How long does a boost last?",
+    "a3": "Each tier lasts the number of days shown above, starting when your payment is confirmed. Buying the same boost again adds more days, up to 90 days ahead.",
+    "q4": "How do I pay?",
+    "a4": "By card on our payment partner's secure page. We never see or store your card details. Prices are in AED.",
+    "q5": "What if my payment fails?",
+    "a5": "You are not charged and your ad stays live. You can try again from your ad at any time."
   }
 }

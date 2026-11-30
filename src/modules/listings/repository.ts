@@ -11,6 +11,7 @@ import {
 import { keywordTerms, termVariants } from "./keyword";
 import { invalidatePublicListings } from "./invalidate";
 import { rangeToAed } from "@/lib/currency";
+import { boostTier, planBoostedPage, rankBoosted } from "@/modules/payments/boosts";
 
 const publicInclude = {
   category: true,
@@ -166,8 +167,80 @@ export function buildSearchWhere(q: ListingQuery): Prisma.ListingWhereInput {
   return { AND: and };
 }
 
+/** Ads with a paid boost that is running right now. */
+function hasActiveBoost(now: Date): Prisma.ListingWhereInput {
+  return { promotions: { some: { status: "ACTIVE", endsAt: { gt: now } } } };
+}
+
+/** Upper bound on boosted ads ranked in memory per search; far above real demand. */
+const MAX_BOOSTED_RANKED = 300;
+
+/**
+ * Default ordering with paid boosts: boosted ads first (Premium, then
+ * Featured, then Urgent, newest first inside a tier), then everything else
+ * newest first. Other sorts (price, mileage, year) are never overridden, so
+ * a buyer sorting by price sees honest results.
+ */
+async function searchBoostedFirst(q: ListingQuery, where: Prisma.ListingWhereInput) {
+  const now = new Date();
+  const [boostedRows, regularCount] = await Promise.all([
+    prisma.listing.findMany({
+      where: { AND: [where, hasActiveBoost(now)] },
+      select: {
+        id: true,
+        createdAt: true,
+        promotions: {
+          where: { status: "ACTIVE", endsAt: { gt: now } },
+          select: { type: true, status: true, endsAt: true },
+        },
+      },
+      take: MAX_BOOSTED_RANKED,
+    }),
+    prisma.listing.count({ where: { AND: [where, { NOT: hasActiveBoost(now) }] } }),
+  ]);
+  const ranked = rankBoosted(
+    boostedRows.map((r) => ({
+      id: r.id,
+      createdAt: r.createdAt,
+      tier: boostTier(r.promotions, now),
+    })),
+  );
+
+  const total = ranked.length + regularCount;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(q.page, totalPages);
+  const plan = planBoostedPage({ boostedCount: ranked.length, page, pageSize: PAGE_SIZE });
+
+  const boostedIds = ranked.slice(plan.boostedStart, plan.boostedEnd).map((r) => r.id);
+  const [boostedPage, regularPage] = await Promise.all([
+    boostedIds.length
+      ? prisma.listing.findMany({
+          where: { id: { in: boostedIds } },
+          include: publicInclude,
+        })
+      : [],
+    plan.regularTake > 0
+      ? prisma.listing.findMany({
+          where: { AND: [where, { NOT: hasActiveBoost(now) }] },
+          include: publicInclude,
+          orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+          skip: plan.regularSkip,
+          take: plan.regularTake,
+        })
+      : [],
+  ]);
+  const byId = new Map(boostedPage.map((r) => [r.id, r]));
+  const rows = [
+    ...boostedIds.map((id) => byId.get(id)).filter((r): r is NonNullable<typeof r> => !!r),
+    ...regularPage,
+  ];
+  return { rows, total, page, totalPages };
+}
+
 export async function searchListings(q: ListingQuery) {
   const where = buildSearchWhere(q);
+  if (q.sort === "newest") return searchBoostedFirst(q, where);
+
   const findPage = (page: number) =>
     prisma.listing.findMany({
       where,
@@ -209,24 +282,34 @@ export async function findBySlug(slug: string) {
   });
 }
 
+/**
+ * Homepage "Featured" row: ads with a running Featured or Premium boost,
+ * Premium first, newest first inside a tier.
+ */
 export async function findFeatured(limit = 6, country?: string) {
-  return prisma.listing.findMany({
+  const now = new Date();
+  const rows = await prisma.listing.findMany({
     where: {
       status: ListingStatus.ACTIVE,
       ...IN_ACTIVE_COUNTRY,
       ...(country ? { countryCode: country } : {}),
       promotions: {
         some: {
-          type: "FEATURED",
+          type: { in: ["FEATURED", "PREMIUM"] },
           status: "ACTIVE",
-          endsAt: { gt: new Date() },
+          endsAt: { gt: now },
         },
       },
     },
     include: publicInclude,
     orderBy: [{ createdAt: "desc" }],
-    take: limit,
+    take: Math.max(limit * 5, 30),
   });
+  return rankBoosted(
+    rows.map((r) => ({ row: r, id: r.id, createdAt: r.createdAt, tier: boostTier(r.promotions, now) })),
+  )
+    .slice(0, limit)
+    .map((r) => r.row);
 }
 
 export async function findLatest(limit = 6, country?: string) {

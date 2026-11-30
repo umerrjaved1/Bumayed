@@ -64,3 +64,30 @@ describe("notification email", () => {
     expect(text).not.toContain("Open:");
   });
 });
+
+describe("payment result copy", () => {
+  it("confirms a paid boost by name, in both languages", async () => {
+    const { paymentResultCopy } = await import("./events");
+    const c = paymentResultCopy("grant", {
+      kind: "PROMOTION",
+      boostType: "FEATURED",
+      listingTitle: "Toyota Camry",
+    });
+    expect(c.bodyEn).toContain("Featured boost");
+    expect(c.bodyEn).toContain("Toyota Camry");
+    expect(c.bodyEn).toContain("now active");
+    expect(c.bodyAr).toContain("مفعّل");
+  });
+
+  it("tells the seller they were not charged when a payment fails", async () => {
+    const { paymentResultCopy } = await import("./events");
+    expect(paymentResultCopy("mark_failed").bodyEn).toContain("not been charged");
+    expect(paymentResultCopy("mark_cancelled").bodyAr).toContain("لم يتم خصم");
+  });
+
+  it("names the package for dealer purchases", async () => {
+    const { paymentResultCopy } = await import("./events");
+    const c = paymentResultCopy("grant", { kind: "PACKAGE", packageName: "Growth" });
+    expect(c.bodyEn).toContain("Growth package");
+  });
+});

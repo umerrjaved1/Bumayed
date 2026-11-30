@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideEntitlement, type ProviderEvent } from "./events";
+import { amountMatches, decideEntitlement, type ProviderEvent } from "./events";
 import { signPayload, verifySignature } from "./signature";
 
 const success: ProviderEvent = {
@@ -91,5 +91,43 @@ describe("webhook signature", () => {
     expect(verifySignature("sandbox-secret", body, sig)).toBe(true);
     expect(verifySignature("sandbox-secret", body + " ", sig)).toBe(false);
     expect(verifySignature("sandbox-secret", body, null)).toBe(false);
+  });
+});
+
+describe("amount check", () => {
+  const expected = { amountAed: 99, currency: "AED" };
+
+  it("accepts the exact amount in fils", () => {
+    expect(amountMatches({ amountMinor: 9900, currency: "aed" }, expected)).toBe(true);
+  });
+
+  it("rejects a different amount or currency", () => {
+    expect(amountMatches({ amountMinor: 100, currency: "aed" }, expected)).toBe(false);
+    expect(amountMatches({ amountMinor: 9900, currency: "usd" }, expected)).toBe(false);
+  });
+
+  it("accepts events that report no amount (sandbox)", () => {
+    expect(amountMatches({}, expected)).toBe(true);
+  });
+});
+
+describe("failed after paid or refunded", () => {
+  it("never downgrades a paid or refunded payment", () => {
+    for (const paymentStatus of ["SUCCEEDED", "REFUNDED"] as const) {
+      expect(
+        decideEntitlement({
+          event: { ...success, type: "payment.failed", providerEventId: "evt_f" },
+          paymentStatus,
+          eventAlreadyStored: false,
+        }),
+      ).toBe("ignore");
+      expect(
+        decideEntitlement({
+          event: { ...success, type: "payment.cancelled", providerEventId: "evt_c" },
+          paymentStatus,
+          eventAlreadyStored: false,
+        }),
+      ).toBe("ignore");
+    }
   });
 });

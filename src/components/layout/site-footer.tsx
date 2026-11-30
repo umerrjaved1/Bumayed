@@ -33,6 +33,7 @@ export async function SiteFooter() {
       title: t("quickLinks"),
       links: [
         { href: "/about", label: tn("about") },
+        { href: "/pricing", label: tn("pricing") },
         { href: "/faq", label: tn("faq") },
         { href: "/contact", label: tn("contact") },
       ],

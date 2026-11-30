@@ -3,6 +3,13 @@ import { requireSessionUser } from "@/lib/auth-session";
 import { adminErrorResponse } from "@/modules/admin/http";
 import { assertCan } from "@/modules/admin/policies";
 import { sweepExpiryNotifications } from "@/modules/notifications/events";
+import { sweepBoostsAndPayments } from "@/modules/payments/service";
+
+async function runSweep() {
+  const notifications = await sweepExpiryNotifications();
+  const commercial = await sweepBoostsAndPayments();
+  return { ...notifications, ...commercial };
+}
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +26,7 @@ export async function GET(request: Request) {
     );
   }
   try {
-    const result = await sweepExpiryNotifications();
+    const result = await runSweep();
     return NextResponse.json(result);
   } catch (err) {
     return adminErrorResponse(err, "Sweep failed");
@@ -31,7 +38,7 @@ export async function POST() {
   try {
     const user = await requireSessionUser();
     assertCan(user, "admin.dashboard");
-    const result = await sweepExpiryNotifications();
+    const result = await runSweep();
     return NextResponse.json(result);
   } catch (err) {
     return adminErrorResponse(err, "Sweep failed");
