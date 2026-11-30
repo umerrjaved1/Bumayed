@@ -36,6 +36,7 @@ export function PasswordField({
   invalid,
   showStrength = false,
   describedBy,
+  placeholder,
 }: {
   id: string;
   name: string;
@@ -47,6 +48,7 @@ export function PasswordField({
   invalid?: boolean;
   showStrength?: boolean;
   describedBy?: string;
+  placeholder?: string;
 }) {
   const t = useTranslations("auth");
   const [visible, setVisible] = useState(false);
@@ -54,9 +56,9 @@ export function PasswordField({
 
   return (
     <div>
-      <div className="relative" dir="ltr">
+      <div className="group relative" dir="ltr">
         <Lock
-          className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
           aria-hidden
         />
         <Input
@@ -71,6 +73,7 @@ export function PasswordField({
           maxLength={128}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
+          placeholder={placeholder}
           dir="ltr"
           className="ps-10 pe-11 text-start"
         />

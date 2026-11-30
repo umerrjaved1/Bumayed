@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2, Store, TriangleAlert, UserRound } from "lucide-react";
+import { Loader2, Mail, Store, TriangleAlert, UserRound } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,12 +33,19 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="flex items-start gap-1.5 text-sm text-destructive">
+    <p
+      id={id}
+      role="alert"
+      className="flex items-start gap-1.5 text-sm text-destructive"
+    >
       <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
       {message}
     </p>
   );
 }
+
+const LEAD_ICON =
+  "pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary";
 
 export function RegisterForm({
   initialType = "individual",
@@ -70,7 +77,7 @@ export function RegisterForm({
 
   function clear(field: Field) {
     setErrors((e) => {
-      if (!e[field] && !(field === "email" || field === "phone") ) return e;
+      if (!e[field] && !(field === "email" || field === "phone")) return e;
       const next = { ...e, [field]: undefined };
       if (field === "email" || field === "phone") next.contact = undefined;
       return next;
@@ -87,7 +94,8 @@ export function RegisterForm({
       found.businessName = t("errBusiness");
     }
     if (!email.trim() && !phone.trim()) found.contact = t("errContact");
-    if (email.trim() && !EMAIL_RE.test(email.trim())) found.email = t("errEmail");
+    if (email.trim() && !EMAIL_RE.test(email.trim()))
+      found.email = t("errEmail");
     if (phone.trim() && !isValidPhone(phoneE164)) {
       found.phone = t("errPhone", {
         example: (gccByDial(dial) ?? GCC_COUNTRIES[0]!).example,
@@ -110,7 +118,8 @@ export function RegisterForm({
     ];
     const first = order.find((f) => found[f]);
     if (!first) return;
-    const id = first === "contact" ? "phone" : first === "terms" ? "acceptTerms" : first;
+    const id =
+      first === "contact" ? "phone" : first === "terms" ? "acceptTerms" : first;
     const el = formRef.current?.querySelector<HTMLElement>(`#${id}`);
     el?.scrollIntoView({ behavior: "smooth", block: "center" });
     el?.focus({ preventScroll: true });
@@ -143,7 +152,8 @@ export function RegisterForm({
           phone: phoneE164,
           password,
           locale,
-          businessName: accountType === "dealer" ? businessName.trim() : undefined,
+          businessName:
+            accountType === "dealer" ? businessName.trim() : undefined,
         }),
       });
       const data = await res.json();
@@ -155,7 +165,10 @@ export function RegisterForm({
 
       const mode = data.verification as string | undefined;
       // Keep the address out of the URL; the next screen reads it from the tab.
-      savePending({ email: emailTrim || undefined, identifier: emailTrim || phoneE164 });
+      savePending({
+        email: emailTrim || undefined,
+        identifier: emailTrim || phoneE164,
+      });
 
       if (mode === "email_sent" || mode === "email_failed") {
         // A link must be opened before signing in: go straight to "check your inbox".
@@ -202,17 +215,17 @@ export function RegisterForm({
               aria-pressed={on}
               onClick={() => setAccountType(type)}
               className={cn(
-                "flex items-start gap-3 rounded-lg border p-3 text-start transition-colors",
+                "flex items-start gap-3 rounded-xl border p-3 text-start transition-all duration-200",
                 on
                   ? "border-primary bg-primary/[0.04] ring-1 ring-primary"
-                  : "border-input bg-background hover:border-foreground/25 hover:bg-muted/40",
+                  : "border-input bg-background hover:border-foreground/30",
               )}
             >
               <span
                 className={cn(
-                  "grid size-9 shrink-0 place-items-center rounded-lg",
+                  "grid size-9 shrink-0 place-items-center rounded-lg transition-colors",
                   on
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-primary text-accent"
                     : "bg-muted text-muted-foreground",
                 )}
               >
@@ -225,7 +238,9 @@ export function RegisterForm({
                     aria-hidden
                     className={cn(
                       "grid size-4 shrink-0 place-items-center rounded-full border",
-                      on ? "border-primary bg-primary" : "border-input bg-background",
+                      on
+                        ? "border-primary bg-primary"
+                        : "border-input bg-background",
                     )}
                   >
                     {on && (
@@ -244,41 +259,49 @@ export function RegisterForm({
 
       <div className="space-y-2">
         <Label htmlFor="displayName">{t("displayName")}</Label>
-        <Input
-          id="displayName"
-          name="displayName"
-          value={displayName}
-          onChange={(e) => {
-            setDisplayName(e.target.value);
-            clear("displayName");
-          }}
-          autoComplete="name"
-          aria-invalid={invalid("displayName")}
-          aria-describedby="displayName-error"
-        />
+        <div className="group relative">
+          <UserRound className={LEAD_ICON} aria-hidden />
+          <Input
+            id="displayName"
+            name="displayName"
+            value={displayName}
+            onChange={(e) => {
+              setDisplayName(e.target.value);
+              clear("displayName");
+            }}
+            autoComplete="name"
+            aria-invalid={invalid("displayName")}
+            aria-describedby="displayName-error"
+            className="ps-10"
+          />
+        </div>
         <FieldError id="displayName-error" message={errors.displayName} />
       </div>
 
       {accountType === "dealer" && (
         <div className="space-y-2">
           <Label htmlFor="businessName">{t("businessName")}</Label>
-          <Input
-            id="businessName"
-            name="businessName"
-            value={businessName}
-            onChange={(e) => {
-              setBusinessName(e.target.value);
-              clear("businessName");
-            }}
-            autoComplete="organization"
-            aria-invalid={invalid("businessName")}
-            aria-describedby="businessName-error"
-          />
+          <div className="group relative">
+            <Store className={LEAD_ICON} aria-hidden />
+            <Input
+              id="businessName"
+              name="businessName"
+              value={businessName}
+              onChange={(e) => {
+                setBusinessName(e.target.value);
+                clear("businessName");
+              }}
+              autoComplete="organization"
+              aria-invalid={invalid("businessName")}
+              aria-describedby="businessName-error"
+              className="ps-10"
+            />
+          </div>
           <FieldError id="businessName-error" message={errors.businessName} />
         </div>
       )}
 
-      <div className="space-y-4 rounded-lg border bg-surface/80 p-4">
+      <div className="space-y-4">
         <div>
           <p className="text-sm font-semibold">
             {t("mobileLabel")} / {t("emailLabel")}
@@ -308,28 +331,33 @@ export function RegisterForm({
         />
         <div className="flex items-center gap-3" aria-hidden>
           <span className="h-px flex-1 bg-border" />
-          <span className="text-xs font-medium text-muted-foreground">{t("or")}</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            {t("or")}
+          </span>
           <span className="h-px flex-1 bg-border" />
         </div>
         <div className="space-y-2">
           <Label htmlFor="email">{t("emailLabel")}</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            inputMode="email"
-            dir="ltr"
-            autoComplete="email"
-            placeholder="name@email.com"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              clear("email");
-            }}
-            aria-invalid={invalid("email") || invalid("contact")}
-            aria-describedby="email-error"
-            className="text-start"
-          />
+          <div className="group relative" dir="ltr">
+            <Mail className={LEAD_ICON} aria-hidden />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              inputMode="email"
+              dir="ltr"
+              autoComplete="email"
+              placeholder="name@email.com"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                clear("email");
+              }}
+              aria-invalid={invalid("email") || invalid("contact")}
+              aria-describedby="email-error"
+              className="ps-10 text-start"
+            />
+          </div>
           <FieldError id="email-error" message={errors.email} />
         </div>
       </div>
@@ -358,7 +386,7 @@ export function RegisterForm({
       <div className="space-y-2">
         <div
           className={cn(
-            "flex items-start gap-3 rounded-lg border p-3 transition-colors",
+            "flex items-start gap-3 rounded-xl border p-3 transition-colors",
             errors.terms
               ? "border-destructive bg-destructive/5"
               : terms
@@ -432,9 +460,12 @@ export function RegisterForm({
             ? t("creating")
             : t("createAccount")}
       </Button>
-      <p className="border-t pt-5 text-center text-sm text-muted-foreground">
+      <p className="text-center text-sm text-muted-foreground">
         {t("haveAccount")}{" "}
-        <Link href="/auth/login" className="font-semibold text-primary hover:underline">
+        <Link
+          href="/auth/login"
+          className="font-semibold text-accent-strong hover:underline"
+        >
           {t("signIn")}
         </Link>
       </p>

@@ -2,7 +2,14 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, Info, Loader2, Mail, Smartphone, TriangleAlert } from "lucide-react";
+import {
+  ChevronDown,
+  Info,
+  Loader2,
+  Mail,
+  Smartphone,
+  TriangleAlert,
+} from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -109,7 +116,7 @@ export function LoginForm({
       {justRegistered && !error && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-lg border border-primary/15 bg-primary/[0.04] p-3 text-sm"
+          className="flex items-start gap-2.5 rounded-xl border border-primary/15 bg-primary/[0.04] p-3 text-sm"
         >
           <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
           <span>
@@ -119,9 +126,9 @@ export function LoginForm({
       )}
       <div className="space-y-2">
         <Label htmlFor="identifier">{t("identifier")}</Label>
-        <div className="relative" dir="ltr">
+        <div className="group relative" dir="ltr">
           <IdentifierIcon
-            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
             aria-hidden
           />
           <Input
@@ -166,7 +173,7 @@ export function LoginForm({
           <Label htmlFor="password">{t("password")}</Label>
           <Link
             href="/auth/forgot-password"
-            className="inline-flex min-h-8 items-center text-xs font-medium text-primary hover:underline"
+            className="inline-flex min-h-8 items-center text-xs font-medium text-accent-strong hover:underline"
           >
             {t("forgotLink")}
           </Link>
@@ -210,9 +217,9 @@ export function LoginForm({
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {pending ? t("signingIn") : t("signIn")}
       </Button>
-      <p className="border-t pt-5 text-center text-sm text-muted-foreground">
+      <p className="text-center text-sm text-muted-foreground">
         {t("noAccount")}{" "}
-        <Link href="/auth/register" className="font-semibold text-primary hover:underline">
+        <Link href="/auth/register" className="font-semibold text-accent-strong hover:underline">
           {t("registerLink")}
         </Link>
       </p>

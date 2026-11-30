@@ -107,7 +107,7 @@ export default async function LocaleLayout({
                 {locale === "ar" ? "تخطي إلى المحتوى" : "Skip to content"}
               </a>
               <SiteHeader />
-              <main id="main" className="flex-1">
+              <main id="main" className="flex flex-1 flex-col">
                 {children}
               </main>
               <SiteFooter />

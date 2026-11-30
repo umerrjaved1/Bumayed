@@ -19,6 +19,7 @@ export function HeaderShell({ children }: { children: ReactNode }) {
 
   return (
     <header
+      data-site-header=""
       data-scrolled={scrolled || undefined}
       className={cn(
         "group/header sticky top-0 z-50 border-b bg-background text-foreground transition-shadow duration-200",

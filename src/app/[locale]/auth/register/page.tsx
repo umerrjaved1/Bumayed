@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { AuthPanel } from "@/components/auth/auth-panel";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { RegisterForm } from "@/components/auth/register-form";
 import { visitorGccCountry } from "@/lib/geo";
@@ -29,11 +28,7 @@ export default async function RegisterPage({
   const country = await visitorGccCountry();
 
   return (
-    <AuthShell
-      title={t("createAccount")}
-      subtitle={t("registerSubtitle")}
-      panel={<AuthPanel intent="register" />}
-    >
+    <AuthShell title={t("createWelcome")} subtitle={t("registerSubtitle")}>
       <RegisterForm
         initialType={type === "dealer" ? "dealer" : "individual"}
         defaultDial={country.dial}

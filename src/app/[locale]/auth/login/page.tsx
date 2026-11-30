@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { AuthPanel } from "@/components/auth/auth-panel";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
 import { visitorGccCountry } from "@/lib/geo";
@@ -29,11 +28,7 @@ export default async function LoginPage({
   const country = await visitorGccCountry();
 
   return (
-    <AuthShell
-      title={t("signIn")}
-      subtitle={t("signInSubtitle")}
-      panel={<AuthPanel intent="login" />}
-    >
+    <AuthShell title={t("welcomeBack")} subtitle={t("welcomeHint")}>
       <LoginForm justRegistered={registered === "1"} defaultDial={country.dial} />
     </AuthShell>
   );

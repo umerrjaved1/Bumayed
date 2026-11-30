@@ -14,7 +14,11 @@ const TARGET_LABELS: Record<Locale, { label: string; aria: string }> = {
 };
 
 /** One-tap switch between the two languages (English ⇄ Arabic). */
-export function LanguageSwitcher() {
+export function LanguageSwitcher({
+  tone = "default",
+}: {
+  tone?: "default" | "onDark";
+}) {
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const router = useRouter();
@@ -47,13 +51,22 @@ export function LanguageSwitcher() {
       aria-label={aria}
       lang={target}
       className={cn(
-        "inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-60 md:h-9",
+        "inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors disabled:opacity-60 md:h-9",
+        tone === "onDark"
+          ? "text-ink-foreground hover:bg-ink-foreground/10"
+          : "text-foreground hover:bg-muted",
       )}
     >
       {isPending ? (
         <Loader2 className="size-4 animate-spin" aria-hidden />
       ) : (
-        <Languages className="size-4 text-muted-foreground" aria-hidden />
+        <Languages
+          className={cn(
+            "size-4",
+            tone === "onDark" ? "text-ink-foreground/70" : "text-muted-foreground",
+          )}
+          aria-hidden
+        />
       )}
       {label}
     </button>

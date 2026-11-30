@@ -47,7 +47,7 @@ export async function SiteFooter() {
   ] as const;
 
   return (
-    <footer className="bg-ink pb-20 text-ink-foreground md:pb-0">
+    <footer data-site-footer="" className="bg-ink pb-20 text-ink-foreground md:pb-0">
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 sm:py-14 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div>
           <Link

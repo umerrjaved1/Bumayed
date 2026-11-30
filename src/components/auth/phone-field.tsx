@@ -66,16 +66,23 @@ export function PhoneField({
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
       <div className="flex gap-2" dir="ltr">
-        <div className="relative shrink-0">
+        <div className="relative inline-grid shrink-0">
           <label htmlFor={selectId} className="sr-only">
             {t("countryCode")}
           </label>
+          {/* Sets the box to the selected label, so a short code does not keep the width of the longest country. */}
+          <span
+            aria-hidden
+            className="invisible col-start-1 row-start-1 flex h-11 items-center border border-transparent ps-3 pe-8 text-sm font-medium whitespace-pre"
+          >
+            {locale === "ar" ? country.nameAr : country.shortEn} +{country.dial}
+          </span>
           <select
             id={selectId}
             value={dial}
             onChange={(e) => onDialChange(e.target.value)}
             className={cn(
-              "h-11 appearance-none rounded-lg border border-input bg-background ps-3 pe-8 text-sm font-medium outline-none transition-colors",
+              "absolute inset-0 h-full w-full appearance-none rounded-lg border border-input bg-background ps-3 pe-8 text-sm font-medium outline-none transition-colors",
               "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15",
               invalid && "border-destructive",
             )}
