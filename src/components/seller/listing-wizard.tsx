@@ -26,6 +26,18 @@ import {
   type PlateType,
 } from "@/modules/listings/plates";
 import { PlateBadge, plateEmirateName } from "@/components/shared/plate-badge";
+import { X } from "lucide-react";
+import type { EditableListing } from "@/modules/listings/seller-service";
+import { GCC_COUNTRIES } from "@/lib/gcc";
+
+/** Splits a stored +E.164 number into a GCC dialling code and the rest. */
+function splitPhone(e164: string, fallbackDial: string) {
+  const digits = e164.replace(/^\+/, "");
+  const match = GCC_COUNTRIES.find((c) => digits.startsWith(c.dial));
+  return match
+    ? { dial: match.dial, national: digits.slice(match.dial.length) }
+    : { dial: fallbackDial, national: "" };
+}
 
 type MakeOpt = {
   id: string;
@@ -63,10 +75,14 @@ const OTHER = "__other__";
 
 export function ListingWizard({
   defaultCountry = "AE",
+  initial,
 }: {
   /** Country pre-selected for the ad (the one the seller is browsing). */
   defaultCountry?: GccCode;
+  /** An existing draft or rejected ad to edit and (re)submit. */
+  initial?: EditableListing;
 }) {
+  const editing = !!initial;
   const locale = useLocale();
   const t = useTranslations("wizard");
   const te = useTranslations("emirates");
@@ -78,48 +94,70 @@ export function ListingWizard({
   const step: Step = STEPS[stepIndex]!;
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [listingId, setListingId] = useState<string | null>(null);
-  const [images, setImages] = useState<{ id: string; url: string }[]>([]);
+  const [listingId, setListingId] = useState<string | null>(
+    initial?.id ?? null,
+  );
+  const [images, setImages] = useState<{ id: string; url: string }[]>(
+    initial?.images ?? [],
+  );
 
-  const [category, setCategory] = useState<VehicleCategoryCode>("cars");
+  const [category, setCategory] = useState<VehicleCategoryCode>(
+    initial?.category ?? "cars",
+  );
   const [makes, setMakes] = useState<MakeOpt[]>([]);
-  const [makeId, setMakeId] = useState("");
-  const [modelId, setModelId] = useState("");
+  const [makeId, setMakeId] = useState(initial?.makeId ?? "");
+  const [modelId, setModelId] = useState(initial?.modelId ?? "");
   // Typed by the seller when they pick "Other" (make or model not in the list).
-  const [customMake, setCustomMake] = useState("");
-  const [customModel, setCustomModel] = useState("");
-  const [trimId, setTrimId] = useState("");
-  const [year, setYear] = useState(String(new Date().getFullYear() - 1));
-  const [mileageKm, setMileageKm] = useState("");
-  const [transmission, setTransmission] = useState("automatic");
-  const [fuelType, setFuelType] = useState("petrol");
-  const [regionalSpec, setRegionalSpec] = useState("gcc");
-  const [condition, setCondition] = useState("used");
-  const [motoType, setMotoType] = useState("cruiser");
-  const [boatType, setBoatType] = useState("yacht");
-  const [plateEmirate, setPlateEmirate] = useState<PlateEmirate>("DXB");
-  const [plateCode, setPlateCode] = useState("");
-  const [plateNumber, setPlateNumber] = useState("");
-  const [plateType, setPlateType] = useState<PlateType>("private");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [customMake, setCustomMake] = useState(initial?.customMake ?? "");
+  const [customModel, setCustomModel] = useState(initial?.customModel ?? "");
+  const [trimId, setTrimId] = useState(initial?.trimId ?? "");
+  const [year, setYear] = useState(
+    initial?.year || String(new Date().getFullYear() - 1),
+  );
+  const [mileageKm, setMileageKm] = useState(initial?.mileageKm ?? "");
+  const [transmission, setTransmission] = useState(
+    initial?.transmission ?? "automatic",
+  );
+  const [fuelType, setFuelType] = useState(initial?.fuelType ?? "petrol");
+  const [regionalSpec, setRegionalSpec] = useState(
+    initial?.regionalSpec ?? "gcc",
+  );
+  const [condition, setCondition] = useState(initial?.condition ?? "used");
+  const [motoType, setMotoType] = useState(initial?.motoType ?? "cruiser");
+  const [boatType, setBoatType] = useState(initial?.boatType ?? "yacht");
+  const [plateEmirate, setPlateEmirate] = useState<PlateEmirate>(
+    (initial?.plateEmirate as PlateEmirate) ?? "DXB",
+  );
+  const [plateCode, setPlateCode] = useState(initial?.plateCode ?? "");
+  const [plateNumber, setPlateNumber] = useState(initial?.plateNumber ?? "");
+  const [plateType, setPlateType] = useState<PlateType>(
+    (initial?.plateType as PlateType) ?? "private",
+  );
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
   // What the seller types, in whole units of their country's currency.
-  const [priceInput, setPriceInput] = useState("");
-  const [negotiable, setNegotiable] = useState(false);
+  const [priceInput, setPriceInput] = useState(initial?.price ?? "");
+  const [negotiable, setNegotiable] = useState(initial?.negotiable ?? false);
   const [countries, setCountries] = useState<WizardCountry[]>([]);
-  const [country, setCountry] = useState<GccCode>(defaultCountry);
+  const [country, setCountry] = useState<GccCode>(
+    (initial?.country as GccCode) ?? defaultCountry,
+  );
   const [regions, setRegions] = useState<WizardRegion[]>([]);
   const [emirateCode, setEmirateCode] = useState(
-    defaultCountry === "AE" ? "DXB" : "",
+    initial?.emirateCode ?? (defaultCountry === "AE" ? "DXB" : ""),
   );
-  const [cityId, setCityId] = useState("");
+  const [cityId, setCityId] = useState(initial?.cityId ?? "");
   const countryInfo = gccByCode(country)!;
-  const [phoneDial, setPhoneDial] = useState(countryInfo.dial);
-  const [phoneNational, setPhoneNational] = useState("");
+  const initialPhone = splitPhone(
+    initial?.contactPhone ?? "",
+    countryInfo.dial,
+  );
+  const [phoneDial, setPhoneDial] = useState(initialPhone.dial);
+  const [phoneNational, setPhoneNational] = useState(initialPhone.national);
   const contactPhone = phoneNational.trim()
     ? normalizePhoneInput(phoneNational, phoneDial)
     : "";
-  const [videoUrl, setVideoUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState(initial?.videoUrl ?? "");
 
   const makeIsOther = makeId === OTHER;
   const modelIsOther = makeIsOther || modelId === OTHER;
@@ -158,7 +196,12 @@ export function ListingWizard({
         const list: WizardCountry[] = d.countries ?? [];
         setCountries(list);
         // The suggested country may not be open yet: start from one that is.
-        if (list.length > 0 && !list.some((c) => c.code === defaultCountry)) {
+        // An ad being edited keeps its own country.
+        if (
+          !initial &&
+          list.length > 0 &&
+          !list.some((c) => c.code === defaultCountry)
+        ) {
           applyCountry(list[0]!.code);
         }
       })
@@ -204,6 +247,11 @@ export function ListingWizard({
     }
     if (category === "motorcycles") specs.motorcycleType = motoType;
     if (category === "boats") specs.boatType = boatType;
+    // Keep spec fields this form has no input for (colour, body type…), so
+    // editing an ad never drops them. A new category starts clean.
+    const kept =
+      initial && category === initial.category ? initial.extraSpecs : {};
+    const allSpecs = { ...kept, ...specs };
 
     return {
       category,
@@ -220,7 +268,7 @@ export function ListingWizard({
       mileageKm: isPlates || mileageKm === "" ? null : Number(mileageKm),
       emirateCode,
       cityId: effectiveCityId,
-      specs,
+      specs: allSpecs,
       contactPhone: isValidPhone(contactPhone) ? contactPhone : "",
       contactWhatsapp: isValidPhone(contactPhone) ? contactPhone : "",
       videoUrl: videoUrl || null,
@@ -284,6 +332,26 @@ export function ListingWizard({
         }
         setImages((prev) => [...prev, data.image]);
       }
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function removeImage(imageId: string) {
+    if (!listingId) return;
+    setError(null);
+    setPending(true);
+    try {
+      const res = await fetch(
+        `/api/seller/listings/${listingId}/images?imageId=${encodeURIComponent(imageId)}`,
+        { method: "DELETE" },
+      );
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setError(data?.error?.message ?? t("photoRemoveError"));
+        return;
+      }
+      setImages((prev) => prev.filter((img) => img.id !== imageId));
     } finally {
       setPending(false);
     }
@@ -355,8 +423,20 @@ export function ListingWizard({
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
       <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-        {t("title")}
+        {editing ? t("editTitle") : t("title")}
       </h1>
+      {initial?.status === "REJECTED" && (
+        <div
+          role="note"
+          className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm"
+        >
+          <p className="font-semibold text-destructive">{t("rejectedTitle")}</p>
+          {initial.rejectionReason && (
+            <p className="mt-1 text-foreground">{initial.rejectionReason}</p>
+          )}
+          <p className="mt-2 text-muted-foreground">{t("rejectedHint")}</p>
+        </div>
+      )}
       <p className="mt-1.5 text-sm text-muted-foreground" aria-live="polite">
         <span className="font-semibold text-foreground">
           {t("stepOf", { current: stepIndex + 1, total: STEPS.length })}
@@ -775,17 +855,26 @@ export function ListingWizard({
               onChange={(e) => onUpload(e.target.files)}
             />
             <div className="grid grid-cols-3 gap-2">
-              {images.map((img) => (
+              {images.map((img, i) => (
                 <div
                   key={img.id}
-                  className="aspect-video overflow-hidden rounded border bg-muted"
+                  className="relative aspect-video overflow-hidden rounded-md border bg-muted"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={img.url}
-                    alt={t("photos")}
+                    alt={`${t("photos")} ${i + 1}`}
                     className="size-full object-cover"
                   />
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => void removeImage(img.id)}
+                    aria-label={`${t("removePhoto")} ${i + 1}`}
+                    className="absolute end-1 top-1 grid size-8 place-items-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80 disabled:opacity-50"
+                  >
+                    <X className="size-4" aria-hidden />
+                  </button>
                 </div>
               ))}
             </div>
@@ -842,7 +931,11 @@ export function ListingWizard({
               {t("photos")}: {images.length}
             </p>
             {step === "submit" && (
-              <p className="text-muted-foreground">{t("submitHint")}</p>
+              <p className="text-muted-foreground">
+                {initial?.status === "REJECTED"
+                  ? t("resubmitHint")
+                  : t("submitHint")}
+              </p>
             )}
           </div>
         )}
@@ -872,7 +965,11 @@ export function ListingWizard({
               {t("saveDraft")}
             </Button>
             <Button type="button" disabled={pending} onClick={() => save(true)}>
-              {pending ? t("submitting") : t("submit")}
+              {pending
+                ? t("submitting")
+                : initial?.status === "REJECTED"
+                  ? t("resubmit")
+                  : t("submit")}
             </Button>
           </>
         )}

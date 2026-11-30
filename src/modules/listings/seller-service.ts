@@ -13,8 +13,10 @@ import { assertListingQuota } from "@/modules/payments/service";
 import { slugifyTitle } from "./slug";
 import { readPlateSpecs } from "./plates";
 import { transitionListing } from "./service";
+import { canTransition } from "./lifecycle";
 import type { ListingWriteInput } from "./write-schemas";
-import { CATEGORY_CODE_TO_ENUM } from "./types";
+import { CATEGORY_CODE_TO_ENUM, CATEGORY_ENUM_TO_CODE } from "./types";
+import { publicUrlForKey } from "@/lib/storage/local";
 
 function emptyToNull(v: string | null | undefined): string | null {
   if (!v || v.trim() === "") return null;
@@ -299,9 +301,45 @@ ${input.data.description}`,
   return toPublicDto(fresh!);
 }
 
+export type SellerAction =
+  | "submit"
+  | "pause"
+  | "reactivate"
+  | "renew"
+  | "sold"
+  | "remove";
+
+/** Seller actions valid from a status (same rules runSellerAction enforces). */
+export function sellerActionsFor(status: ListingStatus): SellerAction[] {
+  const out: SellerAction[] = [];
+  if (canTransition(status, ListingStatus.PENDING, "user")) out.push("submit");
+  if (canTransition(status, ListingStatus.PAUSED, "user")) out.push("pause");
+  if (
+    status === ListingStatus.PAUSED &&
+    canTransition(status, ListingStatus.ACTIVE, "user")
+  )
+    out.push("reactivate");
+  if (
+    status === ListingStatus.EXPIRED &&
+    canTransition(status, ListingStatus.ACTIVE, "user")
+  )
+    out.push("renew");
+  if (canTransition(status, ListingStatus.SOLD, "user")) out.push("sold");
+  if (canTransition(status, ListingStatus.REMOVED, "user")) out.push("remove");
+  return out;
+}
+
 export async function listMyListings(user: SessionUser, status?: ListingStatus) {
   const rows = await repo.findSellerListings(user.id, status);
-  return rows.map(toPublicDto);
+  // The owner also sees where each ad stands, why it was rejected, and only
+  // the actions the lifecycle allows from that status.
+  return rows.map((row) => ({
+    ...toPublicDto(row),
+    status: row.status,
+    rejectionReason: row.rejectionReason,
+    actions: sellerActionsFor(row.status),
+    editable: EDITABLE_IN_WIZARD.includes(row.status),
+  }));
 }
 
 export async function getMyListing(user: SessionUser, listingId: string) {
@@ -367,4 +405,148 @@ export async function resolveOwnedListing(
   // Used by photo upload/delete: owner only (see assertOwnsListing).
   assertOwnsListing(user, row.sellerId);
   return row;
+}
+
+/** Statuses a seller can open in the editor (the wizard). */
+export const EDITABLE_IN_WIZARD: ListingStatus[] = [
+  ListingStatus.DRAFT,
+  ListingStatus.REJECTED,
+];
+
+/** An ad in the wizard's own field format, so it can be edited and resubmitted. */
+export type EditableListing = {
+  id: string;
+  status: ListingStatus;
+  rejectionReason: string | null;
+  category: "cars" | "motorcycles" | "boats" | "plates";
+  makeId: string;
+  modelId: string;
+  trimId: string;
+  customMake: string;
+  customModel: string;
+  year: string;
+  mileageKm: string;
+  transmission: string;
+  fuelType: string;
+  regionalSpec: string;
+  condition: string;
+  motoType: string;
+  boatType: string;
+  plateEmirate: string;
+  plateCode: string;
+  plateNumber: string;
+  plateType: string;
+  title: string;
+  description: string;
+  price: string;
+  negotiable: boolean;
+  country: string;
+  emirateCode: string;
+  cityId: string;
+  /** E.164 contact number, e.g. +971501234567 ("" when none). */
+  contactPhone: string;
+  videoUrl: string;
+  images: { id: string; url: string }[];
+  /**
+   * Spec fields the wizard has no input for (colour, body type, warranty…,
+   * e.g. from imported ads). Sent back unchanged on save so editing never
+   * drops them, as long as the category stays the same.
+   */
+  extraSpecs: Record<string, string | number | boolean>;
+};
+
+/** Spec keys the wizard edits itself; everything else is carried through. */
+const WIZARD_SPEC_KEYS = new Set([
+  "transmission",
+  "fuelType",
+  "regionalSpec",
+  "condition",
+  "motorcycleType",
+  "boatType",
+  "plateEmirate",
+  "plateCode",
+  "plateNumber",
+  "plateType",
+  "plateDigits",
+]);
+
+export function extraSpecsOf(specs: Prisma.JsonValue) {
+  const out: Record<string, string | number | boolean> = {};
+  if (!specs || typeof specs !== "object" || Array.isArray(specs)) return out;
+  for (const [key, value] of Object.entries(specs)) {
+    if (WIZARD_SPEC_KEYS.has(key)) continue;
+    if (
+      typeof value === "string" ||
+      typeof value === "number" ||
+      typeof value === "boolean"
+    )
+      out[key] = value;
+  }
+  return out;
+}
+
+function specString(specs: Prisma.JsonValue, key: string, fallback: string) {
+  const s = (specs ?? {}) as Record<string, unknown>;
+  const v = s[key];
+  return typeof v === "string" && v ? v.toLowerCase() : fallback;
+}
+
+/**
+ * Loads the seller's own draft or rejected ad for the editor. Owner only:
+ * staff moderate through the admin actions, they do not edit ads.
+ */
+export async function getEditableListing(
+  user: SessionUser,
+  listingId: string,
+): Promise<EditableListing> {
+  const row = await repo.findListingById(listingId);
+  if (!row) throw new Error("NOT_FOUND");
+  assertOwnsListing(user, row.sellerId);
+  if (!EDITABLE_IN_WIZARD.includes(row.status)) throw new Error("NOT_EDITABLE");
+
+  const category = CATEGORY_ENUM_TO_CODE[row.category.code];
+  const specs = row.specs;
+  const plate =
+    category === "plates"
+      ? readPlateSpecs((specs ?? {}) as Record<string, unknown>)
+      : null;
+  return {
+    id: row.id,
+    status: row.status,
+    rejectionReason: row.rejectionReason,
+    category,
+    // A typed make/model is shown as "Other" with the text filled in.
+    makeId: row.customMake ? "__other__" : (row.makeId ?? ""),
+    modelId:
+      row.customModel && !row.customMake ? "__other__" : (row.modelId ?? ""),
+    trimId: row.trimId ?? "",
+    customMake: row.customMake ?? "",
+    customModel: row.customModel ?? "",
+    year: row.year != null ? String(row.year) : "",
+    mileageKm: row.mileageKm != null ? String(row.mileageKm) : "",
+    transmission: specString(specs, "transmission", "automatic"),
+    fuelType: specString(specs, "fuelType", "petrol"),
+    regionalSpec: specString(specs, "regionalSpec", "gcc"),
+    condition: specString(specs, "condition", "used"),
+    motoType: specString(specs, "motorcycleType", "cruiser"),
+    boatType: specString(specs, "boatType", "yacht"),
+    plateEmirate: plate?.emirate ?? "DXB",
+    plateCode: plate?.code ?? "",
+    plateNumber: plate?.number ?? "",
+    plateType: plate?.type ?? "private",
+    title: row.title,
+    description: row.description,
+    price: String(row.price),
+    negotiable: row.negotiable,
+    country: row.countryCode,
+    emirateCode: row.emirate.code,
+    cityId: row.cityId,
+    contactPhone: row.contactPhone ?? "",
+    videoUrl: row.video?.originalUrl ?? "",
+    images: row.images.map((image) => ({
+      id: image.id,
+      url: publicUrlForKey(image.objectKey),
+    })),
+    extraSpecs: extraSpecsOf(specs),
+  };
 }

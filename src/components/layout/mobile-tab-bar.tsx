@@ -12,7 +12,13 @@ type MobileTabBarProps = {
 };
 
 /** Pages that bring their own bottom bar or don't need the shopper tabs. */
-const HIDDEN_PREFIXES = ["/listings/", "/admin", "/auth", "/checkout", "/dashboard/listings/new"];
+const HIDDEN_PREFIXES = [
+  "/listings/",
+  "/admin",
+  "/auth",
+  "/checkout",
+  "/dashboard/listings/new",
+];
 
 /**
  * App-style bottom navigation for phones. It tucks away while you scroll
@@ -34,7 +40,8 @@ export function MobileTabBar({ signedIn, accountHref }: MobileTabBarProps) {
         if (Math.abs(delta) > 6) {
           // Always show near the top and at the very bottom of the page.
           const atBottom =
-            window.innerHeight + y >= document.documentElement.scrollHeight - 24;
+            window.innerHeight + y >=
+            document.documentElement.scrollHeight - 24;
           setHidden(delta > 0 && y > 120 && !atBottom);
           lastY.current = y;
         }
@@ -47,7 +54,12 @@ export function MobileTabBar({ signedIn, accountHref }: MobileTabBarProps) {
     };
   }, []);
 
-  if (HIDDEN_PREFIXES.some((p) => pathname.startsWith(p))) return null;
+  if (
+    HIDDEN_PREFIXES.some((p) => pathname.startsWith(p)) ||
+    // The edit wizard, like the post wizard, needs the whole screen.
+    /^\/dashboard\/listings\/[^/]+\/edit$/.test(pathname)
+  )
+    return null;
 
   const isBrowse = ["/cars", "/motorcycles", "/boats", "/plates"].some(
     (p) => pathname === p || pathname.startsWith(`${p}/`),
@@ -104,7 +116,9 @@ export function MobileTabBar({ signedIn, accountHref }: MobileTabBarProps) {
                 aria-current={tab.active ? "page" : undefined}
                 className={cn(
                   "relative flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-[0.68rem] font-medium transition-colors active:bg-muted",
-                  tab.active ? "font-semibold text-primary" : "text-muted-foreground",
+                  tab.active
+                    ? "font-semibold text-primary"
+                    : "text-muted-foreground",
                 )}
               >
                 <tab.icon

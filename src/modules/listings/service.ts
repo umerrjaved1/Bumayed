@@ -43,12 +43,22 @@ export async function getVisibleListingBySlug(
   listing: ListingPublicDto;
   status: ListingStatus;
   preview: boolean;
+  /** The viewer is the seller (they may edit a draft or rejected ad). */
+  isOwner: boolean;
+  /** Only filled for the owner or staff, never for the public. */
+  rejectionReason: string | null;
 } | null> {
   const row = await repo.findBySlug(slug);
   if (!row || row.status === ListingStatus.REMOVED) return null;
   const preview = row.status !== ListingStatus.ACTIVE;
   if (preview && !canManageListing(user, row.sellerId)) return null;
-  return { listing: toPublicDto(row), status: row.status, preview };
+  return {
+    listing: toPublicDto(row),
+    status: row.status,
+    preview,
+    isOwner: !!user && user.id === row.sellerId,
+    rejectionReason: preview ? row.rejectionReason : null,
+  };
 }
 
 export async function getFeaturedListings(

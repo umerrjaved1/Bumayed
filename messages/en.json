@@ -238,7 +238,10 @@
     "sellerTitle": "About the seller",
     "keyFacts": "Key facts",
     "backToResults": "Back",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "rejectionReason": "Reason",
+    "editResubmit": "Edit & resubmit",
+    "editDraft": "Continue editing"
   },
   "content": {
     "draftNotice": "Draft content — pending client approval before launch.",
@@ -693,7 +696,14 @@
     "country": "Country",
     "region": "Region",
     "priceLabel": "Price",
-    "phoneInvalid": "Enter a valid phone number for the selected country, or leave it empty."
+    "phoneInvalid": "Enter a valid phone number for the selected country, or leave it empty.",
+    "editTitle": "Edit your ad",
+    "rejectedTitle": "Why your ad was not approved",
+    "rejectedHint": "Fix the points above in the steps below, then resubmit. Your ad goes back to a moderator for review.",
+    "resubmit": "Resubmit for review",
+    "resubmitHint": "After you resubmit, your ad is reviewed again before buyers can see it.",
+    "removePhoto": "Remove photo",
+    "photoRemoveError": "Could not remove the photo. Try again."
   },
   "sellerListings": {
     "title": "My listings",
@@ -711,7 +721,8 @@
       "REJECTED": "Rejected",
       "PAUSED": "Paused",
       "SOLD": "Sold",
-      "EXPIRED": "Expired"
+      "EXPIRED": "Expired",
+      "REMOVED": "Removed"
     },
     "actions": {
       "submit": "Submit",
@@ -720,7 +731,11 @@
       "renew": "Renew",
       "sold": "Mark sold",
       "remove": "Remove"
-    }
+    },
+    "edit": "Edit",
+    "editResubmit": "Edit & resubmit",
+    "rejectedReasonLabel": "Not approved — reason",
+    "rejectedNoReason": "No reason was given. Review the ad and resubmit it."
   },
   "favorites": {
     "title": "Favorites",

@@ -88,12 +88,9 @@ authorized roles get 404, so no data changes.
    so the seller and the audit log have context.
 5. **Audit log shows raw IDs** (`User:1eaa2d70`) instead of names, and no before/after
    in the list view (the data is stored in metadata).
-6. **My listings shows every action on every row** regardless of status (from the UI audit).
-   Confirmed during QA: "Submit" on a REJECTED ad returns 400, because the lifecycle only
-   allows REJECTED → DRAFT, followed by an edit and resubmit.
-7. **Moderators can create ads** (Post an Ad works for every role). This is harmless, but
+6. **Moderators can create ads** (Post an Ad works for every role). This is harmless, but
    confirm it's intended.
-8. Super admin's own create/edit actions (packages, CMS, banners, sweep) were not
+7. Super admin's own create/edit actions (packages, CMS, banners, sweep) were not
    fired, to avoid creating data; their authorization was confirmed in code and by the
    403s for other roles.
 
@@ -124,17 +121,68 @@ notice opened the ad preview and dropped the count to 3. Unit tests cover the wo
 links and email text (120 tests pass).
 
 Still open:
-- **No seller edit screen exists**, so a rejected seller can read the reason but can't
-  fix and resubmit the ad in the UI. The lifecycle allows REJECTED → DRAFT → PENDING,
-  but there's no page for it.
-- The ad preview banner says "not approved" but doesn't repeat the reason (it's in the notice).
 - Sellers who signed up with a phone only get the in-app notice; SMS/WhatsApp is deferred.
 - Notices created before this change keep their old wording.
 
-## 7. Test data
+## 7. Edit & resubmit a rejected ad
 
+A rejected seller can now fix their ad and send it back for review.
+
+- **Editor:** `/dashboard/listings/[id]/edit` opens the Post-an-Ad wizard pre-filled
+  with the ad: category, make/model/trim (or the typed "Other" values), specs, text,
+  price, location, phone, video and photos. The moderator's reason is shown at the top,
+  and the last button reads "Resubmit for review".
+- **Owner only, drafts and rejected ads only.** Other users and staff get 404, guests
+  are sent to log in, and live/pending/sold ads redirect to My listings.
+- **Resubmitting** moves the ad to PENDING, clears the reason and rejection date, sends
+  "Ad submitted for review", and uses no extra quota slot.
+- **Photos can be removed** in the wizard (new delete button on each photo).
+- **Ways in:** the rejection notice and email open the editor directly. My listings shows
+  a status badge, the reason and a gold "Edit & resubmit" button. The ad's own page shows
+  the owner the reason and the same button.
+- **My listings only offers valid actions** for each status. The server computes them from
+  the lifecycle rules, and Promote appears only on live ads. This closes the earlier open issue about every action showing on every row.
+- **Bug found and fixed during testing:** saving through the wizard dropped spec fields it
+  has no input for (colour, body type, warranty). The editor now carries them through
+  unchanged when the category stays the same. A unit test covers this.
+
+Verified on local data: moderator rejects → seller sees the reason in My listings → editor
+pre-filled (en and ar, 390 px, no overflow) → description edited → resubmitted → ad PENDING,
+reason cleared, notice sent, extra specs kept. Afterwards the ad row matched the
+pre-test snapshot exactly. 126 unit tests pass.
+
+## 8. Full regression before commit
+
+Run on the local database after a full backup; the backup was restored afterwards.
+
+| Area | Checks | Result |
+|---|---|---|
+| Static | typecheck, ESLint, 126 unit tests, Prettier on changed files, en/ar keys (699 each) | ✅ |
+| Rights matrix | 54 checks × 5 roles, now including the edit page (own rejected ad, live ad, missing ad, someone else's ad) and the rejected ad's page | ✅ 0 failures |
+| Post a new ad (wizard, create mode) | "Other" make/model typed, 2 photos uploaded, 1 removed (file deleted from disk), submitted → PENDING | ✅ |
+| Rejected → edit → resubmit | typed make restored; switched to Toyota Camry; Save draft keeps REJECTED + reason; Resubmit → PENDING, reason cleared, seller notified | ✅ |
+| Draft editing | "Edit your ad", no rejection box, "Submit for moderation" | ✅ |
+| Number plates | rejected plate ad re-opened with emirate/code/number/type; resubmitted; plate specs unchanged | ✅ |
+| My listings | correct badge and buttons per status for seller (Draft, Pending, Rejected, Active, Sold) and dealer (Active, Sold) | ✅ |
+| Seller actions | submit draft, pause → reactivate live ad ✅; renew on a live ad refused (400); another seller editing → 403 | ✅ |
+| Moderator decisions | approve / reject / remove → correct bilingual notices, links (rejected → editor), bell 12 → 15 in en and ar | ✅ |
+| Photo rights | owner only; individual, moderator, super admin → 403 | ✅ |
+| Suspension | admin suspends → login refused; reactivates → login works; moderator cannot suspend (403) | ✅ |
+| Pages | 23 pages (guest, account, en/ar) × 360 / 768 / 1280 px: no horizontal overflow, one h1 each, no runtime errors; no 500s in the server log | ✅ |
+
+Found during this round, not changed:
+- **"Save draft" in the wizard gives no confirmation message.** It saves, but the seller
+  isn't told. This was already the case before the edit feature.
+- **Removed ads are hidden from My listings,** so the removal notice's link opens a list
+  without that ad. This is existing behaviour; consider showing removed ads read-only.
+
+## 9. Test data
 
 All QA changes to the local database were reversed: `seller.dev` reactivated,
 `bulk-boats-01`, `bulk-cars-01` and `bulk-cars-16` set back to PENDING with their
-original dates, login rate-limit rows cleared. The audit
+original dates (`bulk-cars-16` verified identical to its pre-test snapshot), login rate-limit rows cleared. The audit
 entries and seller notifications from the tests remain in the local database as evidence.
+
+The final regression round (section 8) ran on a full `pg_dump` backup that was restored
+afterwards (counts verified: 240 ads, 9 notifications, 9 audit entries, 200 photos, 5 users),
+and the one test photo file was deleted from `public/uploads`.

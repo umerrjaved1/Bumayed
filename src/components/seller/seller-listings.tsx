@@ -11,6 +11,24 @@ import { Megaphone, Plus } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import type { ListingPublicDto } from "@/modules/listings/types";
 
+/** A row of My listings: the public ad plus what only its owner sees. */
+type SellerRow = ListingPublicDto & {
+  status: string;
+  rejectionReason: string | null;
+  actions: ("submit" | "pause" | "reactivate" | "renew" | "sold" | "remove")[];
+  editable: boolean;
+};
+
+const STATUS_TONE: Record<
+  string,
+  "success" | "warning" | "destructive" | "secondary"
+> = {
+  ACTIVE: "success",
+  PENDING: "warning",
+  REJECTED: "destructive",
+  REMOVED: "destructive",
+};
+
 const TABS = [
   "ALL",
   "DRAFT",
@@ -27,7 +45,7 @@ export function SellerListings() {
   const td = useTranslations("dashboard");
   const tn = useTranslations("nav");
   const [tab, setTab] = useState<(typeof TABS)[number]>("ALL");
-  const [items, setItems] = useState<ListingPublicDto[] | null>(null);
+  const [items, setItems] = useState<SellerRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -149,9 +167,12 @@ export function SellerListings() {
               key={l.id}
               className="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between"
             >
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="truncate font-semibold">{l.title}</p>
+                  <Badge variant={STATUS_TONE[l.status] ?? "secondary"}>
+                    {t(`tabs.${l.status}` as "tabs.ALL")}
+                  </Badge>
                   <Badge variant="secondary">{tn(l.category as "cars")}</Badge>
                 </div>
                 <PriceDisplay
@@ -159,8 +180,27 @@ export function SellerListings() {
                   currency={l.currency}
                   className="mt-1 block font-heading text-base font-bold text-primary"
                 />
+                {l.status === "REJECTED" && (
+                  <div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm">
+                    <p className="font-semibold text-destructive">
+                      {t("rejectedReasonLabel")}
+                    </p>
+                    <p className="mt-0.5 text-foreground">
+                      {l.rejectionReason || t("rejectedNoReason")}
+                    </p>
+                  </div>
+                )}
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 lg:max-w-md lg:justify-end">
+                {l.editable && (
+                  <Button
+                    size="sm"
+                    variant={l.status === "REJECTED" ? "accent" : "default"}
+                    render={<Link href={`/dashboard/listings/${l.id}/edit`} />}
+                  >
+                    {l.status === "REJECTED" ? t("editResubmit") : t("edit")}
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   variant="outline"
@@ -168,13 +208,17 @@ export function SellerListings() {
                 >
                   {t("view")}
                 </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  render={<Link href={`/dashboard/listings/${l.id}/promote`} />}
-                >
-                  {t("promote")}
-                </Button>
+                {l.status === "ACTIVE" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    render={
+                      <Link href={`/dashboard/listings/${l.id}/promote`} />
+                    }
+                  >
+                    {t("promote")}
+                  </Button>
+                )}
                 {(
                   [
                     ["submit", "actions.submit"],
@@ -184,17 +228,19 @@ export function SellerListings() {
                     ["sold", "actions.sold"],
                     ["remove", "actions.remove"],
                   ] as const
-                ).map(([action, label]) => (
-                  <Button
-                    key={action}
-                    size="sm"
-                    variant={action === "remove" ? "destructive" : "outline"}
-                    disabled={pending}
-                    onClick={() => act(l.id, action)}
-                  >
-                    {t(label)}
-                  </Button>
-                ))}
+                )
+                  .filter(([action]) => l.actions.includes(action))
+                  .map(([action, label]) => (
+                    <Button
+                      key={action}
+                      size="sm"
+                      variant={action === "remove" ? "destructive" : "outline"}
+                      disabled={pending}
+                      onClick={() => act(l.id, action)}
+                    >
+                      {t(label)}
+                    </Button>
+                  ))}
               </div>
             </li>
           ))}

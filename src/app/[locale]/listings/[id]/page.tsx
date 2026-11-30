@@ -312,12 +312,37 @@ export default async function ListingDetailPage({
   return (
     <div className="container-page pt-0 pb-28 sm:pt-6 lg:pb-14">
       {previewMessage && (
-        <p
+        <div
           role="status"
-          className="mt-4 mb-4 rounded-lg border border-warning/50 bg-warning/10 px-4 py-3 text-sm font-medium sm:mt-0 sm:mb-6"
+          className={`mt-4 mb-4 flex flex-col gap-3 rounded-lg border px-4 py-3 text-sm sm:mt-0 sm:mb-6 sm:flex-row sm:items-center sm:justify-between ${
+            visible.status === "REJECTED"
+              ? "border-destructive/30 bg-destructive/5"
+              : "border-warning/50 bg-warning/10"
+          }`}
         >
-          {previewMessage}
-        </p>
+          <div>
+            <p className="font-medium">{previewMessage}</p>
+            {visible.status === "REJECTED" && visible.rejectionReason && (
+              <p className="mt-1 text-foreground">
+                <span className="font-semibold">{t("rejectionReason")}:</span>{" "}
+                {visible.rejectionReason}
+              </p>
+            )}
+          </div>
+          {/* The seller can fix a rejected or draft ad and send it back for review. */}
+          {visible.isOwner &&
+            (visible.status === "REJECTED" || visible.status === "DRAFT") && (
+              <Button
+                variant={visible.status === "REJECTED" ? "accent" : "default"}
+                className="shrink-0"
+                render={<Link href={`/dashboard/listings/${listing.id}/edit`} />}
+              >
+                {visible.status === "REJECTED"
+                  ? t("editResubmit")
+                  : t("editDraft")}
+              </Button>
+            )}
+        </div>
       )}
       {!visible.preview && (
         <RecentlyViewedTracker

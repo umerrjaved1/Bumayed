@@ -22,7 +22,9 @@ export function listingEventCopy(
   title: string,
   reason?: string | null,
 ) {
-  const why = reason?.trim();
+  const raw = reason?.trim();
+  // End the reason with a full stop so the sentence after it reads cleanly.
+  const why = raw && !/[.!?؟。]$/.test(raw) ? `${raw}.` : raw;
   switch (status) {
     case "ACTIVE":
       return {
@@ -35,10 +37,8 @@ export function listingEventCopy(
       return {
         titleEn: `Your ad was not approved: ${title}`,
         titleAr: `لم تتم الموافقة على إعلانك: ${title}`,
-        bodyEn: why ? `Reason: ${why}` : "Our team could not approve this ad.",
-        bodyAr: why
-          ? `السبب: ${why}`
-          : "لم يتمكن فريقنا من الموافقة على هذا الإعلان.",
+        bodyEn: `${why ? `Reason: ${why}` : "Our team could not approve this ad."} Edit it and resubmit it for review.`,
+        bodyAr: `${why ? `السبب: ${why}` : "لم يتمكن فريقنا من الموافقة على هذا الإعلان."} عدّله وأعد إرساله للمراجعة.`,
       };
     case "REMOVED":
       return {
@@ -82,7 +82,12 @@ export function listingEventCopy(
 export function listingEventHref(
   status: ListingEventStatus,
   slug?: string | null,
+  listingId?: string | null,
 ) {
+  // A rejected ad goes straight to the editor, where the seller can fix it
+  // and resubmit it for review.
+  if (status === "REJECTED" && listingId)
+    return `/dashboard/listings/${listingId}/edit`;
   if (status === "REMOVED" || !slug) return "/dashboard/listings";
   return `/listings/${slug}`;
 }
@@ -112,7 +117,7 @@ export async function notifyListingEvent(input: {
     EXPIRY_SOON: NotificationType.LISTING_EXPIRY_SOON,
   } as const;
   const type = map[input.status];
-  const href = listingEventHref(input.status, input.slug);
+  const href = listingEventHref(input.status, input.slug, input.listingId);
   return notify({
     userId: input.sellerId,
     type,

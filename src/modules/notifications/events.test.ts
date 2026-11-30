@@ -22,8 +22,11 @@ describe("listing notification copy", () => {
   it("includes the moderator's reason when an ad is rejected", () => {
     const c = listingEventCopy("REJECTED", "BMW X5", "Photos are blurry");
     expect(c.titleEn).toBe("Your ad was not approved: BMW X5");
-    expect(c.bodyEn).toBe("Reason: Photos are blurry");
-    expect(c.bodyAr).toBe("السبب: Photos are blurry");
+    expect(c.bodyEn).toBe(
+      "Reason: Photos are blurry. Edit it and resubmit it for review.",
+    );
+    expect(c.bodyAr).toContain("السبب: Photos are blurry.");
+    expect(c.bodyAr).toContain("أعد إرساله");
   });
 
   it("has a removal message, with or without a reason", () => {
@@ -35,9 +38,11 @@ describe("listing notification copy", () => {
     );
   });
 
-  it("links to the ad, or to My listings when the ad is gone", () => {
+  it("links to the ad, the editor for rejections, or My listings", () => {
     expect(listingEventHref("ACTIVE", "toyota-1")).toBe("/listings/toyota-1");
-    expect(listingEventHref("REJECTED", "toyota-1")).toBe("/listings/toyota-1");
+    expect(listingEventHref("REJECTED", "toyota-1", "abc")).toBe(
+      "/dashboard/listings/abc/edit",
+    );
     expect(listingEventHref("REMOVED", "toyota-1")).toBe("/dashboard/listings");
     expect(listingEventHref("ACTIVE", null)).toBe("/dashboard/listings");
   });
