@@ -10,6 +10,7 @@ import { getActiveCountryCodes } from "@/modules/locations/service";
 import { HeaderShell } from "@/components/layout/header-shell";
 import { NavLink } from "@/components/layout/nav-link";
 import { BrandMark } from "@/components/layout/brand-mark";
+import { AccountMenu } from "@/components/layout/account-menu";
 import {
   MobileNav,
   type MobileNavAccount,
@@ -115,16 +116,34 @@ export async function SiteHeader() {
             <CountrySwitcher countries={countries} selected={selected} />
           </div>
           <LanguageSwitcher />
-          <Button
-            variant="ghost"
-            className="hidden max-w-44 sm:inline-flex"
-            render={<Link href={session?.user ? accountHref : "/auth/login"} />}
-          >
-            <UserRound className="size-4 text-muted-foreground" aria-hidden />
-            <span className="truncate">
-              {session?.user ? (session.user.name ?? t("login")) : t("login")}
-            </span>
-          </Button>
+          {session?.user ? (
+            <AccountMenu
+              name={session.user.name ?? td("account")}
+              email={session.user.email}
+              homeHref={accountHref}
+              labels={{
+                account: td("account"),
+                home:
+                  role === "SUPER_ADMIN" || role === "MODERATOR"
+                    ? td("adminNav")
+                    : role === "DEALER"
+                      ? td("dealerNav")
+                      : td("title"),
+                myListings: td("listings"),
+                favorites: td("favoritesNav"),
+                signOut: td("signOut"),
+              }}
+            />
+          ) : (
+            <Button
+              variant="ghost"
+              className="hidden sm:inline-flex"
+              render={<Link href="/auth/login" />}
+            >
+              <UserRound className="size-4 text-muted-foreground" aria-hidden />
+              {t("login")}
+            </Button>
+          )}
           <Button
             variant="accent"
             className="ms-1 hidden md:inline-flex"

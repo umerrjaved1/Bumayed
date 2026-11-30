@@ -12,9 +12,12 @@ import { Input } from "@/components/ui/input";
 export function UsersTable({
   initialItems,
   canSuspend,
+  currentUserId,
 }: {
   initialItems: AdminUserRow[];
   canSuspend: boolean;
+  /** The signed-in admin: no status actions on their own row (the API refuses them). */
+  currentUserId?: string;
 }) {
   const t = useTranslations("admin");
   const router = useRouter();
@@ -37,7 +40,19 @@ export function UsersTable({
   async function setStatus(
     id: string,
     status: "ACTIVE" | "SUSPENDED" | "BLOCKED",
+    name?: string,
   ) {
+    // Locking someone out is a one-click action otherwise: confirm first.
+    if (
+      status !== "ACTIVE" &&
+      !window.confirm(
+        t(status === "BLOCKED" ? "confirmBlockUser" : "confirmSuspendUser", {
+          name: name ?? "",
+        }),
+      )
+    ) {
+      return;
+    }
     const res = await fetch(`/api/admin/users/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -111,7 +126,11 @@ export function UsersTable({
                   <Badge variant="secondary">{u.status}</Badge>
                 </td>
                 <td className="px-3 py-2">{u.listingsCount}</td>
-                {canSuspend ? (
+                {canSuspend && u.id === currentUserId ? (
+                  <td className="px-3 py-2 text-muted-foreground">
+                    {t("youLabel")}
+                  </td>
+                ) : canSuspend ? (
                   <td className="px-3 py-2">
                     <div className="flex flex-wrap gap-1">
                       {u.status !== "ACTIVE" ? (
@@ -129,7 +148,9 @@ export function UsersTable({
                           size="sm"
                           variant="outline"
                           disabled={pending}
-                          onClick={() => void setStatus(u.id, "SUSPENDED")}
+                          onClick={() =>
+                            void setStatus(u.id, "SUSPENDED", u.displayName)
+                          }
                         >
                           {t("suspend")}
                         </Button>
@@ -139,7 +160,9 @@ export function UsersTable({
                           size="sm"
                           variant="destructive"
                           disabled={pending}
-                          onClick={() => void setStatus(u.id, "BLOCKED")}
+                          onClick={() =>
+                            void setStatus(u.id, "BLOCKED", u.displayName)
+                          }
                         >
                           {t("block")}
                         </Button>

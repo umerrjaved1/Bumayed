@@ -212,7 +212,16 @@ export function ModerationQueue({
                         size="sm"
                         variant="destructive"
                         disabled={pending}
-                        onClick={() => void act(item.id, "remove")}
+                        onClick={() => {
+                          // Removal takes the ad off the site: confirm first.
+                          if (
+                            window.confirm(
+                              t("confirmRemoveListing", { title: item.title }),
+                            )
+                          ) {
+                            void act(item.id, "remove");
+                          }
+                        }}
                       >
                         {t("remove")}
                       </Button>

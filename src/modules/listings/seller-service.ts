@@ -1,7 +1,11 @@
 import { ListingStatus, Prisma, VideoProvider } from "@/generated/prisma/client";
 import { parseVideoUrl } from "@/lib/video";
 import { toPublicDto } from "./mappers";
-import { assertCanManageListing, type SessionUser } from "./policies";
+import {
+  assertCanManageListing,
+  assertOwnsListing,
+  type SessionUser,
+} from "./policies";
 import * as repo from "./repository";
 import { isCurrency, maxPriceFor, toAedEquivalent } from "@/lib/currency";
 import type { CurrencyCode } from "@/lib/gcc";
@@ -182,7 +186,7 @@ export async function updateSellerListing(input: {
 }) {
   const existing = await repo.findListingById(input.listingId);
   if (!existing) throw new Error("NOT_FOUND");
-  assertCanManageListing(input.user, existing.sellerId);
+  assertOwnsListing(input.user, existing.sellerId);
 
   if (
     existing.status !== ListingStatus.DRAFT &&
@@ -360,6 +364,7 @@ export async function resolveOwnedListing(
   const row =
     (await repo.findListingById(idOrSlug)) ?? (await repo.findBySlug(idOrSlug));
   if (!row) throw new Error("NOT_FOUND");
-  assertCanManageListing(user, row.sellerId);
+  // Used by photo upload/delete: owner only (see assertOwnsListing).
+  assertOwnsListing(user, row.sellerId);
   return row;
 }

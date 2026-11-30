@@ -81,7 +81,20 @@ export function LoginForm({
       const callbackUrl = new URLSearchParams(window.location.search).get(
         "callbackUrl",
       );
-      router.push(safeCallbackPath(callbackUrl));
+      let destination = safeCallbackPath(callbackUrl);
+      if (!callbackUrl) {
+        // No page to return to: staff go to the admin panel, not the seller dashboard.
+        try {
+          const session = await (await fetch("/api/auth/session")).json();
+          const role = session?.user?.role;
+          if (role === "SUPER_ADMIN" || role === "MODERATOR") {
+            destination = "/admin";
+          }
+        } catch {
+          /* fall back to the default destination */
+        }
+      }
+      router.push(destination);
       router.refresh();
     } catch {
       setError({ message: t("errors.generic") });

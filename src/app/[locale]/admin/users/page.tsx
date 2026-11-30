@@ -21,6 +21,7 @@ export default async function AdminUsersPage({
   return (
     <UsersTable
       canSuspend={can(user, "admin.users.suspend")}
+      currentUserId={user.id}
       initialItems={rows.map((row) =>
         mapUserRow(row as unknown as Record<string, unknown>),
       )}

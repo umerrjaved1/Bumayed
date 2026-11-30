@@ -543,7 +543,11 @@
     "adminsHeading": "Admin users",
     "adminsHint": "Promote or demote accounts via the users API (super admin only).",
     "auditHeading": "Audit log",
-    "errorGeneric": "Something went wrong"
+    "errorGeneric": "Something went wrong",
+    "confirmSuspendUser": "Suspend {name}? They will be signed out and unable to sign in until reactivated.",
+    "confirmBlockUser": "Block {name}? They will be signed out and permanently unable to sign in until an admin reactivates them.",
+    "youLabel": "You",
+    "confirmRemoveListing": "Remove \"{title}\" from the site? The seller will be notified and the ad cannot be restored from here."
   },
   "dealerDashboard": {
     "title": "Dealer dashboard",

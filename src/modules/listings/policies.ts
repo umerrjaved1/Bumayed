@@ -27,3 +27,16 @@ export function assertCanManageListing(
     throw new Error("FORBIDDEN");
   }
 }
+
+/**
+ * Content changes (text, price, photos) are the owner's alone. Moderators act
+ * on other people's ads only through the audited moderation actions
+ * (approve / reject / remove / feature in the admin API), never by editing them.
+ */
+export function assertOwnsListing(
+  user: SessionUser | null | undefined,
+  sellerId: string,
+): void {
+  if (!user) throw new Error("UNAUTHORIZED");
+  if (user.id !== sellerId) throw new Error("FORBIDDEN");
+}
