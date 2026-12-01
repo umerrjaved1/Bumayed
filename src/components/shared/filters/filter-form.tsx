@@ -50,12 +50,15 @@ const BOAT_TYPES = [
   "sailboat",
 ] as const;
 
+/** A catalog make and its models, for the make and model dropdowns. */
+export type MakeOption = { name: string; models: string[] };
+
 /** A region of the browsed country (empty when browsing the whole GCC). */
 export type RegionOption = { code: string; nameEn: string; nameAr: string };
 
 type FilterFormProps = {
   category: VehicleCategoryCode;
-  makes: string[];
+  makes: MakeOption[];
   regions?: RegionOption[];
   values: ListingQuery;
   onApplied?: () => void; // closes the mobile drawer
@@ -79,6 +82,7 @@ export function FilterForm({
   const [form, setForm] = useState({
     keyword: values.keyword ?? "",
     make: values.make ?? "",
+    model: values.model ?? "",
     priceMin: values.priceMin?.toString() ?? "",
     priceMax: values.priceMax?.toString() ?? "",
     yearMin: values.yearMin?.toString() ?? "",
@@ -133,6 +137,9 @@ export function FilterForm({
   }
 
   const isPlates = category === "plates";
+  const selectedModels =
+    makes.find((m) => m.name.toLowerCase() === form.make.toLowerCase())
+      ?.models ?? [];
   const hasMileage = category === "cars" || category === "motorcycles";
 
   return (
@@ -201,14 +208,27 @@ export function FilterForm({
       )}
 
       {makes.length > 0 && (
-        <FilterSelect
-          id="f-make"
-          label={t("make")}
-          value={form.make}
-          anyLabel={t("allMakes")}
-          onChange={set("make")}
-          options={makes.map((m) => ({ value: m, label: m }))}
-        />
+        <>
+          <FilterSelect
+            id="f-make"
+            label={t("make")}
+            value={form.make}
+            anyLabel={t("allMakes")}
+            // A new make has different models, so the model choice is cleared.
+            onChange={(v) => setForm((f) => ({ ...f, make: v, model: "" }))}
+            options={makes.map((m) => ({ value: m.name, label: m.name }))}
+          />
+          {selectedModels.length > 0 && (
+            <FilterSelect
+              id="f-model"
+              label={t("model")}
+              value={form.model}
+              anyLabel={t("allModels")}
+              onChange={set("model")}
+              options={selectedModels.map((m) => ({ value: m, label: m }))}
+            />
+          )}
+        </>
       )}
 
       <div className="grid grid-cols-2 gap-2">
@@ -219,6 +239,7 @@ export function FilterForm({
           <Input
             id="f-priceMin"
             inputMode="numeric"
+            maxLength={10}
             value={form.priceMin}
             onChange={(e) => set("priceMin")(e.target.value.replace(/\D/g, ""))}
           />
@@ -230,6 +251,7 @@ export function FilterForm({
           <Input
             id="f-priceMax"
             inputMode="numeric"
+            maxLength={10}
             value={form.priceMax}
             onChange={(e) => set("priceMax")(e.target.value.replace(/\D/g, ""))}
           />

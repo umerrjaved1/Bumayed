@@ -88,6 +88,8 @@ export type ListingQuery = {
   category: VehicleCategoryCode;
   keyword?: string;
   make?: string;
+  /** Only meaningful together with `make`. */
+  model?: string;
   priceMin?: number;
   priceMax?: number;
   yearMin?: number;

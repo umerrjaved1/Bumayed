@@ -82,6 +82,14 @@ describe("rangeToAed", () => {
     expect(rangeToAed({ min: 100 }, "AED")).toEqual({ min: 100, max: undefined });
     expect(rangeToAed({}, "KWD")).toEqual({ min: undefined, max: undefined });
   });
+
+  it("keeps huge bounds inside the database's integer range", () => {
+    const r = rangeToAed({ min: 999_999_999, max: 999_999_999 }, "KWD");
+    expect(r.min).toBeLessThanOrEqual(2_147_483_647);
+    expect(r.max).toBeLessThanOrEqual(2_147_483_647);
+    // Still above every real price, so a huge minimum finds nothing.
+    expect(r.min).toBeGreaterThan(MAX_PRICE_AED);
+  });
 });
 
 describe("isCurrency", () => {

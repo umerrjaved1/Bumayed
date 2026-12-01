@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { VehicleCategoryCode } from "@/modules/listings/types";
 import { PhoneField } from "@/components/auth/phone-field";
-import { formatMoney } from "@/lib/currency";
+import { formatMoney, maxPriceFor } from "@/lib/currency";
 import { gccByCode, type GccCode } from "@/lib/gcc";
 import { isValidPhone, normalizePhoneInput } from "@/modules/auth/phone";
 import {
@@ -30,6 +30,7 @@ import { PlateBadge, plateEmirateName } from "@/components/shared/plate-badge";
 import { X } from "lucide-react";
 import type { EditableListing } from "@/modules/listings/seller-service";
 import { GCC_COUNTRIES } from "@/lib/gcc";
+import { DescriptionGuide, DESCRIPTION_MAX } from "./description-guide";
 
 /** Splits a stored +E.164 number into a GCC dialling code and the rest. */
 function splitPhone(e164: string, fallbackDial: string) {
@@ -421,6 +422,15 @@ export function ListingWizard({
         setError(t("priceRequired"));
         return;
       }
+      const maxPrice = maxPriceFor(countryInfo.currency);
+      if (price > maxPrice) {
+        setError(
+          t("priceTooHigh", {
+            max: formatMoney(maxPrice, countryInfo.currency, locale),
+          }),
+        );
+        return;
+      }
       if (phoneNational.trim() && !isValidPhone(contactPhone)) {
         setError(t("phoneInvalid"));
         return;
@@ -787,8 +797,14 @@ export function ListingWizard({
               <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                rows={6}
+                rows={8}
+                maxLength={DESCRIPTION_MAX}
                 className="field-sizing-fixed break-words"
+              />
+              <DescriptionGuide
+                category={category}
+                description={description}
+                onInsertOutline={setDescription}
               />
             </Field>
           </>
@@ -818,6 +834,7 @@ export function ListingWizard({
                   setPriceInput(e.target.value.replace(/\D/g, ""))
                 }
                 inputMode="numeric"
+                maxLength={10}
                 placeholder="85000"
               />
             </Field>

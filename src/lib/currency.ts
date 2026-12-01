@@ -45,9 +45,13 @@ export function rangeToAed(
   currency: CurrencyCode,
 ): { min?: number; max?: number } {
   const r = rate(currency);
+  // No ad is priced above MAX_PRICE_AED, so bounds are clamped just past it.
+  // Without this, a big number in a strong currency (KWD, BHD, OMR) converts
+  // to more than the 32-bit price column holds and the search query fails.
+  const clamp = (n: number) => Math.min(Math.max(n, 0), MAX_PRICE_AED + 1);
   return {
-    min: range.min == null ? undefined : Math.floor(range.min * r),
-    max: range.max == null ? undefined : Math.ceil(range.max * r),
+    min: range.min == null ? undefined : clamp(Math.floor(range.min * r)),
+    max: range.max == null ? undefined : clamp(Math.ceil(range.max * r)),
   };
 }
 

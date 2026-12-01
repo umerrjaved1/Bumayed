@@ -9,7 +9,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-const QA = ["1", "2", "3", "4"] as const;
+const QA = Array.from({ length: 12 }, (_, i) => String(i + 1));
 
 export async function generateMetadata({
   params,
@@ -37,7 +37,7 @@ export default async function FaqPage({
 
   return (
     <ContentPage namespace="faq">
-      <Accordion>
+      <Accordion multiple defaultValue={["1"]}>
         {QA.map((n) => (
           <AccordionItem key={n} value={n}>
             <AccordionTrigger className="py-4 text-[0.95rem] font-semibold hover:no-underline">

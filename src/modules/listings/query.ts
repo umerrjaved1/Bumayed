@@ -80,6 +80,8 @@ export function parseListingQuery(
     category,
     keyword: str(searchParams.keyword),
     make: str(searchParams.make),
+    // A model belongs to a make, so it is ignored without one.
+    model: str(searchParams.make) ? str(searchParams.model) : undefined,
     priceMin,
     priceMax,
     yearMin,

@@ -96,6 +96,9 @@ export function buildSearchWhere(q: ListingQuery): Prisma.ListingWhereInput {
   if (q.make) {
     and.push({ make: { nameEn: { equals: q.make, mode: "insensitive" } } });
   }
+  if (q.model) {
+    and.push({ model: { nameEn: { equals: q.model, mode: "insensitive" } } });
+  }
   if (q.country) and.push({ countryCode: q.country });
   if (q.priceMin != null || q.priceMax != null) {
     // Typed in the browsed currency; compared on the AED equivalent so every
@@ -345,16 +348,25 @@ export async function findSimilar(
   });
 }
 
-export async function findMakesForCategory(category: VehicleCategoryCode) {
+/** Makes with their models, for the make and model filter dropdowns. */
+export async function findMakesForCategory(
+  category: VehicleCategoryCode,
+): Promise<{ name: string; models: string[] }[]> {
   const rows = await prisma.vehicleMake.findMany({
     where: {
       isActive: true,
       category: { code: CATEGORY_CODE_TO_ENUM[category] },
     },
     orderBy: { nameEn: "asc" },
-    select: { nameEn: true },
+    select: {
+      nameEn: true,
+      models: { orderBy: { nameEn: "asc" }, select: { nameEn: true } },
+    },
   });
-  return rows.map((r) => r.nameEn);
+  return rows.map((r) => ({
+    name: r.nameEn,
+    models: r.models.map((m) => m.nameEn),
+  }));
 }
 
 /** Makes that have at least one live ad, so links never lead to an empty page. */

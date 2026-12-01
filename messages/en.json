@@ -108,6 +108,8 @@
     "keywordPlaceholder": "Search within results…",
     "make": "Make",
     "allMakes": "All makes",
+    "model": "Model",
+    "allModels": "All models",
     "priceMin": "Min price (AED)",
     "priceMax": "Max price (AED)",
     "yearMin": "Min year",
@@ -259,13 +261,29 @@
     "faq": {
       "title": "Frequently asked questions",
       "q1": "How do I post an ad?",
-      "a1": "Create a free account, click “Post an Ad”, choose your category and follow the guided steps. Your ad goes live after a quick moderation review.",
+      "a1": "Create a free account, click “Post an Ad”, choose your category and follow the guided steps: specifications, title and description, price and location, then photos. Depending on the site settings, your ad goes live straight away or after a quick moderation review.",
       "q2": "Is posting free?",
-      "a2": "Yes — standard listings are free for individuals and dealers. Optional promotions (Featured, Premium, Urgent) give your ad extra visibility.",
-      "q3": "How do I contact a seller?",
-      "a3": "Every listing has Call and WhatsApp buttons that connect you directly with the seller. BuMayed does not get involved in your negotiation.",
-      "q4": "How does dealer verification work?",
-      "a4": "Dealers submit their trade licence and documents through the dealer dashboard. Our team reviews them before a verified badge is shown."
+      "a2": "Yes. Standard listings are free for individuals and dealers. Optional boosts (Featured, Premium, Urgent) give your ad extra visibility for a fee you see before you pay.",
+      "q3": "How long does moderation take?",
+      "a3": "Most ads are reviewed within a few hours on working days. You get a notification when your ad is approved, or a note explaining what to fix if it was not.",
+      "q4": "Why was my ad rejected?",
+      "a4": "Common reasons are missing or unclear photos, a price that doesn't look real, contact details written in the description, or the wrong category. Open the ad from “My listings” to see the moderator's note, fix it and resubmit.",
+      "q5": "How do I write a good description?",
+      "a5": "Be specific and honest: condition, service and accident history, warranty, extras and why you are selling. The ad form shows a checklist for your category and can add an outline for you to fill in. Leave out phone numbers and links; buyers contact you through the buttons on the ad.",
+      "q6": "How do I find a specific make and model?",
+      "a6": "Open Cars, Motorcycles or Boats and use the filters. Pick a make first, and the Model list then shows that make's models. You can also narrow by price, year, mileage, location and more.",
+      "q7": "How do I contact a seller?",
+      "a7": "Every listing has Call and WhatsApp buttons that connect you directly with the seller. BuMayed does not take part in your negotiation or payment.",
+      "q8": "How can I stay safe when buying?",
+      "a8": "Always view the vehicle in person, check the paperwork and registration, and consider an independent inspection. Never send a deposit before seeing the vehicle, and be wary of prices that seem too good to be true.",
+      "q9": "How do I edit or remove my ad?",
+      "a9": "Go to Dashboard → My listings. From there you can edit an ad, mark it as sold or remove it. Edited ads may go back to moderation before the changes appear.",
+      "q10": "What do Featured, Premium and Urgent boosts do?",
+      "a10": "Boosted ads appear higher in results and carry a badge so they stand out. Choose “Boost” on an active ad in My listings to see the options and prices.",
+      "q11": "How does dealer verification work?",
+      "a11": "Dealers submit their trade licence and documents through the dealer dashboard. Our team reviews them before a verified badge is shown on the dealer's ads.",
+      "q12": "How do I report a suspicious ad?",
+      "a12": "Use the Report button on the ad page and tell us what's wrong. Our team reviews every report and removes ads that break the rules."
     },
     "terms": {
       "title": "Terms & Conditions",
@@ -795,6 +813,7 @@
     "titleTooShort": "Title must be at least 8 characters.",
     "descriptionTooShort": "Description must be at least 20 characters.",
     "priceRequired": "Enter a price greater than 0.",
+    "priceTooHigh": "The highest price allowed is {max}.",
     "cityRequired": "Choose a city.",
     "uploadError": "Image upload failed.",
     "country": "Country",
@@ -810,7 +829,59 @@
     "resubmitHint": "After you resubmit, your ad is reviewed again before buyers can see it.",
     "resubmitHintDirect": "After you post, buyers can see the ad immediately.",
     "removePhoto": "Remove photo",
-    "photoRemoveError": "Could not remove the photo. Try again."
+    "photoRemoveError": "Could not remove the photo. Try again.",
+    "guide": {
+      "title": "How to write a description that sells",
+      "intro": "Buyers decide in seconds. Ads with honest, specific details get more calls and fewer time-wasting questions.",
+      "count": "{count} / {max} characters (at least {min})",
+      "avoidTitle": "Leave out",
+      "avoid": [
+        "Phone numbers, emails or links: buyers reach you through the Call and WhatsApp buttons.",
+        "ALL CAPS, rows of emoji or repeated keywords: they make ads harder to read and may be rejected.",
+        "Claims you can't back up, such as “perfect condition” with no service records."
+      ],
+      "insertOutline": "Start with an outline",
+      "outlineHint": "Adds headings you can fill in.",
+      "outlineOnlyEmpty": "Clear the box to use the outline.",
+      "tips": {
+        "cars": [
+          "Overall condition, inside and out, and any scratches, dents or faults.",
+          "Service history: where it was serviced and whether records are available.",
+          "Accident history and any parts that were repainted or replaced.",
+          "Warranty or service contract left, and the registration expiry.",
+          "Options and extras (sunroof, cameras, upgrades) and any modifications.",
+          "Why you are selling and when the car can be viewed."
+        ],
+        "motorcycles": [
+          "Overall condition and any drops, scratches or faults.",
+          "Service history and when tyres, chain and battery were last changed.",
+          "Accident history and any replaced parts.",
+          "Accessories included (helmet, luggage, exhaust) and modifications.",
+          "Registration expiry and number of owners.",
+          "Why you are selling and when the bike can be viewed."
+        ],
+        "boats": [
+          "Hull and deck condition, and when the hull was last cleaned or painted.",
+          "Engine make, horsepower and engine hours.",
+          "Maintenance history and what was recently serviced or replaced.",
+          "Equipment included: electronics, safety gear, covers, trailer.",
+          "Where the boat is moored or stored, and whether the berth can transfer.",
+          "Licence and registration status."
+        ],
+        "plates": [
+          "What makes the number special (repeating, sequential or short).",
+          "Whether the plate is currently on a vehicle or held in your name.",
+          "Who pays the transfer fees and how the transfer will be done.",
+          "When you are available to complete the transfer."
+        ]
+      },
+      "outline": {
+        "cars": "Condition:\n\nService history:\n\nAccidents / repairs:\n\nWarranty & registration:\n\nOptions & extras:\n\nReason for selling / viewing:",
+        "motorcycles": "Condition:\n\nService history:\n\nAccidents / repairs:\n\nAccessories & modifications:\n\nRegistration & owners:\n\nReason for selling / viewing:",
+        "boats": "Hull & deck:\n\nEngine & hours:\n\nMaintenance history:\n\nEquipment included:\n\nMooring / storage:\n\nLicence & registration:",
+        "plates": "About the number:\n\nCurrent status:\n\nTransfer & fees:\n\nAvailability:"
+      }
+    }
   },
   "sellerListings": {
     "title": "My listings",

@@ -12,7 +12,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { FilterForm, type RegionOption } from "./filter-form";
+import { FilterForm, type MakeOption, type RegionOption } from "./filter-form";
 import type { ListingQuery, VehicleCategoryCode } from "@/modules/listings/types";
 
 /**
@@ -24,7 +24,7 @@ export function MobileFilterDrawer({
   ...props
 }: {
   category: VehicleCategoryCode;
-  makes: string[];
+  makes: MakeOption[];
   regions?: RegionOption[];
   values: ListingQuery;
   activeCount?: number;

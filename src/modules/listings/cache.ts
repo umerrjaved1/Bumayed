@@ -78,9 +78,9 @@ export function getHomeData(country?: GccCode): Promise<HomeData> {
   return homeDataForCountry(country ?? "all");
 }
 
-/** Makes for the filter dropdowns: catalog data that rarely changes. */
+/** Makes (with their models) for the filter dropdowns: catalog data that rarely changes. */
 export const getCachedMakesForCategory = unstable_cache(
   async (category: VehicleCategoryCode) => repo.findMakesForCategory(category),
-  ["makes-for-category-v1"],
+  ["makes-for-category-v2"],
   { revalidate: 600, tags: [CATALOG_TAG] },
 );
