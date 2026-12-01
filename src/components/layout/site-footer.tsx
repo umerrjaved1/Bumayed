@@ -55,7 +55,7 @@ export async function SiteFooter() {
             href="/"
             className="inline-flex items-center gap-2.5 rounded-lg"
           >
-            <BrandMark className="bg-white/10" />
+            <BrandMark className="ring-1 ring-white/15" />
             <span className="font-heading text-xl font-extrabold tracking-tight">
               {tb("brand")}
             </span>
