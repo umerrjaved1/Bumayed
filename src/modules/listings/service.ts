@@ -1,6 +1,7 @@
 import { ListingStatus } from "@/generated/prisma/client";
 import { assertTransition, type LifecycleActor } from "./lifecycle";
 import { toPublicDto } from "./mappers";
+import { LISTING_RUN_MS } from "./submission";
 import {
   assertCanManageListing,
   canManageListing,
@@ -156,7 +157,7 @@ export async function transitionListing(input: {
       row.status === ListingStatus.EXPIRED ||
       row.status === ListingStatus.PENDING
     ) {
-      data.expiresAt = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
+      data.expiresAt = new Date(now.getTime() + LISTING_RUN_MS);
     }
   }
   if (input.to === ListingStatus.REJECTED) {

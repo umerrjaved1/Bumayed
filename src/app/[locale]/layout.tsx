@@ -18,6 +18,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { NavHistoryTracker } from "@/components/layout/nav-history";
 import { FavoritesProvider } from "@/components/shared/favorites-provider";
+import { FirebaseAnalytics } from "@/components/analytics/firebase-analytics";
+import { FirebaseRemoteConfig } from "@/components/analytics/firebase-remote-config";
 import { getSession } from "@/lib/session";
 import "../globals.css";
 
@@ -97,23 +99,26 @@ export default async function LocaleLayout({
       <body className="flex min-h-screen flex-col antialiased">
         <NextIntlClientProvider messages={clientMessages}>
           <TooltipProvider>
-            <FavoritesProvider signedIn={!!session?.user}>
-              <NavigationProgress />
-              <NavHistoryTracker />
-              <a
-                href="#main"
-                className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-foreground"
-              >
-                {locale === "ar" ? "تخطي إلى المحتوى" : "Skip to content"}
-              </a>
-              <SiteHeader />
-              <main id="main" className="flex flex-1 flex-col">
-                {children}
-              </main>
-              <SiteFooter />
-              <SiteTabBar />
-              <Toaster richColors position="top-center" />
-            </FavoritesProvider>
+            <FirebaseRemoteConfig>
+              <FavoritesProvider signedIn={!!session?.user}>
+                <NavigationProgress />
+                <NavHistoryTracker />
+                <FirebaseAnalytics />
+                <a
+                  href="#main"
+                  className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-foreground"
+                >
+                  {locale === "ar" ? "تخطي إلى المحتوى" : "Skip to content"}
+                </a>
+                <SiteHeader />
+                <main id="main" className="flex flex-1 flex-col">
+                  {children}
+                </main>
+                <SiteFooter />
+                <SiteTabBar />
+                <Toaster richColors position="top-center" />
+              </FavoritesProvider>
+            </FirebaseRemoteConfig>
           </TooltipProvider>
         </NextIntlClientProvider>
       </body>

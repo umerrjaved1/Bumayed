@@ -158,6 +158,7 @@ export function ListingWizard({
     ? normalizePhoneInput(phoneNational, phoneDial)
     : "";
   const [videoUrl, setVideoUrl] = useState(initial?.videoUrl ?? "");
+  const [approvalRequired, setApprovalRequired] = useState(true);
 
   const makeIsOther = makeId === OTHER;
   const modelIsOther = makeIsOther || modelId === OTHER;
@@ -176,6 +177,21 @@ export function ListingWizard({
       .then((d) => setMakes(d.makes ?? []))
       .catch(() => setMakes([]));
   }, [category]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/config/ad-approval")
+      .then((r) => r.json())
+      .then((d) => {
+        if (!cancelled && typeof d.required === "boolean") {
+          setApprovalRequired(d.required);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   /**
    * Choosing a country also sets its dialling code and drops number plates
@@ -434,7 +450,9 @@ export function ListingWizard({
           {initial.rejectionReason && (
             <p className="mt-1 text-foreground">{initial.rejectionReason}</p>
           )}
-          <p className="mt-2 text-muted-foreground">{t("rejectedHint")}</p>
+          <p className="mt-2 text-muted-foreground">
+            {t(approvalRequired ? "rejectedHint" : "rejectedHintDirect")}
+          </p>
         </div>
       )}
       <p className="mt-1.5 text-sm text-muted-foreground" aria-live="polite">
@@ -934,8 +952,8 @@ export function ListingWizard({
             {step === "submit" && (
               <p className="text-muted-foreground">
                 {initial?.status === "REJECTED"
-                  ? t("resubmitHint")
-                  : t("submitHint")}
+                  ? t(approvalRequired ? "resubmitHint" : "resubmitHintDirect")
+                  : t(approvalRequired ? "submitHint" : "submitHintDirect")}
               </p>
             )}
           </div>
@@ -969,8 +987,8 @@ export function ListingWizard({
               {pending
                 ? t("submitting")
                 : initial?.status === "REJECTED"
-                  ? t("resubmit")
-                  : t("submit")}
+                  ? t(approvalRequired ? "resubmit" : "resubmitDirect")
+                  : t(approvalRequired ? "submit" : "submitDirect")}
             </Button>
           </>
         )}

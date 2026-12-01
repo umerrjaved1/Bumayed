@@ -17,6 +17,9 @@ import { canTransition } from "./lifecycle";
 import type { ListingWriteInput } from "./write-schemas";
 import { CATEGORY_CODE_TO_ENUM, CATEGORY_ENUM_TO_CODE } from "./types";
 import { publicUrlForKey } from "@/lib/storage/local";
+import { isAdApprovalRequired } from "@/lib/remote-config-server";
+import { invalidatePublicListings } from "@/modules/listings/invalidate";
+import { submissionFields } from "./submission";
 
 function emptyToNull(v: string | null | undefined): string | null {
   if (!v || v.trim() === "") return null;
@@ -133,8 +136,11 @@ export async function createSellerListing(input: {
 
   // Quota is used when an ad is submitted, not when a draft is saved.
   if (input.data.submit) await assertListingQuota(input.user);
-  const status = input.data.submit ? ListingStatus.PENDING : ListingStatus.DRAFT;
   const now = new Date();
+  const submitted = input.data.submit
+    ? submissionFields(await isAdApprovalRequired(), now)
+    : null;
+  const status = submitted?.status ?? ListingStatus.DRAFT;
 
   const fields = normalizeCategoryFields(input.data);
   const row = await repo.createListing({
@@ -159,23 +165,31 @@ export async function createSellerListing(input: {
     specs: fields.specs as Prisma.InputJsonValue,
     contactPhone: emptyToNull(input.data.contactPhone),
     contactWhatsapp: emptyToNull(input.data.contactWhatsapp),
-    submittedAt: status === ListingStatus.PENDING ? now : null,
-    // expiresAt is set when a moderator approves the ad.
+    submittedAt: submitted?.submittedAt ?? null,
+    approvedAt: submitted?.approvedAt ?? null,
+    expiresAt: submitted?.expiresAt ?? null,
   });
 
   if (video) {
     await repo.upsertListingVideo({ listingId: row.id, ...video });
   }
 
+  if (status === ListingStatus.ACTIVE) invalidatePublicListings();
+
   const fresh = await repo.findListingById(row.id);
-  if (status === ListingStatus.PENDING && fresh) {
+  if (
+    fresh &&
+    (status === ListingStatus.PENDING || status === ListingStatus.ACTIVE)
+  ) {
     const { notifyListingEvent } = await import("@/modules/notifications/events");
     await notifyListingEvent({
       sellerId: input.user.id,
       listingId: fresh.id,
+      slug: fresh.slug,
       title: fresh.title,
-      status: "PENDING",
-      cycleAt: fresh.submittedAt,
+      status,
+      cycleAt:
+        status === ListingStatus.ACTIVE ? fresh.approvedAt : fresh.submittedAt,
     }).catch((err) => console.error("listing notification", err));
   }
   return toPublicDto(fresh!);
@@ -218,29 +232,39 @@ ${input.data.description}`,
 
   let nextStatus: ListingStatus = existing.status;
   let submittedAt = existing.submittedAt;
-  if (
-    input.data.submit &&
-    (existing.status === ListingStatus.DRAFT ||
-      existing.status === ListingStatus.REJECTED)
-  ) {
-    // First submission uses a quota slot; resubmitting a rejected ad does not.
-    if (!existing.submittedAt) await assertListingQuota(input.user);
-    nextStatus = ListingStatus.PENDING;
-    submittedAt = new Date();
-  }
+  let approvedAt = existing.approvedAt;
+  let expiresAt = existing.expiresAt;
 
   // Changing the text or video of a live or paused ad sends it back to a
   // moderator, so approved ads cannot be edited into something else.
-  // Price, contact and spec changes stay live.
+  // Price, contact and spec changes stay live. With approval off, the edit
+  // stays live too.
   const textChanged =
     input.data.title.trim() !== existing.title.trim() ||
     input.data.description.trim() !== existing.description.trim() ||
     (video?.originalUrl ?? null) !== (existing.video?.originalUrl ?? null);
-  if (
+  const submitting =
+    !!input.data.submit &&
+    (existing.status === ListingStatus.DRAFT ||
+      existing.status === ListingStatus.REJECTED);
+  const rechecksLive =
     textChanged &&
     (existing.status === ListingStatus.ACTIVE ||
-      existing.status === ListingStatus.PAUSED)
-  ) {
+      existing.status === ListingStatus.PAUSED);
+  const approvalRequired =
+    submitting || rechecksLive ? await isAdApprovalRequired() : true;
+
+  if (submitting) {
+    // First submission uses a quota slot; resubmitting a rejected ad does not.
+    if (!existing.submittedAt) await assertListingQuota(input.user);
+    const submitted = submissionFields(approvalRequired, new Date());
+    nextStatus = submitted.status;
+    submittedAt = submitted.submittedAt;
+    approvedAt = submitted.approvedAt;
+    expiresAt = submitted.expiresAt;
+  }
+
+  if (approvalRequired && rechecksLive) {
     nextStatus = ListingStatus.PENDING;
     submittedAt = new Date();
   }
@@ -275,7 +299,10 @@ ${input.data.description}`,
     contactPhone: emptyToNull(input.data.contactPhone),
     contactWhatsapp: emptyToNull(input.data.contactWhatsapp),
     submittedAt,
-    ...(nextStatus === ListingStatus.PENDING &&
+    approvedAt,
+    expiresAt,
+    ...((nextStatus === ListingStatus.PENDING ||
+      nextStatus === ListingStatus.ACTIVE) &&
     existing.status === ListingStatus.REJECTED
       ? { rejectedAt: null, rejectionReason: null }
       : {}),
@@ -288,14 +315,19 @@ ${input.data.description}`,
   }
 
   const fresh = await repo.findListingById(input.listingId);
-  if (nextStatus === ListingStatus.PENDING) {
+  const publishedNow =
+    nextStatus === ListingStatus.ACTIVE &&
+    existing.status !== ListingStatus.ACTIVE &&
+    existing.status !== ListingStatus.PAUSED;
+  if (fresh && (nextStatus === ListingStatus.PENDING || publishedNow)) {
     const { notifyListingEvent } = await import("@/modules/notifications/events");
     await notifyListingEvent({
       sellerId: existing.sellerId,
       listingId: input.listingId,
+      slug: fresh.slug,
       title: input.data.title,
-      status: "PENDING",
-      cycleAt: submittedAt,
+      status: publishedNow ? "ACTIVE" : "PENDING",
+      cycleAt: publishedNow ? fresh.approvedAt : submittedAt,
     }).catch((err) => console.error("listing notification", err));
   }
   return toPublicDto(fresh!);
@@ -366,6 +398,33 @@ export async function runSellerAction(input: {
   if (input.action === "submit") {
     const row = await repo.findListingById(input.listingId);
     if (row && !row.submittedAt) await assertListingQuota(input.user);
+    if (
+      row &&
+      row.status === ListingStatus.DRAFT &&
+      !(await isAdApprovalRequired())
+    ) {
+      const submitted = submissionFields(false, new Date());
+      await repo.updateListing(input.listingId, {
+        status: submitted.status,
+        submittedAt: submitted.submittedAt,
+        approvedAt: submitted.approvedAt,
+        expiresAt: submitted.expiresAt,
+      });
+      const fresh = await repo.findListingById(input.listingId);
+      if (fresh) {
+        const { notifyListingEvent } =
+          await import("@/modules/notifications/events");
+        await notifyListingEvent({
+          sellerId: fresh.sellerId,
+          listingId: fresh.id,
+          slug: fresh.slug,
+          title: fresh.title,
+          status: "ACTIVE",
+          cycleAt: fresh.approvedAt,
+        }).catch((err) => console.error("listing notification", err));
+      }
+      return toPublicDto(fresh!);
+    }
   }
 
   return transitionListing({
