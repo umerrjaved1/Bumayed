@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { BoostPriceEditor } from "@/components/admin/boost-price-editor";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { activeProvider } from "@/modules/payments/service";
+import { formatLocale } from "@/lib/locale";
 import { BOOST_RANK, type BoostType } from "@/modules/payments/boosts";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +36,7 @@ export default async function AdminCommercialPage({
   const boosts = [...promotionPrices].sort(
     (a, b) => BOOST_RANK[a.type as BoostType] - BOOST_RANK[b.type as BoostType],
   );
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const date = new Intl.DateTimeFormat(formatLocale(locale), { dateStyle: "medium" });
   const provider = activeProvider();
 
   return (

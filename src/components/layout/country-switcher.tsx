@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Check, ChevronDown, Globe, Loader2 } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { gccByCode, type GccCode } from "@/lib/gcc";
+import { isArabic } from "@/lib/locale";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -56,7 +57,7 @@ export function CountrySwitcher({
 
   const nameOf = (code: GccCode, short = false) => {
     const c = gccByCode(code)!;
-    return locale === "ar" ? c.nameAr : short ? c.shortEn : c.nameEn;
+    return isArabic(locale) ? c.nameAr : short ? c.shortEn : c.nameEn;
   };
   const currentLabel = selected ? nameOf(selected, true) : t("all");
 

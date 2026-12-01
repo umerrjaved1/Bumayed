@@ -20,6 +20,7 @@ import { NavHistoryTracker } from "@/components/layout/nav-history";
 import { FavoritesProvider } from "@/components/shared/favorites-provider";
 import { FirebaseAnalytics } from "@/components/analytics/firebase-analytics";
 import { FirebaseRemoteConfig } from "@/components/analytics/firebase-remote-config";
+import { isArabic } from "@/lib/locale";
 import { getSession } from "@/lib/session";
 import "../globals.css";
 
@@ -77,7 +78,7 @@ export default async function LocaleLayout({
   }
   setRequestLocale(locale);
 
-  const dir = locale === "ar" ? "rtl" : "ltr";
+  const dir = isArabic(locale) ? "rtl" : "ltr";
   const [allMessages, session] = await Promise.all([
     getMessages(),
     getSession(),
@@ -108,7 +109,7 @@ export default async function LocaleLayout({
                   href="#main"
                   className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-foreground"
                 >
-                  {locale === "ar" ? "تخطي إلى المحتوى" : "Skip to content"}
+                  {isArabic(locale) ? "تخطي إلى المحتوى" : "Skip to content"}
                 </a>
                 <SiteHeader />
                 <main id="main" className="flex flex-1 flex-col">

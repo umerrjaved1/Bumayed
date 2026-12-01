@@ -12,6 +12,7 @@ import {
   normalizePhoneInput,
   splitE164,
 } from "@/modules/auth/phone";
+import { isArabic } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 
 /**
@@ -75,7 +76,7 @@ export function PhoneField({
             aria-hidden
             className="invisible col-start-1 row-start-1 flex h-11 items-center border border-transparent ps-3 pe-8 text-sm font-medium whitespace-pre"
           >
-            {locale === "ar" ? country.nameAr : country.shortEn} +{country.dial}
+            {isArabic(locale) ? country.nameAr : country.shortEn} +{country.dial}
           </span>
           <select
             id={selectId}
@@ -89,7 +90,7 @@ export function PhoneField({
           >
             {GCC_COUNTRIES.map((c) => (
               <option key={c.code} value={c.dial}>
-                {locale === "ar" ? c.nameAr : c.shortEn} +{c.dial}
+                {isArabic(locale) ? c.nameAr : c.shortEn} +{c.dial}
               </option>
             ))}
           </select>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { isArabic } from "@/lib/locale";
 import {
   Car,
   CircleGauge,
@@ -105,7 +106,7 @@ export function SearchBar({
   /** Name of a region code: from the loaded list, else the UAE emirate names. */
   function regionName(code: string): string {
     const r = regions.find((x) => x.code === code);
-    if (r) return locale === "ar" ? r.nameAr : r.nameEn;
+    if (r) return isArabic(locale) ? r.nameAr : r.nameEn;
     return (EMIRATE_CODES as readonly string[]).includes(code)
       ? te(code as (typeof EMIRATE_CODES)[number])
       : code;
@@ -250,7 +251,7 @@ export function SearchBar({
                 <SelectContent>
                   {regions.map((r) => (
                     <SelectItem key={r.code} value={r.code}>
-                      {locale === "ar" ? r.nameAr : r.nameEn}
+                      {isArabic(locale) ? r.nameAr : r.nameEn}
                     </SelectItem>
                   ))}
                 </SelectContent>

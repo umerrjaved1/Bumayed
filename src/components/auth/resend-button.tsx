@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { appLocale } from "@/lib/locale";
 import { CheckCircle2, Loader2, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -43,7 +44,7 @@ export function ResendButton({
       const res = await fetch("/api/auth/resend-verification", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier, locale }),
+        body: JSON.stringify({ identifier, locale: appLocale(locale) }),
       });
       if (res.ok) {
         setState("sent");

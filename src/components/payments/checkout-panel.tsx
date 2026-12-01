@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, CircleAlert, Loader2, Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { appLocale } from "@/lib/locale";
 import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -85,7 +86,7 @@ export function CheckoutPanel({
       const res = await fetch(`/api/payments/${paymentId}/session`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale }),
+        body: JSON.stringify({ locale: appLocale(locale) }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {

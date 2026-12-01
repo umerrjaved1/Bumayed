@@ -3,6 +3,7 @@ import {
   gccByCurrency,
   type CurrencyCode,
 } from "@/lib/gcc";
+import { formatLocale, isArabic } from "@/lib/locale";
 
 /**
  * Prices are stored in whole units of the listing's own currency (a Saudi ad
@@ -50,26 +51,25 @@ export function rangeToAed(
   };
 }
 
-/** "SAR 85,000" / "٨٥٬٠٠٠ ر.س." — whole amounts, the currency's own symbol. */
+/** "SAR 85,000" / "85,000 ر.س." — whole amounts, Western digits in both languages. */
 export function formatMoney(
   amount: number,
   currency: CurrencyCode,
   locale: string,
 ): string {
   const country = gccByCurrency(currency) ?? GCC_COUNTRIES[0]!;
-  const tag = locale === "ar" ? `ar-${country.code}` : `en-${country.code}`;
+  const tag = isArabic(locale)
+    ? `ar-${country.code}-u-nu-latn`
+    : `en-${country.code}`;
+  const options: Intl.NumberFormatOptions = {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+    numberingSystem: "latn",
+  };
   try {
-    return new Intl.NumberFormat(tag, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount);
+    return new Intl.NumberFormat(tag, options).format(amount);
   } catch {
-    // Unknown locale tag in this runtime: fall back to a neutral one.
-    return new Intl.NumberFormat(locale === "ar" ? "ar-AE" : "en-AE", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount);
+    return new Intl.NumberFormat(formatLocale(locale), options).format(amount);
   }
 }

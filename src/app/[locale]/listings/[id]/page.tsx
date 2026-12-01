@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { formatLocale, isArabic } from "@/lib/locale";
 import {
   BadgeCheck,
   Calendar,
@@ -153,7 +154,7 @@ export default async function ListingDetailPage({
       })
     : "";
   const video = listing.videoUrl ? parseVideoUrl(listing.videoUrl) : null;
-  const nf = new Intl.NumberFormat(activeLocale === "ar" ? "ar-AE" : "en-AE");
+  const nf = new Intl.NumberFormat(formatLocale(activeLocale));
 
   // Spec rows — only fields that exist for this listing/category
   const plateSpecs: { label: string; value: string }[] = plate
@@ -240,12 +241,11 @@ export default async function ListingDetailPage({
       ];
   const specs = plate ? plateSpecs : vehicleSpecs;
 
-  const postedDate = new Intl.DateTimeFormat(
-    activeLocale === "ar" ? "ar-AE" : "en-AE",
-    { dateStyle: "medium" },
-  ).format(new Date(listing.createdAt));
+  const postedDate = new Intl.DateTimeFormat(formatLocale(activeLocale), {
+    dateStyle: "medium",
+  }).format(new Date(listing.createdAt));
 
-  const cityName = activeLocale === "ar" ? listing.cityAr : listing.city;
+  const cityName = isArabic(activeLocale) ? listing.cityAr : listing.city;
   const telHref = `tel:+${listing.seller.phone}`;
   const whatsappHref = `https://wa.me/${listing.seller.whatsapp}?text=${encodeURIComponent(
     t("whatsappMessage", {
@@ -256,13 +256,13 @@ export default async function ListingDetailPage({
   const sellerName = listing.seller.dealerName ?? listing.seller.name;
   // Region and city names come from the database, so every GCC country works.
   const regionName =
-    activeLocale === "ar" ? listing.regionAr : listing.regionEn;
+    isArabic(activeLocale) ? listing.regionAr : listing.regionEn;
   const sameAsRegion =
     cityName === regionName ||
     listing.city.toLowerCase() === listing.regionEn.toLowerCase();
   const locationLabel = sameAsRegion
     ? regionName
-    : `${cityName}${activeLocale === "ar" ? "، " : ", "}${regionName}`;
+    : `${cityName}${isArabic(activeLocale) ? "، " : ", "}${regionName}`;
 
   // Quick-glance facts shown as chips under the title.
   const highlights = plate

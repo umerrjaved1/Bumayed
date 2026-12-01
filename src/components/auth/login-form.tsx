@@ -11,6 +11,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { isArabic } from "@/lib/locale";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -157,7 +158,7 @@ export function LoginForm({
             >
               {GCC_COUNTRIES.map((c) => (
                 <option key={c.code} value={c.dial}>
-                  {locale === "ar" ? c.nameAr : c.shortEn} +{c.dial}
+                  {isArabic(locale) ? c.nameAr : c.shortEn} +{c.dial}
                 </option>
               ))}
             </select>

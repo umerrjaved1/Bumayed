@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireSessionUser } from "@/lib/auth-session";
 import { env } from "@/lib/env";
+import { isArabic } from "@/lib/locale";
 import { adminErrorResponse } from "@/modules/admin/http";
 import { startProviderCheckout } from "@/modules/payments/service";
 
@@ -21,7 +22,7 @@ export async function POST(
     const user = await requireSessionUser();
     const { id } = await context.params;
     const body = await request.json().catch(() => ({}));
-    const locale = body?.locale === "ar" ? "ar" : "en";
+    const locale = isArabic(body?.locale) ? "ar" : "en";
     const result = await startProviderCheckout({
       user,
       paymentId: id,

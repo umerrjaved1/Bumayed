@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { isArabic } from "@/lib/locale";
 import { getSession } from "@/lib/session";
 import { publicMetadata } from "@/lib/seo";
 import {
@@ -112,7 +113,7 @@ export default async function PricingPage({
               {packages.map((p) => (
                 <li key={p.id} className="flex flex-col rounded-2xl border bg-card p-5 shadow-card">
                   <h3 className="font-heading text-lg font-bold">
-                    {locale === "ar" && p.nameAr ? p.nameAr : p.name}
+                    {isArabic(locale) && p.nameAr ? p.nameAr : p.name}
                   </h3>
                   <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
                     <PriceDisplay

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
+import { formatLocale } from "@/lib/locale";
 
 export type DealerDashboardData = {
   profile: {
@@ -140,7 +141,7 @@ export function DealerDashboardClient({
             <p>
               {data.subscription.package.name} · {t("renews")}{" "}
               {new Date(data.subscription.endsAt).toLocaleDateString(
-                locale === "ar" ? "ar-AE" : "en-AE",
+                formatLocale(locale),
                 { timeZone: "Asia/Dubai" },
               )}
             </p>

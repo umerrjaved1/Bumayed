@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { isArabic } from "@/lib/locale";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -804,7 +805,7 @@ export function ListingWizard({
                 >
                   {countries.map((c) => (
                     <option key={c.code} value={c.code}>
-                      {locale === "ar" ? c.nameAr : c.nameEn}
+                      {isArabic(locale) ? c.nameAr : c.nameEn}
                     </option>
                   ))}
                 </select>
@@ -836,7 +837,7 @@ export function ListingWizard({
               >
                 {regions.map((r) => (
                   <option key={r.code} value={r.code}>
-                    {locale === "ar" ? r.nameAr : r.nameEn}
+                    {isArabic(locale) ? r.nameAr : r.nameEn}
                   </option>
                 ))}
               </select>
@@ -849,7 +850,7 @@ export function ListingWizard({
               >
                 {cities.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {locale === "ar" ? c.nameAr : c.nameEn}
+                    {isArabic(locale) ? c.nameAr : c.nameEn}
                   </option>
                 ))}
               </select>
@@ -942,7 +943,7 @@ export function ListingWizard({
               {country === "AE" ? t("emirate") : t("region")}:{" "}
               {(() => {
                 const r = regions.find((x) => x.code === emirateCode);
-                return r ? (locale === "ar" ? r.nameAr : r.nameEn) : "—";
+                return r ? (isArabic(locale) ? r.nameAr : r.nameEn) : "—";
               })()}
             </p>
             <p className="line-clamp-4 text-muted-foreground">{description}</p>

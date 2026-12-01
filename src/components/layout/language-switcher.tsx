@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { Languages, Loader2 } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { appLocale } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 
 /** Each button shows the language you would switch TO, written in that language. */
@@ -19,7 +20,7 @@ export function LanguageSwitcher({
 }: {
   tone?: "default" | "onDark";
 }) {
-  const locale = useLocale() as Locale;
+  const locale = appLocale(useLocale());
   const pathname = usePathname();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();

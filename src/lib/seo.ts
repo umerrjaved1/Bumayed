@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isArabic } from "@/lib/locale";
 
 const LOCALES = ["en", "ar"] as const;
 
@@ -36,7 +37,7 @@ export function publicMetadata(input: {
       description: input.description,
       url: canonical,
       siteName: "BuMayed",
-      locale: input.locale === "ar" ? "ar_AE" : "en_AE",
+      locale: isArabic(input.locale) ? "ar_AE" : "en_AE",
       type: "website",
       images: input.image ? [{ url: input.image }] : undefined,
     },

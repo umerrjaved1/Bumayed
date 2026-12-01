@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { isArabic } from "@/lib/locale";
 import { useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -51,7 +52,7 @@ export function PackagesClient({
           className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <p className="font-medium">{locale === "ar" && p.nameAr ? p.nameAr : p.name}</p>
+            <p className="font-medium">{isArabic(locale) && p.nameAr ? p.nameAr : p.name}</p>
             <p className="text-sm text-muted-foreground">
               AED {p.priceAed.toLocaleString("en-AE")} · {p.validityDays} {t("days")} ·{" "}
               {t("slots", { count: p.featuredSlots })}

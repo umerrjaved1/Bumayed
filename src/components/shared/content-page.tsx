@@ -4,6 +4,7 @@ import { Info } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { sanitizeRichText } from "@/modules/content/sanitize";
 import { PageHeader } from "@/components/shared/page-header";
+import { isArabic } from "@/lib/locale";
 
 /** Reading-page title band, shared with the browse and account pages. */
 function ContentHeader({ title }: { title: string }) {
@@ -25,8 +26,8 @@ export async function ContentPage({
   const page = await prisma.contentPage.findUnique({ where: { slug: namespace } });
   if (page?.status === "PUBLISHED") {
     const locale = await getLocale();
-    const title = locale === "ar" ? page.titleAr : page.titleEn;
-    const body = sanitizeRichText(locale === "ar" ? page.bodyAr : page.bodyEn);
+    const title = isArabic(locale) ? page.titleAr : page.titleEn;
+    const body = sanitizeRichText(isArabic(locale) ? page.bodyAr : page.bodyEn);
     return (
       <div>
         <ContentHeader title={title} />

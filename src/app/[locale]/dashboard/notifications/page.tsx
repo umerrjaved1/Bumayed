@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getLocale, setRequestLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { Inbox } from "@/components/notifications/inbox";
+import { isArabic } from "@/lib/locale";
 import { listInbox } from "@/modules/notifications/service";
 
 export const dynamic = "force-dynamic";
@@ -56,8 +57,8 @@ export default async function NotificationsPage({
           <Inbox
             items={items.map((n) => ({
               id: n.id,
-              title: current === "ar" ? n.titleAr : n.titleEn,
-              body: current === "ar" ? n.bodyAr : n.bodyEn,
+              title: isArabic(current) ? n.titleAr : n.titleEn,
+              body: isArabic(current) ? n.bodyAr : n.bodyEn,
               read: !!n.readAt,
               createdAt: n.createdAt.toISOString(),
               ...linkOf(n.data),

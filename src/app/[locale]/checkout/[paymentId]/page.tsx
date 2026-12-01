@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { CheckoutPanel } from "@/components/payments/checkout-panel";
 import { PageHeader } from "@/components/shared/page-header";
 import { PriceDisplay } from "@/components/shared/price-display";
+import { isArabic } from "@/lib/locale";
 import {
   activeProvider,
   getMyPayment,
@@ -46,7 +47,7 @@ export default async function CheckoutPage({
         days,
       })
     : t("packageLine", {
-        name: (locale === "ar" && s.packageNameAr) || s.packageName || "",
+        name: (isArabic(locale) && s.packageNameAr) || s.packageName || "",
       });
   const retryHref = isBoost && s.listingId
     ? `/dashboard/listings/${s.listingId}/promote`

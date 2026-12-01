@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireAdminPage } from "@/lib/admin-guard";
 import { getAdminDashboard } from "@/modules/admin/service";
 import { Link } from "@/i18n/navigation";
+import { formatLocale } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
@@ -61,8 +62,8 @@ export default async function AdminDashboardPage({
             </p>
             <p className="mt-2 text-3xl font-semibold tracking-tight">
               {tile.key === "revenue"
-                ? `AED ${tile.value.toLocaleString()}`
-                : tile.value.toLocaleString()}
+                ? `AED ${tile.value.toLocaleString(formatLocale(locale))}`
+                : tile.value.toLocaleString(formatLocale(locale))}
             </p>
           </Link>
         ))}

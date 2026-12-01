@@ -16,6 +16,7 @@ import { Link } from "@/i18n/navigation";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { PlateBadge } from "@/components/shared/plate-badge";
 import { useFavorites } from "@/components/shared/favorites-provider";
+import { formatLocale, isArabic } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import type { ListingPublicDto } from "@/modules/listings/types";
 
@@ -99,7 +100,7 @@ export function ListingCard({
   // Region names come with the ad; entries saved on this device before
   // countries existed fall back to the UAE emirate names.
   const regionLabel = listing.regionEn
-    ? locale === "ar"
+    ? isArabic(locale)
       ? listing.regionAr
       : listing.regionEn
     : te(listing.emirate as Parameters<typeof te>[0]);
@@ -117,14 +118,15 @@ export function ListingCard({
       : null;
   const Icon = CATEGORY_ICONS[listing.category];
 
-  const nf = new Intl.NumberFormat(locale === "ar" ? "ar-AE" : "en-AE");
+  const nf = new Intl.NumberFormat(formatLocale(locale));
   const photoCount = listing.photoCount || listing.photos.length;
 
   const specs = plate
     ? [tp(`type.${plate.type}`)]
     : [
-        new Intl.NumberFormat(locale === "ar" ? "ar-AE" : "en-AE", {
+        new Intl.NumberFormat(formatLocale(locale), {
           useGrouping: false,
+          numberingSystem: "latn",
         }).format(listing.year),
         ...(listing.mileageKm != null
           ? [`${nf.format(listing.mileageKm)} ${t("km")}`]

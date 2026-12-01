@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { appLocale } from "@/lib/locale";
 import { Loader2, Mail, Store, TriangleAlert, UserRound } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -151,7 +152,7 @@ export function RegisterForm({
           email: emailTrim,
           phone: phoneE164,
           password,
-          locale,
+          locale: appLocale(locale),
           businessName:
             accountType === "dealer" ? businessName.trim() : undefined,
         }),

@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { Link } from "@/i18n/navigation";
+import { formatLocale, isArabic } from "@/lib/locale";
 import { listMyPayments } from "@/modules/payments/service";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +40,7 @@ export default async function PaymentsPage({
   const tc = await getTranslations("checkout");
   const tdash = await getTranslations("dashboard");
   const items = await listMyPayments({ id: session.user.id, role: session.user.role });
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const date = new Intl.DateTimeFormat(formatLocale(locale), { dateStyle: "medium" });
 
   return (
     <div>
@@ -71,7 +72,7 @@ export default async function PaymentsPage({
                       days: s.durationDays ?? 0,
                     })
                   : tc("packageLine", {
-                      name: (locale === "ar" && s.packageNameAr) || s.packageName || "",
+                      name: (isArabic(locale) && s.packageNameAr) || s.packageName || "",
                     });
               const open = p.status === "INITIATED" || p.status === "PENDING";
               return (

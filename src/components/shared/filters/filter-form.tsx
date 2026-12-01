@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { isArabic } from "@/lib/locale";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { startNavigationProgress } from "@/components/layout/navigation-progress";
 import type {
@@ -288,7 +289,7 @@ export function FilterForm({
               onChange={set("emirate")}
               options={regions.map((r) => ({
                 value: r.code,
-                label: locale === "ar" ? r.nameAr : r.nameEn,
+                label: isArabic(locale) ? r.nameAr : r.nameEn,
               }))}
             />
           )}

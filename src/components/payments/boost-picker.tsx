@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Clock, Gift, Loader2, ShieldCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { formatLocale } from "@/lib/locale";
 import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ export function BoostPicker({
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
 
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const date = new Intl.DateTimeFormat(formatLocale(locale), { dateStyle: "medium" });
 
   async function buy(type: string, useSlot: boolean) {
     setBusy(useSlot ? `${type}:slot` : type);

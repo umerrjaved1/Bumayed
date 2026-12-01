@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { env } from "@/lib/env";
+import { isArabic } from "@/lib/locale";
 import type { ProviderEvent } from "../events";
 import type { CheckoutInput, CheckoutSession, PaymentProvider } from "./types";
 
@@ -140,7 +141,7 @@ export const stripeProvider: PaymentProvider = {
       success_url: `${back}?return=1`,
       cancel_url: `${back}?cancelled=1`,
       expires_at: String(Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS),
-      locale: input.locale === "ar" ? "ar" : "en",
+      locale: isArabic(input.locale) ? "ar" : "en",
       "line_items[0][quantity]": "1",
       "line_items[0][price_data][currency]": input.currency.toLowerCase(),
       "line_items[0][price_data][unit_amount]": String(input.amountAed * 100),

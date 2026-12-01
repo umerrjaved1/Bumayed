@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { isArabic } from "@/lib/locale";
 import {
   Car,
   ChevronRight,
@@ -113,7 +114,7 @@ export function MobileNav({
         <Menu className="size-5" aria-hidden />
       </SheetTrigger>
       <SheetContent
-        side={locale === "ar" ? "right" : "left"}
+        side={isArabic(locale) ? "right" : "left"}
         className="w-[86%] max-w-sm gap-0 overflow-y-auto p-0"
       >
         <SheetHeader className="border-b p-4 pe-14">

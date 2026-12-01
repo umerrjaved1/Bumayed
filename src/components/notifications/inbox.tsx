@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { formatLocale } from "@/lib/locale";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +42,7 @@ export function Inbox({ items }: { items: InboxItem[] }) {
   const locale = useLocale();
   const router = useRouter();
   const [rows, setRows] = useState(items);
-  const dateFmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-AE" : "en-AE", {
+  const dateFmt = new Intl.DateTimeFormat(formatLocale(locale), {
     dateStyle: "medium",
     timeStyle: "short",
   });

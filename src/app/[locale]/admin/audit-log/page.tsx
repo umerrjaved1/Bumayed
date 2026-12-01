@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireAdminPage } from "@/lib/admin-guard";
+import { formatLocale } from "@/lib/locale";
 import { getAuditLog } from "@/modules/admin/service";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export default async function AdminAuditLogPage({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-medium">{log.action}</span>
                 <time className="text-muted-foreground">
-                  {new Date(log.createdAt).toLocaleString(locale)}
+                  {new Date(log.createdAt).toLocaleString(formatLocale(locale))}
                 </time>
               </div>
               <p className="text-muted-foreground">

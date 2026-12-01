@@ -11,6 +11,7 @@ import { consumeRateLimit } from "./rate-limit";
 import type { z } from "zod";
 import type { registerSchema } from "./schemas";
 import { consumeToken, issueToken } from "./tokens";
+import { isArabic } from "@/lib/locale";
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 
@@ -30,7 +31,7 @@ export type VerificationMode =
   | "phone_only";
 
 type Locale = "en" | "ar";
-const asLocale = (l: string | undefined): Locale => (l === "ar" ? "ar" : "en");
+const asLocale = (l: string | undefined): Locale => (isArabic(l) ? "ar" : "en");
 
 const VERIFY_COPY: Record<
   Locale,
@@ -66,8 +67,8 @@ async function sendVerificationEmail(email: string, locale: Locale) {
     subject: c.subject,
     text: `${c.body}\n\n${link}\n\n${c.foot}`,
     html: actionEmailHtml({
-      dir: locale === "ar" ? "rtl" : "ltr",
-      brand: locale === "ar" ? "بوماید" : "BuMayed",
+      dir: isArabic(locale) ? "rtl" : "ltr",
+      brand: isArabic(locale) ? "بوماید" : "BuMayed",
       heading: c.heading,
       body: c.body,
       buttonLabel: c.button,

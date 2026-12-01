@@ -100,7 +100,9 @@ describe("formatMoney", () => {
     expect(formatMoney(4_500, "KWD", "en")).not.toMatch(/\.\d/); // no decimals
   });
 
-  it("formats in Arabic with Arabic-Indic digits", () => {
-    expect(formatMoney(85_000, "SAR", "ar")).toMatch(/٨٥[٬,]٠٠٠/);
+  it("formats Arabic prices with Western digits", () => {
+    const formatted = formatMoney(85_000, "SAR", "ar");
+    expect(formatted).toMatch(/85[,٬]000/);
+    expect(formatted).not.toMatch(/[٠-٩۰-۹]/);
   });
 });
