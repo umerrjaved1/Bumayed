@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 64" role="img" aria-label="BuMayed — UAE Motors Marketplace">
+  <rect x="0" y="4" width="56" height="56" rx="15" fill="#1c2847"/>
+  <g transform="translate(0 4) scale(1.1667) translate(3.5 0) translate(0 24) skewX(-12) translate(0 -24)" fill="#f0b93a">
+    <path fill-rule="evenodd" d="M15 10H26.5A6.75 6.75 0 0 1 30.9 21.86A7.25 7.25 0 0 1 27.25 38H15Z M19.5 14.5H26.25A3 3 0 0 1 26.25 20.5H19.5Z M19.5 26.5H27A3.5 3.5 0 0 1 27 33.5H19.5Z"/>
+    <path opacity=".6" d="M5 11.6L12.5 10V14.5L5 12.9A.65.65 0 0 1 5 11.6Z M2.5 35.1L12.5 33.5V38L2.5 36.4A.65.65 0 0 1 2.5 35.1Z"/>
+  </g>
+  <text x="70" y="36" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.6" fill="#1c2847">Bu<tspan fill="#c08a1e">Mayed</tspan></text>
+  <text x="71" y="54" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="#6b7280">UAE MOTORS MARKETPLACE</text>
+</svg>
