@@ -304,6 +304,7 @@
       "phoneLabel": "Phone",
       "phone": "+971 4 000 0000",
       "whatsappLabel": "WhatsApp",
+      "whatsapp": "+971 50 758 7550",
       "hoursLabel": "Working hours",
       "hours": "Sunday–Thursday, 9:00–18:00 (GST)"
     }
@@ -313,7 +314,8 @@
     "quickLinks": "Quick links",
     "categories": "Categories",
     "legal": "Legal",
-    "copyright": "© {year} BuMayed. All rights reserved."
+    "copyright": "© {year} BuMayed. All rights reserved.",
+    "whatsapp": "Chat with us on WhatsApp"
   },
   "emirates": {
     "AUH": "Abu Dhabi",

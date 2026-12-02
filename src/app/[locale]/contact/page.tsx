@@ -44,8 +44,8 @@ export default async function ContactPage({
     {
       icon: MessageCircle,
       label: t("whatsappLabel"),
-      value: t("phone"),
-      href: `https://wa.me/${t("phone").replace(/[\s+]/g, "")}`,
+      value: t("whatsapp"),
+      href: `https://wa.me/${t("whatsapp").replace(/[\s+]/g, "")}`,
     },
     { icon: Clock, label: t("hoursLabel"), value: t("hours"), href: null },
   ];
@@ -64,9 +64,13 @@ export default async function ContactPage({
               {href ? (
                 <a
                   href={href}
+                  // Phone numbers read left to right in Arabic too
+                  dir={href.startsWith("mailto:") ? undefined : "ltr"}
                   className="font-medium hover:text-primary hover:underline"
                   target={href.startsWith("http") ? "_blank" : undefined}
-                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  rel={
+                    href.startsWith("http") ? "noopener noreferrer" : undefined
+                  }
                 >
                   {value}
                 </a>

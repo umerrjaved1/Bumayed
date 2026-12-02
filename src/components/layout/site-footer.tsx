@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Languages, ShieldCheck } from "lucide-react";
+import { Languages, MessageCircle, ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { selectedCountry } from "@/lib/country";
 import { BrandMark } from "@/components/layout/brand-mark";
@@ -10,6 +10,7 @@ export async function SiteFooter() {
   const tb = await getTranslations("common");
   const tc = await getTranslations("categories");
   const th = await getTranslations("home");
+  const whatsapp = (await getTranslations("content.contact"))("whatsapp");
   let country: Awaited<ReturnType<typeof selectedCountry>> = "AE";
   try {
     country = await selectedCountry();
@@ -48,7 +49,10 @@ export async function SiteFooter() {
   ] as const;
 
   return (
-    <footer data-site-footer="" className="bg-ink pb-20 text-ink-foreground md:pb-0">
+    <footer
+      data-site-footer=""
+      className="bg-ink pb-20 text-ink-foreground md:pb-0"
+    >
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 sm:py-14 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div>
           <Link
@@ -73,6 +77,23 @@ export async function SiteFooter() {
               {th("trustBilingual")}
             </li>
           </ul>
+          <a
+            href={`https://wa.me/${whatsapp.replace(/[\s+]/g, "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex min-h-11 items-center gap-2.5 rounded-lg bg-whatsapp px-3.5 text-sm font-semibold text-white transition-colors hover:bg-whatsapp-hover"
+          >
+            <MessageCircle className="size-5 shrink-0" aria-hidden />
+            <span className="flex flex-col py-1.5 leading-tight">
+              <span className="whitespace-nowrap">{t("whatsapp")}</span>
+              <span
+                dir="ltr"
+                className="text-xs font-normal whitespace-nowrap text-white/85 rtl:text-end"
+              >
+                {whatsapp}
+              </span>
+            </span>
+          </a>
         </div>
         {columns.map((col) => (
           <nav key={col.title} aria-label={col.title}>
