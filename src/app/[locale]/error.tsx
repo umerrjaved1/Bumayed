@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
+import { reportClientError } from "@/lib/report-error";
 import { useTranslations } from "next-intl";
 import { Home, Mail, RotateCcw, TriangleAlert } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -18,7 +18,7 @@ export default function Error({
   const tc = useTranslations("common");
 
   useEffect(() => {
-    Sentry.captureException(error);
+    reportClientError(error);
     console.error(error);
   }, [error]);
 
