@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
     // Listing photos: seed photos are local, uploads come from the public R2 bucket.
     remotePatterns: [{ protocol: "https", hostname: "*.r2.dev" }],
     formats: ["image/avif", "image/webp"],
+    // 60 is the dimmed homepage hero; 75 is the default everywhere else.
+    qualities: [60, 75],
   },
   // cacheComponents/partialPrefetching intentionally left OFF for the MVP
   // (playbook rule 13: boring, proven solutions; revisit before production).

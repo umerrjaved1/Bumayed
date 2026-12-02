@@ -1,5 +1,7 @@
-"use client";
-
+/**
+ * Server-rendered by default (no "use client"): only the save heart below
+ * hydrates. Client components such as Recently viewed can still import it.
+ */
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -8,16 +10,14 @@ import {
   Car,
   CircleGauge,
   Hash,
-  Heart,
   MapPin,
   Ship,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { PlateBadge } from "@/components/shared/plate-badge";
-import { useFavorites } from "@/components/shared/favorites-provider";
+import { SaveHeart } from "@/components/shared/save-heart";
 import { formatLocale, isArabic } from "@/lib/locale";
-import { cn } from "@/lib/utils";
 import type { ListingPublicDto } from "@/modules/listings/types";
 
 const CATEGORY_ICONS = {
@@ -58,32 +58,6 @@ export type ListingCardData = Partial<
     /** Only the seller type is read; saved "Recently viewed" entries omit it. */
     seller?: Pick<ListingPublicDto["seller"], "type">;
   };
-
-/** Heart on the card photo: save without opening the ad. */
-function SaveHeart({ listingId, title }: { listingId: string; title: string }) {
-  const t = useTranslations("favorites");
-  const favorites = useFavorites();
-  if (!favorites) return null;
-  const on = favorites.isSaved(listingId);
-  return (
-    <button
-      type="button"
-      onClick={() => void favorites.toggle(listingId)}
-      disabled={favorites.pending(listingId)}
-      aria-pressed={on}
-      aria-label={`${on ? t("remove") : t("add")}: ${title}`}
-      className={cn(
-        "absolute end-2.5 top-2.5 z-10 grid size-9 place-items-center rounded-full bg-white/95 shadow-xs transition-colors hover:bg-white disabled:opacity-60",
-        on ? "text-destructive" : "text-foreground/80 hover:text-foreground",
-      )}
-    >
-      <Heart
-        className={cn("size-[1.1rem]", on && "fill-current")}
-        aria-hidden
-      />
-    </button>
-  );
-}
 
 export function ListingCard({
   listing,
@@ -166,7 +140,10 @@ export function ListingCard({
               />
             ) : (
               <div className="grid h-full place-items-center">
-                <Icon className="size-12 text-muted-foreground/50" aria-hidden />
+                <Icon
+                  className="size-12 text-muted-foreground/50"
+                  aria-hidden
+                />
                 <span className="sr-only">{t("photoPlaceholder")}</span>
               </div>
             )}
@@ -221,7 +198,10 @@ export function ListingCard({
               {specs.map((s, i) => (
                 <span key={s} className="inline-flex items-center gap-2">
                   {i > 0 && (
-                    <span aria-hidden className="size-1 rounded-full bg-border" />
+                    <span
+                      aria-hidden
+                      className="size-1 rounded-full bg-border"
+                    />
                   )}
                   {s}
                 </span>
