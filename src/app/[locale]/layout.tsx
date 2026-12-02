@@ -13,6 +13,7 @@ import { siteUrl } from "@/lib/seo";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteTabBar } from "@/components/layout/site-tab-bar";
+import { WhatsAppFab } from "@/components/layout/whatsapp-fab";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
@@ -81,9 +82,11 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   const dir = isArabic(locale) ? "rtl" : "ltr";
-  const [allMessages, session] = await Promise.all([
+  const [allMessages, session, contactT, footerT] = await Promise.all([
     getMessages(),
     getSession(),
+    getTranslations("content.contact"),
+    getTranslations("footer"),
   ]);
   const clientMessages = Object.fromEntries(
     CLIENT_NAMESPACES.filter((ns) => ns in allMessages).map((ns) => [
@@ -123,6 +126,7 @@ export default async function LocaleLayout({
                 </main>
                 <SiteFooter />
                 <SiteTabBar />
+                <WhatsAppFab number={contactT("whatsapp")} label={footerT("whatsapp")} />
                 <Toaster richColors position="top-center" />
               </FavoritesProvider>
             </FirebaseRemoteConfig>
