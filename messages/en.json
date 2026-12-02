@@ -252,11 +252,11 @@
     "editDraft": "Continue editing"
   },
   "content": {
-    "draftNotice": "Draft content — pending client approval before launch.",
     "about": {
       "title": "About BuMayed",
-      "p1": "BuMayed is a UAE-built marketplace dedicated to motors: cars, motorcycles and boats. We connect buyers and sellers directly across all seven emirates — no middlemen, no hidden fees.",
-      "p2": "Whether you are an individual selling your car or a dealer managing a full showroom, BuMayed gives you the tools to reach serious buyers in both English and Arabic."
+      "p1": "BuMayed is a UAE marketplace for cars, motorcycles, boats and number plates. Buyers and sellers deal with each other directly, with no middlemen, and posting an ad is free.",
+      "p2": "Whether you are selling your own car or running a showroom, BuMayed helps you reach serious buyers in English and Arabic. Every ad is reviewed before it goes live, and dealers are verified against their trade licence.",
+      "p3": "BuMayed is operated by BUMAYED FOR MARKETING AND PR, a sole establishment licensed by Dubai's Department of Economy and Tourism (licence No. 1598273), based in Al Barsha 2, Dubai."
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -287,14 +287,179 @@
     },
     "terms": {
       "title": "Terms & Conditions",
-      "p1": "These draft terms govern the use of the BuMayed marketplace. By using the site you agree to provide accurate listing information and to comply with UAE laws.",
-      "p2": "BuMayed is a classifieds platform: we do not take part in the sale, payment or delivery of vehicles and are not a party to any transaction between buyers and sellers.",
-      "p3": "Final legal wording will be provided and approved by the client before launch."
+      "updated": "Last updated: 2 December 2026",
+      "sections": [
+        {
+          "h": "1. Who we are",
+          "p": [
+            "BuMayed (the “site”) is operated by BUMAYED FOR MARKETING AND PR, a sole establishment licensed by the Department of Economy and Tourism in Dubai under licence No. 1598273 (commercial register No. 2804117), located in Al Barsha 2, Dubai, UAE (“BuMayed”, “we”, “us”). By using the site you accept these terms. If you do not agree, please do not use the site."
+          ]
+        },
+        {
+          "h": "2. What BuMayed is",
+          "p": [
+            "BuMayed is an online classifieds platform. We publish ads for cars, motorcycles, boats and number plates and let buyers contact sellers. We do not own, inspect or sell the items listed, we do not take part in negotiation, payment, transfer or delivery between buyers and sellers, and we are not a party to any sale."
+          ]
+        },
+        {
+          "h": "3. Accounts",
+          "list": [
+            "You must be at least 18 years old and give accurate details. You are responsible for everything done through your account and for keeping your password safe.",
+            "Dealers must hold a valid UAE trade licence for vehicle or boat trading and keep it up to date in the dealer dashboard.",
+            "We may suspend or close accounts that break these terms or the law."
+          ]
+        },
+        {
+          "h": "4. Your ads",
+          "list": [
+            "You may only list items you own or are authorised to sell, at a real price, in the right category.",
+            "Descriptions and photos must be accurate and must disclose known defects, accident history and any outstanding finance or mortgage.",
+            "Ads are reviewed before going live. We may change the category of, reject, pause or remove any ad that breaks these terms, without refunding any boost on that ad.",
+            "You give BuMayed a non-exclusive, royalty-free licence to display, resize and promote your ad text and photos on the site and in our marketing while the ad is live."
+          ]
+        },
+        {
+          "h": "5. Prohibited items and content",
+          "p": [
+            "The following are not allowed:"
+          ],
+          "list": [
+            "Stolen vehicles or boats, or items with forged, altered or missing registration, chassis (VIN) or engine numbers, or a tampered odometer.",
+            "Items you do not own or are not authorised to sell, and ads for anything other than cars, motorcycles, boats and UAE number plates.",
+            "Counterfeit or fake goods, and items whose sale is restricted or banned under UAE law.",
+            "Number plates offered other than through an official transfer with the relevant authority (for example RTA).",
+            "Misleading prices, bait ads, duplicate ads, or ads posted to collect deposits or personal data.",
+            "Offensive, discriminatory or illegal content, or content that infringes someone else's rights, including photos you do not have permission to use.",
+            "Phone numbers, links or payment details written in the ad text. Buyers contact sellers through the buttons on the ad."
+          ]
+        },
+        {
+          "h": "6. Buying safely",
+          "p": [
+            "Always inspect the item and its documents in person before paying, and complete the ownership transfer through the relevant authority. Never send a deposit for an item you have not seen. BuMayed does not guarantee any ad, seller or buyer."
+          ]
+        },
+        {
+          "h": "7. Paid services, prices and VAT",
+          "list": [
+            "Posting ads is free. Boosts (Urgent, Featured, Premium) and dealer packages are optional paid services. The price and duration are shown before you pay.",
+            "Prices are in UAE dirhams (AED). BuMayed is not registered for VAT, so no VAT is added to the prices shown.",
+            "Payments are made by card through our payment provider, Stripe. We do not see or store your card details.",
+            "A boost starts when your payment is confirmed and runs for the number of days shown. Buying the same boost again extends it.",
+            "Dealer packages are a one-time payment for the period shown. They do not renew automatically, so there is nothing to cancel. Unused featured slots expire at the end of the package."
+          ]
+        },
+        {
+          "h": "8. Refunds",
+          "list": [
+            "Boosts and packages are digital services that start as soon as payment is confirmed, so they are non-refundable once started, except as set out below.",
+            "You get a full refund if you were charged more than once for the same order, or if you were charged but the boost or package was not applied because of a fault on our side.",
+            "If we remove an ad for a reason that is not your fault (for example a moderation error), we refund the unused part of any boost on it.",
+            "No refund is due when an ad is removed for breaking these terms, or when you delete an ad or mark it as sold before its boost ends.",
+            "To request a refund, contact us within 14 days of payment with your payment reference. Approved refunds go back to the original card, usually within 5 to 10 working days."
+          ]
+        },
+        {
+          "h": "9. Limitation of liability",
+          "list": [
+            "The site is provided “as is”. We do not guarantee that it will always be available or error-free, or that ads are accurate.",
+            "BuMayed is not liable for any loss arising from dealings between buyers and sellers, including the condition, legality, ownership or delivery of any item, or any payment between them.",
+            "To the extent permitted by law, our total liability to you for any claim relating to the site is limited to the amount you paid to BuMayed in the 12 months before the claim.",
+            "Nothing in these terms excludes liability that cannot be excluded under UAE law."
+          ]
+        },
+        {
+          "h": "10. Changes",
+          "p": [
+            "We may update these terms. The date at the top shows the latest version. Continuing to use the site after a change means you accept the updated terms."
+          ]
+        },
+        {
+          "h": "11. Governing law and jurisdiction",
+          "p": [
+            "These terms are governed by the federal laws of the United Arab Emirates as applied in the Emirate of Dubai. The courts of Dubai have exclusive jurisdiction over any dispute arising from them."
+          ]
+        },
+        {
+          "h": "12. Contact",
+          "p": [
+            "For questions about these terms, use the details on our Contact page."
+          ]
+        }
+      ]
     },
     "privacy": {
       "title": "Privacy Policy",
-      "p1": "This draft policy explains what data BuMayed collects (account details, listings, contact preferences) and why: to operate the marketplace and connect buyers with sellers.",
-      "p2": "We never sell your personal data. Final wording will be provided and approved by the client before launch, in line with UAE data protection law."
+      "updated": "Last updated: 2 December 2026",
+      "sections": [
+        {
+          "h": "1. Who is responsible",
+          "p": [
+            "BUMAYED FOR MARKETING AND PR (Dubai trade licence No. 1598273, Al Barsha 2, Dubai) operates BuMayed and is responsible for your personal data. We handle it in line with UAE Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data."
+          ]
+        },
+        {
+          "h": "2. What we collect",
+          "list": [
+            "Account details: name, email and/or mobile number, password (stored only as a secure hash), account type and, for dealers, trade licence details.",
+            "Ad content: text, photos, price, location and the contact number you choose to show on your ad.",
+            "Payments: amount, date and status. Card details are handled by Stripe and never reach us.",
+            "Usage data: pages viewed, device and browser type, approximate location and cookies, to keep you signed in and to measure how the site is used."
+          ]
+        },
+        {
+          "h": "3. Why we use it",
+          "list": [
+            "To run your account, publish and moderate ads, and let buyers contact sellers.",
+            "To process payments for boosts and packages and keep transaction records.",
+            "To send account messages such as verification, password reset and moderation notices.",
+            "To keep the site safe, prevent fraud and comply with the law.",
+            "To understand and improve the site (analytics)."
+          ]
+        },
+        {
+          "h": "4. What is public",
+          "p": [
+            "Your ad, its photos, your display name and the contact number you put on the ad are visible to anyone. Do not include anything in an ad that you do not want to be public."
+          ]
+        },
+        {
+          "h": "5. Who we share it with",
+          "p": [
+            "We never sell your personal data. We share it only with service providers that help us run the site, under contracts that protect it:"
+          ],
+          "list": [
+            "Vercel (hosting), Neon (database), Cloudflare R2 (photo storage)",
+            "Stripe (card payments), Resend (email delivery)",
+            "Google Firebase / Google Analytics (usage statistics), Sentry (error reports)",
+            "Authorities, when the law requires it."
+          ]
+        },
+        {
+          "h": "6. How long we keep it",
+          "p": [
+            "We keep account and ad data while your account is open, and payment records for as long as UAE law requires. When you delete your account we delete or anonymise your data within 30 days, except what we must keep by law."
+          ]
+        },
+        {
+          "h": "7. Your rights",
+          "p": [
+            "You can ask to access, correct or delete your data, object to its use for analytics, or withdraw consent. You can change most details from your dashboard; for anything else, contact us using the details on our Contact page."
+          ]
+        },
+        {
+          "h": "8. Cookies",
+          "p": [
+            "We use essential cookies to keep you signed in and remember your language and country, and analytics cookies to measure use of the site. You can block cookies in your browser, but signing in will not work without essential cookies."
+          ]
+        },
+        {
+          "h": "9. Changes",
+          "p": [
+            "We may update this policy. The date at the top shows the latest version."
+          ]
+        }
+      ]
     },
     "contact": {
       "title": "Contact us",
@@ -700,9 +865,9 @@
       "URGENT": "Urgent"
     },
     "tagline": {
-      "URGENT": "A quick push to sell fast.",
-      "FEATURED": "More eyes on your ad for a full week.",
-      "PREMIUM": "Maximum visibility until it sells."
+      "URGENT": "A quick push when you need to sell fast.",
+      "FEATURED": "More views for your ad, plus a spot on the home page.",
+      "PREMIUM": "Our highest placement for the full boost period."
     },
     "forDays": "for {days, plural, one {# day} other {# days}}",
     "perks": {
@@ -995,7 +1160,7 @@
     "boostHow": "To boost, open one of your live ads in My ads and choose Boost. Buying the same boost again extends it.",
     "boostCta": "Go to my ads",
     "packagesTitle": "Dealer packages",
-    "packagesSubtitle": "For showrooms and traders who sell often. Includes featured slots you can use on your ads.",
+    "packagesSubtitle": "For showrooms and traders who sell often. Each featured slot is one free Featured boost you can put on any of your ads.",
     "packagesCta": "Get a dealer package",
     "faqTitle": "Questions",
     "q1": "Is posting really free?",
@@ -1007,6 +1172,29 @@
     "q4": "How do I pay?",
     "a4": "By card on our payment partner's secure page. We never see or store your card details. Prices are in AED.",
     "q5": "What if my payment fails?",
-    "a5": "You are not charged and your ad stays live. You can try again from your ad at any time."
+    "a5": "You are not charged and your ad stays live. You can try again from your ad at any time.",
+    "vatNote": "All prices are in UAE dirhams (AED). BuMayed is not registered for VAT, so no VAT is added.",
+    "packagesTerms": "One-time payment for the period shown. Packages do not renew automatically, so there is nothing to cancel. A featured slot gives one ad a Featured boost (badge, higher placement and the home page Featured row) for the standard Featured duration. Unused slots expire when the package ends.",
+    "q6": "Is VAT included?",
+    "a6": "BuMayed is not registered for VAT, so the price you see is the total you pay. No VAT is added.",
+    "q7": "Can I get a refund?",
+    "a7": "Boosts and packages start as soon as payment is confirmed and are non-refundable after that, except for duplicate charges, a fault on our side, or an ad we removed by mistake. Contact us within 14 days. Full details are in section 8 of our Terms & Conditions.",
+    "q8": "Do dealer packages renew automatically?",
+    "a8": "No. A package is a one-time payment for the period shown. When it ends you can buy another one if you want, so there is nothing to cancel.",
+    "refundNote": "Refunds: see section 8 of our Terms & Conditions."
+  },
+  "business": {
+    "title": "Business details",
+    "legalNameLabel": "Legal name",
+    "legalName": "BUMAYED FOR MARKETING AND PR (بومايد للتسويق والعلاقات العامة)",
+    "typeLabel": "Legal form",
+    "type": "Sole establishment",
+    "licenceLabel": "Trade licence",
+    "licence": "E-Trader (Professional) licence No. 1598273, Department of Economy and Tourism, Dubai",
+    "registerLabel": "Commercial register No.",
+    "register": "2804117",
+    "addressLabel": "Address",
+    "address": "Al Barsha 2, Dubai, United Arab Emirates",
+    "footerLine": "Operated by BUMAYED FOR MARKETING AND PR · Dubai trade licence 1598273"
   }
 }

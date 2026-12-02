@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { ContentPage } from "@/components/shared/content-page";
+import { BusinessDetails } from "@/components/shared/business-details";
 import { publicMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -32,7 +33,9 @@ export default async function AboutPage({
       <div className="space-y-4 leading-relaxed text-muted-foreground">
         <p>{t("p1")}</p>
         <p>{t("p2")}</p>
+        <p>{t("p3")}</p>
       </div>
+      <BusinessDetails className="mt-8" />
     </ContentPage>
   );
 }

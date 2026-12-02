@@ -45,9 +45,9 @@ const VERIFY_COPY: Record<
     foot: "This link expires in 24 hours. If the button does not work, copy this link into your browser:",
   },
   ar: {
-    subject: "فعّل حسابك في بوماید",
+    subject: "فعّل حسابك في بومايد",
     heading: "أكّد بريدك الإلكتروني",
-    body: "أهلاً بك في بوماید! اضغط على الزر لتأكيد بريدك الإلكتروني وتفعيل حسابك.",
+    body: "أهلاً بك في بومايد! اضغط على الزر لتأكيد بريدك الإلكتروني وتفعيل حسابك.",
     button: "تأكيد بريدي",
     foot: "ينتهي هذا الرابط خلال 24 ساعة. إذا لم يعمل الزر، انسخ الرابط التالي في المتصفح:",
   },
@@ -68,7 +68,7 @@ async function sendVerificationEmail(email: string, locale: Locale) {
     text: `${c.body}\n\n${link}\n\n${c.foot}`,
     html: actionEmailHtml({
       dir: isArabic(locale) ? "rtl" : "ltr",
-      brand: isArabic(locale) ? "بوماید" : "BuMayed",
+      brand: isArabic(locale) ? "بومايد" : "BuMayed",
       heading: c.heading,
       body: c.body,
       buttonLabel: c.button,

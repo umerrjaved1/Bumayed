@@ -52,6 +52,9 @@ function AccordionContent({
 }: AccordionPrimitive.Panel.Props) {
   return (
     <AccordionPrimitive.Panel
+      // Closed answers stay in the HTML (hidden) so search engines and
+      // find-in-page can reach them.
+      hiddenUntilFound
       data-slot="accordion-content"
       className="overflow-hidden text-sm data-open:animate-accordion-down data-closed:animate-accordion-up"
       {...props}

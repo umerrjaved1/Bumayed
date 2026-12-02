@@ -196,7 +196,9 @@ export function ListingCard({
 
             <p className="mt-1.5 mb-3 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground tabular-nums">
               {specs.map((s, i) => (
+                // The {" "} keeps words apart in text, screen readers and SEO; flex hides it visually.
                 <span key={s} className="inline-flex items-center gap-2">
+                  {i > 0 && " "}
                   {i > 0 && (
                     <span
                       aria-hidden
@@ -212,7 +214,7 @@ export function ListingCard({
               <span className="inline-flex min-w-0 items-center gap-1">
                 <MapPin className="size-3.5 shrink-0" aria-hidden />
                 <span className="truncate">{regionLabel}</span>
-              </span>
+              </span>{" "}
               {sellerType && (
                 <span className="inline-flex shrink-0 items-center gap-1 font-medium">
                   {sellerType === "dealer" && (

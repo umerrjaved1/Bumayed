@@ -103,7 +103,7 @@ export async function SiteHeader() {
           <span className="flex flex-col leading-none">
             <span className="font-heading text-lg font-extrabold tracking-tight text-primary">
               {t("brand")}
-            </span>
+            </span>{" "}
             <span className="mt-0.5 hidden text-[0.65rem] font-medium tracking-wide text-muted-foreground uppercase sm:block">
               {t("tagline")}
             </span>

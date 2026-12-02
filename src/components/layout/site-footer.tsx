@@ -10,6 +10,7 @@ export async function SiteFooter() {
   const tb = await getTranslations("common");
   const tc = await getTranslations("categories");
   const th = await getTranslations("home");
+  const tbiz = await getTranslations("business");
   const whatsapp = (await getTranslations("content.contact"))("whatsapp");
   let country: Awaited<ReturnType<typeof selectedCountry>> = "AE";
   try {
@@ -115,7 +116,10 @@ export async function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col items-center justify-between gap-1 py-5 text-xs text-white/60 sm:flex-row">
-          <span>{t("copyright", { year: new Date().getFullYear() })}</span>
+          <span className="text-center sm:text-start">
+            {t("copyright", { year: new Date().getFullYear() })}{" "}
+            <span className="block sm:inline">{tbiz("footerLine")}</span>
+          </span>
           <span>{tb("tagline")}</span>
         </div>
       </div>

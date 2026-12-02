@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { Clock, Mail, MessageCircle, Phone } from "lucide-react";
 import { ContentPage } from "@/components/shared/content-page";
+import { BusinessDetails } from "@/components/shared/business-details";
 import { publicMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -81,6 +82,7 @@ export default async function ContactPage({
           </li>
         ))}
       </ul>
+      <BusinessDetails className="mt-10 border-t pt-8" />
     </ContentPage>
   );
 }

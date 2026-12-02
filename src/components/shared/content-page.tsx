@@ -1,6 +1,4 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Info } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { sanitizeRichText } from "@/modules/content/sanitize";
 import { PageHeader } from "@/components/shared/page-header";
@@ -11,11 +9,11 @@ function ContentHeader({ title }: { title: string }) {
   return <PageHeader title={title} width="narrow" />;
 }
 
-/** Long-form typography for CMS and draft copy (no typography plugin needed). */
+/** Long-form typography for CMS and built-in copy (no typography plugin needed). */
 const PROSE =
   "text-[0.95rem] leading-relaxed text-foreground/90 [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-8 [&_h2]:mb-2 [&_h2]:font-heading [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-foreground [&_h3]:mt-6 [&_h3]:mb-1.5 [&_h3]:font-semibold [&_h3]:text-foreground [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:ps-5 [&>*:first-child]:mt-0";
 
-/** Shared shell for About/FAQ/Terms/Privacy/Contact. Published DB copy replaces the draft. */
+/** Shared shell for About/FAQ/Terms/Privacy/Contact. Copy published from the admin replaces the built-in text. */
 export async function ContentPage({
   namespace,
   children,
@@ -42,17 +40,12 @@ export async function ContentPage({
   }
 
   const t = await getTranslations(`content.${namespace}`);
-  const tc = await getTranslations("content");
 
   return (
     <div>
       <ContentHeader title={t("title")} />
       <div className="container-page max-w-3xl py-8 sm:py-12">
-        <Alert className="border-warning/50 bg-warning/10">
-          <Info className="size-4" aria-hidden />
-          <AlertDescription>{tc("draftNotice")}</AlertDescription>
-        </Alert>
-        <article className={`mt-6 ${PROSE}`}>{children}</article>
+        <article className={PROSE}>{children}</article>
       </div>
     </div>
   );

@@ -4,7 +4,9 @@ import { isArabic } from "@/lib/locale";
 const LOCALES = ["en", "ar"] as const;
 
 export function siteUrl(): string {
-  const raw = process.env.AUTH_URL || "https://www.bumayed.com";
+  // Canonical, sitemap and share links always use the official domain.
+  // (AUTH_URL is only for sign-in callbacks and payment return links.)
+  const raw = process.env.SITE_URL || "https://www.bumayed.com";
   return raw.replace(/\/$/, "");
 }
 

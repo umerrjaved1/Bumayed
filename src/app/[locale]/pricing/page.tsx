@@ -23,7 +23,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const QA = ["1", "2", "3", "4", "5"] as const;
+const QA = ["1", "2", "3", "4", "5", "6", "7", "8"] as const;
 
 export async function generateMetadata({
   params,
@@ -72,13 +72,20 @@ export default async function PricingPage({
         <div className="rounded-xl border border-success/30 bg-success/10 p-5">
           <p className="font-heading text-lg font-bold">{t("freeTitle")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t("freeBody")}</p>
-          <Button className="mt-4" variant="accent" render={<Link href="/dashboard/listings/new" />}>
+          <Button
+            className="mt-4"
+            variant="accent"
+            render={<Link href="/dashboard/listings/new" />}
+          >
             {t("postFree")}
           </Button>
         </div>
 
         {!available && (
-          <p role="status" className="rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm">
+          <p
+            role="status"
+            className="rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm"
+          >
             {t("soon")}
           </p>
         )}
@@ -97,7 +104,12 @@ export default async function PricingPage({
             )}
           </div>
           <p className="mt-4 text-sm text-muted-foreground">{t("boostHow")}</p>
-          <Button className="mt-4" variant="outline" render={<Link href="/dashboard/listings" />}>
+          <p className="mt-2 text-sm text-muted-foreground">{t("vatNote")}</p>
+          <Button
+            className="mt-4"
+            variant="outline"
+            render={<Link href="/dashboard/listings" />}
+          >
             {t("boostCta")}
           </Button>
         </section>
@@ -111,7 +123,10 @@ export default async function PricingPage({
             />
             <ul className="mt-6 grid gap-5 md:grid-cols-3">
               {packages.map((p) => (
-                <li key={p.id} className="flex flex-col rounded-2xl border bg-card p-5 shadow-card">
+                <li
+                  key={p.id}
+                  className="flex flex-col rounded-2xl border bg-card p-5 shadow-card"
+                >
                   <h3 className="font-heading text-lg font-bold">
                     {isArabic(locale) && p.nameAr ? p.nameAr : p.name}
                   </h3>
@@ -136,6 +151,15 @@ export default async function PricingPage({
                 </li>
               ))}
             </ul>
+            <p className="mt-5 max-w-3xl text-sm text-muted-foreground">
+              {t("packagesTerms")}{" "}
+              <Link
+                href="/terms"
+                className="font-medium text-primary underline underline-offset-4"
+              >
+                {t("refundNote")}
+              </Link>
+            </p>
             <Button className="mt-5" render={<Link href={dealerHref} />}>
               {t("packagesCta")}
             </Button>
@@ -143,7 +167,10 @@ export default async function PricingPage({
         )}
 
         <section aria-labelledby="faq-heading">
-          <SectionHeading as="h2" title={<span id="faq-heading">{t("faqTitle")}</span>} />
+          <SectionHeading
+            as="h2"
+            title={<span id="faq-heading">{t("faqTitle")}</span>}
+          />
           <Accordion className="mt-4">
             {QA.map((n) => (
               <AccordionItem key={n} value={n}>

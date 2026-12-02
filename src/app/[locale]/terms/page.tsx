@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { ContentPage } from "@/components/shared/content-page";
+import {
+  LegalSections,
+  legalDescription,
+} from "@/components/shared/legal-sections";
 import { publicMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -14,7 +18,7 @@ export async function generateMetadata({
     locale,
     path: "/terms",
     title: t("title"),
-    description: t("p1"),
+    description: await legalDescription(locale, "terms"),
   });
 }
 
@@ -25,15 +29,10 @@ export default async function TermsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("content.terms");
 
   return (
     <ContentPage namespace="terms">
-      <div className="space-y-4 leading-relaxed text-muted-foreground">
-        <p>{t("p1")}</p>
-        <p>{t("p2")}</p>
-        <p>{t("p3")}</p>
-      </div>
+      <LegalSections namespace="terms" />
     </ContentPage>
   );
 }
