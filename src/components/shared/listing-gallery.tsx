@@ -104,7 +104,8 @@ export function ListingGallery({
                   fill
                   sizes="(min-width: 1024px) 66vw, 100vw"
                   className="object-cover"
-                  priority={i === 0}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  fetchPriority={i === 0 ? "high" : "auto"}
                 />
               </button>
             </div>

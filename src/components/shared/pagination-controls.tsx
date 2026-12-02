@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import {
   Pagination,
   PaginationContent,
@@ -50,7 +51,7 @@ export function PaginationControls({
           </PaginationItem>
         )}
         {sorted.map((p, i) => (
-          <span key={p} className="contents">
+          <Fragment key={p}>
             {i > 0 && sorted[i - 1] < p - 1 && (
               <PaginationItem>
                 <span className="px-2 text-muted-foreground">…</span>
@@ -61,7 +62,7 @@ export function PaginationControls({
                 {p}
               </PaginationLink>
             </PaginationItem>
-          </span>
+          </Fragment>
         ))}
         {page < totalPages && (
           <PaginationItem>

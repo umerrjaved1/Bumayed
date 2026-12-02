@@ -3,6 +3,7 @@
  * and resets that one account's password to the seed password.
  * Does not create sample ads or any other user.
  *
+ * Local databases only: the password is public in this repo.
  * Run: npx tsx scripts/ensure-super-admin.ts
  */
 import "dotenv/config";
@@ -26,6 +27,14 @@ async function main() {
     host = new URL(url).hostname;
   } catch {
     throw new Error("DATABASE_URL is missing or invalid");
+  }
+  // The dev password is public in this repo, so this account must never exist
+  // on a shared or production database. (It was blocked on production 2026-12-02.)
+  if (!["localhost", "127.0.0.1", "::1", "[::1]"].includes(host)) {
+    throw new Error(
+      `Refusing to create the dev super-admin on ${host}. ` +
+        "Use a local database, or create a real admin with a private password.",
+    );
   }
 
   const dubai =

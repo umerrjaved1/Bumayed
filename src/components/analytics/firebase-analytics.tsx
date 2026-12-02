@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect } from "react";
-import { getFirebaseAnalytics } from "@/lib/firebase";
+import { whenIdle } from "@/components/analytics/when-idle";
 
-/** Starts Firebase Analytics once after the page is in the browser. */
+/** Starts Firebase Analytics once the page is loaded and the browser is idle. */
 export function FirebaseAnalytics() {
-  useEffect(() => {
-    void getFirebaseAnalytics();
-  }, []);
+  useEffect(
+    () =>
+      whenIdle(async () => {
+        const { getFirebaseAnalytics } = await import("@/lib/firebase");
+        await getFirebaseAnalytics();
+      }),
+    [],
+  );
   return null;
 }

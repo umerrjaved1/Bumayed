@@ -178,7 +178,8 @@ export default async function HomePage({
           src={HERO_IMAGE}
           alt=""
           fill
-          priority
+          loading="eager"
+          fetchPriority="high"
           sizes="100vw"
           className="-z-20 object-cover object-[75%_center] opacity-60 rtl:object-[25%_center]"
         />

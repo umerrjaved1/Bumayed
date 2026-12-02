@@ -10,15 +10,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  activate,
-  getBoolean,
-  getNumber,
-  getString,
-  onConfigUpdate,
-  type RemoteConfig,
-} from "firebase/remote-config";
-import { activateRemoteConfig } from "@/lib/firebase";
+import type { RemoteConfig } from "firebase/remote-config";
+import { whenIdle } from "@/components/analytics/when-idle";
+
+type RemoteConfigModule = typeof import("firebase/remote-config");
 
 type RemoteConfigContextValue = {
   /** True after the first fetch attempt, including a failed fetch. */
@@ -33,28 +28,36 @@ const RemoteConfigContext = createContext<RemoteConfigContextValue | null>(
 );
 
 /**
- * Loads Firebase Remote Config once, then keeps values current when the
- * console publishes an update.
+ * Loads Firebase Remote Config once the browser is idle, then keeps values
+ * current when the console publishes an update. The SDK is imported lazily
+ * so it never competes with the first paint or first interaction.
  */
 export function FirebaseRemoteConfig({ children }: { children: ReactNode }) {
   const remoteConfigRef = useRef<RemoteConfig | null>(null);
+  const sdkRef = useRef<RemoteConfigModule | null>(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let unsubscribe = () => {};
     let cancelled = false;
 
-    void (async () => {
+    const cancelIdle = whenIdle(async () => {
+      const [sdk, { activateRemoteConfig }] = await Promise.all([
+        import("firebase/remote-config"),
+        import("@/lib/firebase"),
+      ]);
       const remoteConfig = await activateRemoteConfig();
-      if (cancelled || !remoteConfig) {
-        if (!cancelled) setVersion((n) => n + 1);
+      if (cancelled) return;
+      if (!remoteConfig) {
+        setVersion((n) => n + 1);
         return;
       }
+      sdkRef.current = sdk;
       remoteConfigRef.current = remoteConfig;
       setVersion((n) => n + 1);
-      unsubscribe = onConfigUpdate(remoteConfig, {
+      unsubscribe = sdk.onConfigUpdate(remoteConfig, {
         next: () => {
-          void activate(remoteConfig).then(() => {
+          void sdk.activate(remoteConfig).then(() => {
             if (!cancelled) setVersion((n) => n + 1);
           });
         },
@@ -63,10 +66,11 @@ export function FirebaseRemoteConfig({ children }: { children: ReactNode }) {
         },
         complete: () => {},
       });
-    })();
+    });
 
     return () => {
       cancelled = true;
+      cancelIdle();
       unsubscribe();
     };
   }, []);
@@ -74,24 +78,27 @@ export function FirebaseRemoteConfig({ children }: { children: ReactNode }) {
   const getStringValue = useCallback(
     (key: string) => {
       void version;
-      const remoteConfig = remoteConfigRef.current;
-      return remoteConfig ? getString(remoteConfig, key) : "";
+      const rc = remoteConfigRef.current;
+      const sdk = sdkRef.current;
+      return rc && sdk ? sdk.getString(rc, key) : "";
     },
     [version],
   );
   const getBooleanValue = useCallback(
     (key: string) => {
       void version;
-      const remoteConfig = remoteConfigRef.current;
-      return remoteConfig ? getBoolean(remoteConfig, key) : false;
+      const rc = remoteConfigRef.current;
+      const sdk = sdkRef.current;
+      return rc && sdk ? sdk.getBoolean(rc, key) : false;
     },
     [version],
   );
   const getNumberValue = useCallback(
     (key: string) => {
       void version;
-      const remoteConfig = remoteConfigRef.current;
-      return remoteConfig ? getNumber(remoteConfig, key) : 0;
+      const rc = remoteConfigRef.current;
+      const sdk = sdkRef.current;
+      return rc && sdk ? sdk.getNumber(rc, key) : 0;
     },
     [version],
   );

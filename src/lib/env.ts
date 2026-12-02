@@ -57,6 +57,7 @@ const envSchema = z.object({
 
   // Monitoring (pre-production)
   SENTRY_DSN: z.string().optional(),
+  NEXT_PUBLIC_SENTRY_DSN: z.string().optional(),
 
   // Firebase web app (public client config; rules live in the Firebase console)
   NEXT_PUBLIC_FIREBASE_API_KEY: z.string().optional(),

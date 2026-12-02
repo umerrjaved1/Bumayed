@@ -4,7 +4,7 @@ import { isArabic } from "@/lib/locale";
 const LOCALES = ["en", "ar"] as const;
 
 export function siteUrl(): string {
-  const raw = process.env.AUTH_URL || "https://bumayed.vercel.app";
+  const raw = process.env.AUTH_URL || "https://www.bumayed.com";
   return raw.replace(/\/$/, "");
 }
 

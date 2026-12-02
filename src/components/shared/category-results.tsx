@@ -79,7 +79,10 @@ export async function CategoryResults({
         breadcrumb={[{ label: tn("home"), href: "/" }, { label: tc(category) }]}
       >
         {/* Category switcher: underlined tabs, current one carries the result count */}
-        <nav aria-label={tr("browse")} className="-mx-4 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0">
+        <nav
+          aria-label={tr("browse")}
+          className="-mx-4 scrollbar-none overflow-x-auto px-4 sm:mx-0 sm:px-0"
+        >
           <ul className="flex min-w-max gap-1 border-b">
             {CATEGORIES.map((c) => (
               <li key={c}>
@@ -185,13 +188,17 @@ export async function CategoryResults({
               </EmptyState>
             </div>
           ) : (
-            <ul className="mt-3 grid gap-4 sm:mt-5 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-              {items.map((listing, i) => (
-                <li key={listing.slug} className="h-full">
-                  <ListingCard listing={listing} priority={i < 3} />
-                </li>
-              ))}
-            </ul>
+            <>
+              {/* Keeps heading order h1 > h2 > h3 (card titles) on phones, where the filters h2 is hidden */}
+              <h2 className="sr-only">{tr("count", { count: total })}</h2>
+              <ul className="mt-3 grid gap-4 sm:mt-5 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+                {items.map((listing, i) => (
+                  <li key={listing.slug} className="h-full">
+                    <ListingCard listing={listing} priority={i < 3} />
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
 
           <PaginationControls

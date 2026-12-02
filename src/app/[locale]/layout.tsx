@@ -22,6 +22,8 @@ import { FirebaseAnalytics } from "@/components/analytics/firebase-analytics";
 import { FirebaseRemoteConfig } from "@/components/analytics/firebase-remote-config";
 import { isArabic } from "@/lib/locale";
 import { getSession } from "@/lib/session";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../globals.css";
 
 // One variable font covers body and headings (all weights in a single file).
@@ -112,7 +114,11 @@ export default async function LocaleLayout({
                   {isArabic(locale) ? "تخطي إلى المحتوى" : "Skip to content"}
                 </a>
                 <SiteHeader />
-                <main id="main" className="flex flex-1 flex-col">
+                <main
+                  id="main"
+                  // Starts the footer below the fold so streamed content cannot push it (CLS)
+                  className="flex min-h-[calc(100svh-4rem)] flex-1 flex-col"
+                >
                   {children}
                 </main>
                 <SiteFooter />
@@ -122,6 +128,8 @@ export default async function LocaleLayout({
             </FirebaseRemoteConfig>
           </TooltipProvider>
         </NextIntlClientProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

@@ -98,7 +98,6 @@ export async function SiteHeader() {
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5 rounded-lg"
-          aria-label={t("brand")}
         >
           <BrandMark />
           <span className="flex flex-col leading-none">

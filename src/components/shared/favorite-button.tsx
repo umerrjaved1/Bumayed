@@ -36,7 +36,7 @@ export function FavoriteButton({
       disabled={pending}
       onClick={() => void favorites?.toggle(listingId)}
       aria-pressed={on}
-      aria-label={on ? t("remove") : t("add")}
+      title={on ? t("remove") : t("add")}
     >
       <Heart
         key={on ? "on" : "off"}

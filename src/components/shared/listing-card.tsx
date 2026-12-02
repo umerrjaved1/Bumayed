@@ -159,7 +159,8 @@ export function ListingCard({
                 src={listing.photos[0]}
                 alt={listing.title}
                 fill
-                priority={priority}
+                loading={priority ? "eager" : "lazy"}
+                fetchPriority={priority ? "high" : "auto"}
                 sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 85vw"
                 className="object-cover"
               />

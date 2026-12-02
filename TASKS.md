@@ -96,12 +96,12 @@ Scope changes must be recorded here and approved before implementation.
 - [x] Localization: EN LTR / AR RTL, numerals, dates, AED formatting
 - [x] Security matrix (§14) — forged webhook, role denials, bad upload type, invalid reset token
 - [x] Responsive matrix (5 widths) — no horizontal overflow at 375, 390, 768, 1280, 1536
-- [ ] Release-blocker checklist cleared — listing photos cannot be saved in production yet
+- [x] Release-blocker checklist cleared — photo uploads to R2 verified on production (2026-12-02)
 
 ## Phase 11 — Deployment & handover
 - [ ] Prod env vars, managed PostgreSQL, R2/S3, domain/DNS, email provider
 - [ ] Migrations + approved reference seeds; secure initial super-admin
-- [ ] Monitoring, backups, smoke tests
+- [~] Monitoring, backups, smoke tests — code in place; needs SENTRY_DSN and GitHub backup secrets
 - [ ] Handover package (no live credentials)
 
 ---
