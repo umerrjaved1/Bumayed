@@ -350,13 +350,11 @@
           ]
         },
         {
-          "h": "8. Refunds",
+          "h": "8. No refunds",
           "list": [
-            "Boosts and packages are digital services that start as soon as payment is confirmed, so they are non-refundable once started, except as set out below.",
-            "You get a full refund if you were charged more than once for the same order, or if you were charged but the boost or package was not applied because of a fault on our side.",
-            "If we remove an ad for a reason that is not your fault (for example a moderation error), we refund the unused part of any boost on it.",
-            "No refund is due when an ad is removed for breaking these terms, or when you delete an ad or mark it as sold before its boost ends.",
-            "To request a refund, contact us within 14 days of payment with your payment reference. Approved refunds go back to the original card, usually within 5 to 10 working days."
+            "Boosts and dealer packages are digital services that start as soon as payment is confirmed. All payments are final and non-refundable.",
+            "If you have a problem with a payment (for example you were charged twice or a boost did not start), contact us on WhatsApp at +971 50 758 7550 with your payment reference and we will look into it.",
+            "Nothing in these terms limits any right you have under UAE consumer protection law."
           ]
         },
         {
@@ -1178,10 +1176,10 @@
     "q6": "Is VAT included?",
     "a6": "BuMayed is not registered for VAT, so the price you see is the total you pay. No VAT is added.",
     "q7": "Can I get a refund?",
-    "a7": "Boosts and packages start as soon as payment is confirmed and are non-refundable after that, except for duplicate charges, a fault on our side, or an ad we removed by mistake. Contact us within 14 days. Full details are in section 8 of our Terms & Conditions.",
+    "a7": "No. Boosts and packages start as soon as payment is confirmed and are non-refundable. If something went wrong with a payment, message us on WhatsApp at +971 50 758 7550 with your payment reference.",
     "q8": "Do dealer packages renew automatically?",
     "a8": "No. A package is a one-time payment for the period shown. When it ends you can buy another one if you want, so there is nothing to cancel.",
-    "refundNote": "Refunds: see section 8 of our Terms & Conditions."
+    "refundNote": "Payments are non-refundable. Payment questions? Chat with us on WhatsApp."
   },
   "business": {
     "title": "Business details",

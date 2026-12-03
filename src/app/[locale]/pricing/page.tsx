@@ -153,12 +153,14 @@ export default async function PricingPage({
             </ul>
             <p className="mt-5 max-w-3xl text-sm text-muted-foreground">
               {t("packagesTerms")}{" "}
-              <Link
-                href="/terms"
+              <a
+                href="https://wa.me/971507587550"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="font-medium text-primary underline underline-offset-4"
               >
                 {t("refundNote")}
-              </Link>
+              </a>
             </p>
             <Button className="mt-5" render={<Link href={dealerHref} />}>
               {t("packagesCta")}
