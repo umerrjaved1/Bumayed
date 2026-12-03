@@ -20,11 +20,12 @@ export default async function AdminListingsPage({
   const session = await requireAdminPage(locale, "admin.listings.moderate");
 
   const statusRaw = sp.status;
+  // Open on every ad. The dashboard's "Pending" tile links with ?status=PENDING.
   const status =
     statusRaw &&
     Object.values(ListingStatus).includes(statusRaw as ListingStatus)
       ? (statusRaw as ListingStatus)
-      : ListingStatus.PENDING;
+      : undefined;
 
   const rows = await listAdminListings(
     { id: session.user.id, role: session.user.role },
@@ -33,7 +34,7 @@ export default async function AdminListingsPage({
 
   return (
     <ModerationQueue
-      initialStatus={status}
+      initialStatus={status ?? "ALL"}
       initialItems={rows.map((row) =>
         mapListingRow(row as unknown as Record<string, unknown>),
       )}

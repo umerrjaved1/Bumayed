@@ -706,7 +706,7 @@
       "totalSaves": "Saves"
     },
     "listingCount": "{count, plural, =0 {No listings} one {# listing} other {# listings}}",
-    "emptyListings": "No listings in this status.",
+    "emptyListings": "No listings match.",
     "emptyDealers": "No dealers found.",
     "emptyReports": "No open reports.",
     "emptyBanners": "No banners yet.",
@@ -726,6 +726,7 @@
       "feature": "Listing featured"
     },
     "listingStatus": {
+      "ALL": "All ads",
       "PENDING": "Pending",
       "ACTIVE": "Active",
       "REJECTED": "Rejected",
@@ -788,7 +789,8 @@
     "dealerPackage": "Dealer package",
     "engagementHeading": "Buyer engagement",
     "engagementHint": "Counted on live ads. Sellers viewing their own ads and bots are not counted.",
-    "topListings": "Most viewed ads"
+    "topListings": "Most viewed ads",
+    "listingSearchPlaceholder": "Search by title…"
   },
   "dealerDashboard": {
     "title": "Dealer dashboard",

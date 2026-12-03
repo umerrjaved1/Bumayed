@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -26,16 +27,17 @@ export function ModerationQueue({
 }) {
   const t = useTranslations("admin");
   const router = useRouter();
-  const [status, setStatus] = useState(initialStatus || "PENDING");
+  const [status, setStatus] = useState(initialStatus || "ALL");
+  const [q, setQ] = useState("");
   const [items, setItems] = useState(initialItems);
   const [rejectId, setRejectId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [pending, startTransition] = useTransition();
 
-  async function reload(nextStatus: string) {
-    const res = await fetch(
-      `/api/admin/listings?status=${encodeURIComponent(nextStatus)}`,
-    );
+  async function reload(nextStatus: string, search = q) {
+    const params = new URLSearchParams({ status: nextStatus });
+    if (search.trim()) params.set("q", search.trim());
+    const res = await fetch(`/api/admin/listings?${params.toString()}`);
     if (!res.ok) {
       toast.error(t("errorGeneric"));
       return;
@@ -73,7 +75,7 @@ export function ModerationQueue({
         <Select
           value={status}
           onValueChange={(v) => {
-            const next = v ?? "PENDING";
+            const next = v ?? "ALL";
             setStatus(next);
             startTransition(() => {
               void reload(next);
@@ -85,7 +87,9 @@ export function ModerationQueue({
           </SelectTrigger>
           <SelectContent>
             {[
+              "ALL",
               "PENDING",
+              "DRAFT",
               "ACTIVE",
               "REJECTED",
               "PAUSED",
@@ -99,6 +103,26 @@ export function ModerationQueue({
             ))}
           </SelectContent>
         </Select>
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            startTransition(() => {
+              void reload(status, q);
+            });
+          }}
+        >
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("listingSearchPlaceholder")}
+            className="w-56"
+            aria-label={t("listingSearchPlaceholder")}
+          />
+          <Button type="submit" variant="outline" disabled={pending}>
+            {t("search")}
+          </Button>
+        </form>
         <p className="text-sm text-muted-foreground">
           {t("listingCount", { count: items.length })}
         </p>

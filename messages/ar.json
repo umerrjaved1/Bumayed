@@ -706,7 +706,7 @@
       "totalSaves": "مرات الحفظ"
     },
     "listingCount": "{count, plural, =0 {لا إعلانات} one {إعلان واحد} other {{count} إعلانات}}",
-    "emptyListings": "لا إعلانات في هذه الحالة.",
+    "emptyListings": "لا توجد إعلانات مطابقة.",
     "emptyDealers": "لا معارض.",
     "emptyReports": "لا بلاغات مفتوحة.",
     "emptyBanners": "لا لافتات بعد.",
@@ -726,6 +726,7 @@
       "feature": "تم تمييز الإعلان"
     },
     "listingStatus": {
+      "ALL": "كل الإعلانات",
       "PENDING": "قيد المراجعة",
       "ACTIVE": "نشط",
       "REJECTED": "مرفوض",
@@ -788,7 +789,8 @@
     "dealerPackage": "باقة المعرض",
     "engagementHeading": "تفاعل المشترين",
     "engagementHint": "تُحسب على الإعلانات المنشورة فقط، ولا تُحسب مشاهدات البائع لإعلانه أو الزيارات الآلية.",
-    "topListings": "الإعلانات الأكثر مشاهدة"
+    "topListings": "الإعلانات الأكثر مشاهدة",
+    "listingSearchPlaceholder": "ابحث بعنوان الإعلان…"
   },
   "dealerDashboard": {
     "title": "لوحة المعرض",
