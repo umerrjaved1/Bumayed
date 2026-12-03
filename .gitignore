@@ -54,3 +54,6 @@ next-env.d.ts
 .turbo
 .swc
 .env*
+
+# Local data backups (may contain personal data; never commit)
+/backups/
