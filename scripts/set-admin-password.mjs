@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Set a new password for a Super Admin account. You type the password
+ * Set a new password for a staff account (Super Admin or Moderator). You type the password
  * yourself (hidden); it is never printed or stored anywhere except as a
  * bcrypt hash in the database.
  *
@@ -80,7 +80,7 @@ try {
   const res = await client.query(
     `update users set "passwordHash" = $2, status = 'ACTIVE',
        "emailVerifiedAt" = coalesce("emailVerifiedAt", now()), "updatedAt" = now()
-     where lower(email) = lower($1) and role = 'SUPER_ADMIN'
+     where lower(email) = lower($1) and role in ('SUPER_ADMIN', 'MODERATOR')
      returning email, role`,
     [email, hash],
   );
@@ -89,7 +89,9 @@ try {
       `Password updated for ${res.rows[0].email} (${res.rows[0].role}).`,
     );
   } else {
-    console.error(`No Super Admin found with email ${email}. Nothing changed.`);
+    console.error(
+      `No Super Admin or Moderator found with email ${email}. Nothing changed.`,
+    );
     process.exitCode = 1;
   }
 } finally {
