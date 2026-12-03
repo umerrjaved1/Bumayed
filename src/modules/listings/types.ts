@@ -1,6 +1,7 @@
 /** Public DTOs + query types shared by UI, API and services. */
 
 import type { CurrencyCode, GccCode } from "@/lib/gcc";
+import type { PropertyDetails } from "./property";
 
 /** First-level region code of any GCC country (RUH, KWC, DXB…). */
 export type RegionCode = string;
@@ -11,7 +12,17 @@ export type VehicleCategoryCode =
   | "cars"
   | "motorcycles"
   | "boats"
-  | "plates";
+  | "plates"
+  | "property";
+
+/** Every marketplace category, in menu order. The code doubles as the URL path. */
+export const ALL_CATEGORY_CODES: readonly VehicleCategoryCode[] = [
+  "cars",
+  "motorcycles",
+  "boats",
+  "plates",
+  "property",
+];
 
 export type ListingSellerDto = {
   name: string;
@@ -76,6 +87,8 @@ export type ListingPublicDto = {
   plateCode?: string;
   plateNumber?: string;
   plateType?: "private" | "motorcycle" | "classic";
+  /** Real estate only. */
+  property?: PropertyDetails;
   seller: ListingSellerDto;
 };
 
@@ -113,6 +126,21 @@ export type ListingQuery = {
   plateType?: string;
   plateDigits?: string;
   plateCode?: string;
+  /** Real estate: sale or rent. */
+  purpose?: string;
+  propertyType?: string;
+  /** Exact bedroom count; "0" is a studio and "7" means 7 or more. */
+  beds?: string;
+  /** Minimum bathrooms. */
+  bathsMin?: number;
+  /** Built-up area, typed in the browsed country's unit (sqft in the UAE, sqm elsewhere). */
+  areaMin?: number;
+  areaMax?: number;
+  furnishing?: string;
+  completion?: string;
+  rentFrequency?: string;
+  /** Amenities that must all be present. */
+  amenities?: string[];
   sort: ListingSort;
   page: number;
 };
@@ -126,6 +154,7 @@ export const CATEGORY_CODE_TO_ENUM = {
   motorcycles: "MOTORCYCLES",
   boats: "BOATS",
   plates: "PLATES",
+  property: "REAL_ESTATE",
 } as const;
 
 export const CATEGORY_ENUM_TO_CODE = {
@@ -133,4 +162,5 @@ export const CATEGORY_ENUM_TO_CODE = {
   MOTORCYCLES: "motorcycles",
   BOATS: "boats",
   PLATES: "plates",
+  REAL_ESTATE: "property",
 } as const;

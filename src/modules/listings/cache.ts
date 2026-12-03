@@ -3,7 +3,11 @@ import * as repo from "./repository";
 import { toPublicDto } from "./mappers";
 import { parseListingQuery } from "./query";
 import type { GccCode } from "@/lib/gcc";
-import type { ListingPublicDto, VehicleCategoryCode } from "./types";
+import {
+  ALL_CATEGORY_CODES,
+  type ListingPublicDto,
+  type VehicleCategoryCode,
+} from "./types";
 import { CATALOG_TAG, PUBLIC_LISTINGS_TAG } from "./invalidate";
 
 export { invalidateCatalog, invalidatePublicListings } from "./invalidate";
@@ -16,12 +20,7 @@ export { invalidateCatalog, invalidatePublicListings } from "./invalidate";
  * away when an ad changes (see `invalidatePublicListings`).
  */
 
-const CATEGORIES: VehicleCategoryCode[] = [
-  "cars",
-  "motorcycles",
-  "boats",
-  "plates",
-];
+const CATEGORIES = ALL_CATEGORY_CODES;
 
 export type HomeData = {
   featured: ListingPublicDto[];
@@ -60,16 +59,13 @@ const homeDataForCountry = unstable_cache(
       featured,
       latest,
       popularMakes,
-      counts: {
-        cars: counts[0] ?? 0,
-        motorcycles: counts[1] ?? 0,
-        boats: counts[2] ?? 0,
-        plates: counts[3] ?? 0,
-      },
+      counts: Object.fromEntries(
+        CATEGORIES.map((c, i) => [c, counts[i] ?? 0]),
+      ) as Record<VehicleCategoryCode, number>,
     };
   },
   // v3: ads now carry price/currency/country; older cached rows lack them.
-  ["home-data-v3"],
+  ["home-data-v4"],
   { revalidate: 60, tags: [PUBLIC_LISTINGS_TAG] },
 );
 

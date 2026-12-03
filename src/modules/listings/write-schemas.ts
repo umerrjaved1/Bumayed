@@ -1,7 +1,24 @@
 import { z } from "zod";
 import { PLATE_CODE_RE, PLATE_NUMBER_RE, isPlateEmirate, isPlateType } from "./plates";
+import { parsePropertySpecs, type PropertyIssue } from "./property";
 
-export const categoryCodeSchema = z.enum(["cars", "motorcycles", "boats", "plates"]);
+const PROPERTY_MESSAGES: Record<PropertyIssue, string> = {
+  purpose: "Choose sale or rent",
+  type: "Choose the property type",
+  area: "Enter the size as a whole number",
+  bedrooms: "Bedrooms must be 0 (studio) to 20",
+  bathrooms: "Bathrooms must be 0 to 20",
+  handoverYear: "Enter a handover year within the next 15 years",
+  permitNumber: "Enter a valid permit number (letters, digits, / or -)",
+};
+
+export const categoryCodeSchema = z.enum([
+  "cars",
+  "motorcycles",
+  "boats",
+  "plates",
+  "property",
+]);
 
 const e164OrEmpty = z.union([
   z.literal(""),
@@ -24,7 +41,7 @@ const baseListingSchema = z.object({
   /** Typed by the seller when the make/model is not in the catalog ("Other"). */
   customMake: z.string().trim().max(60).nullish(),
   customModel: z.string().trim().max(60).nullish(),
-  // Plates have no model year; every other category requires one (checked below).
+  // Plates have no model year and property's year built is optional; vehicles require one (checked below).
   year: z.coerce
     .number()
     .int()
@@ -68,6 +85,16 @@ export const listingWriteSchema = baseListingSchema.superRefine((d, ctx) => {
     if (s.plateType !== undefined && !isPlateType(s.plateType)) {
       ctx.addIssue({ code: "custom", path: ["specs", "plateType"], message: "Invalid plate type" });
     }
+  } else if (d.category === "property") {
+    const r = parsePropertySpecs(d.specs, { strict: true });
+    if (!r.ok) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["specs", r.issue],
+        message: PROPERTY_MESSAGES[r.issue],
+      });
+    }
+    // Year built is optional for property (checked by the base schema's range).
   } else if (d.year == null) {
     ctx.addIssue({ code: "custom", path: ["year"], message: "Year is required" });
   }

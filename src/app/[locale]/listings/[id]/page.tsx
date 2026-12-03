@@ -4,6 +4,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { formatLocale, isArabic } from "@/lib/locale";
 import {
   BadgeCheck,
+  Bath,
+  BedDouble,
+  Building2,
   Calendar,
   ChevronRight,
   Car,
@@ -17,6 +20,7 @@ import {
   MapPin,
   MessageCircle,
   Phone,
+  Ruler,
   ShieldCheck,
   Ship,
   Sparkles,
@@ -57,6 +61,7 @@ const CATEGORY_ICONS = {
   motorcycles: CircleGauge,
   boats: Ship,
   plates: Hash,
+  property: Building2,
 };
 
 /** Metadata and the page both need the ad: load it once per request. */
@@ -123,6 +128,7 @@ export default async function ListingDetailPage({
   const te = await getTranslations("emirates");
   const tl = await getTranslations("listing");
   const tp = await getTranslations("plates");
+  const tpr = await getTranslations("property");
   const activeLocale = await getLocale();
   const previewMessage =
     visible.status === "PENDING"
@@ -168,7 +174,78 @@ export default async function ListingDetailPage({
         { label: tp("typeLabel"), value: tp(`type.${plate.type}`) },
       ]
     : [];
-  const vehicleSpecs: { label: string; value: string }[] = plate
+  const property =
+    listing.category === "property" ? (listing.property ?? null) : null;
+  const unitLabel = property ? tpr(`unit.${property.areaUnit}`) : "";
+  const pricePerUnit =
+    property && property.purpose === "sale" && property.areaValue > 0
+      ? Math.round(listing.price / property.areaValue)
+      : null;
+  const propertySpecs: { label: string; value: string }[] = property
+    ? [
+        { label: tpr("purposeLabel"), value: tpr(`purpose.${property.purpose}`) },
+        { label: tpr("typeLabel"), value: tpr(`type.${property.type}`) },
+        ...(property.bedrooms != null
+          ? [{ label: tpr("bedrooms"), value: property.bedrooms === 0 ? tpr("studio") : nf.format(property.bedrooms) }]
+          : []),
+        ...(property.bathrooms != null
+          ? [{ label: tpr("bathrooms"), value: nf.format(property.bathrooms) }]
+          : []),
+        { label: tpr("area"), value: `${nf.format(property.areaValue)} ${unitLabel}` },
+        ...(property.plotValue != null
+          ? [{ label: tpr("plot"), value: `${nf.format(property.plotValue)} ${unitLabel}` }]
+          : []),
+        ...(pricePerUnit != null
+          ? [{ label: tpr("pricePer", { unit: unitLabel }), value: `${listing.currency} ${nf.format(pricePerUnit)}` }]
+          : []),
+        ...(property.furnishing
+          ? [{ label: tpr("furnishingLabel"), value: tpr(`furnishing.${property.furnishing}`) }]
+          : []),
+        ...(property.completionStatus
+          ? [{ label: tpr("completionLabel"), value: tpr(`completion.${property.completionStatus}`) }]
+          : []),
+        ...(property.handoverYear != null
+          ? [{ label: tpr("handoverYear"), value: String(property.handoverYear) }]
+          : []),
+        ...(property.paymentPlan
+          ? [{ label: tpr("paymentPlan"), value: property.paymentPlan }]
+          : []),
+        ...(property.developer
+          ? [{ label: tpr("developer"), value: property.developer }]
+          : []),
+        ...(property.ownership
+          ? [{ label: tpr("ownershipLabel"), value: tpr(`ownership.${property.ownership}`) }]
+          : []),
+        ...(property.rentFrequency
+          ? [{ label: tpr("rentFrequencyLabel"), value: tpr(`rentFrequency.${property.rentFrequency}`) }]
+          : []),
+        ...(property.cheques != null
+          ? [{ label: tpr("cheques"), value: tpr("chequesCount", { count: property.cheques }) }]
+          : []),
+        ...(property.securityDeposit != null
+          ? [{ label: tpr("securityDeposit"), value: `${listing.currency} ${nf.format(property.securityDeposit)}` }]
+          : []),
+        ...(property.billsIncluded !== undefined
+          ? [{ label: tpr("billsIncluded"), value: property.billsIncluded ? tpr("yes") : tpr("no") }]
+          : []),
+        ...(property.parkingSpaces != null
+          ? [{ label: tpr("parking"), value: nf.format(property.parkingSpaces) }]
+          : []),
+        ...(property.floorLevel != null
+          ? [{ label: tpr("floorLevel"), value: property.floorLevel === 0 ? tpr("ground") : nf.format(property.floorLevel) }]
+          : []),
+        ...(property.totalFloors != null
+          ? [{ label: tpr("totalFloors"), value: nf.format(property.totalFloors) }]
+          : []),
+        ...(listing.year
+          ? [{ label: tpr("yearBuilt"), value: String(listing.year) }]
+          : []),
+        ...(property.permitNumber
+          ? [{ label: tpr(`permit.label.${listing.country}`), value: property.permitNumber }]
+          : []),
+      ]
+    : [];
+  const vehicleSpecs: { label: string; value: string }[] = plate || property
     ? []
     : [
         { label: t("make"), value: listing.make },
@@ -241,7 +318,7 @@ export default async function ListingDetailPage({
             ]
           : []),
       ];
-  const specs = plate ? plateSpecs : vehicleSpecs;
+  const specs = plate ? plateSpecs : property ? propertySpecs : vehicleSpecs;
 
   const postedDate = new Intl.DateTimeFormat(formatLocale(activeLocale), {
     dateStyle: "medium",
@@ -267,7 +344,21 @@ export default async function ListingDetailPage({
     : `${cityName}${isArabic(activeLocale) ? "، " : ", "}${regionName}`;
 
   // Quick-glance facts shown as chips under the title.
-  const highlights = plate
+  const highlights = property
+    ? [
+        { icon: Building2, label: tpr(`type.${property.type}`) },
+        ...(property.bedrooms != null
+          ? [{ icon: BedDouble, label: tpr("bedsCount", { count: property.bedrooms }) }]
+          : []),
+        ...(property.bathrooms != null
+          ? [{ icon: Bath, label: tpr("bathsCount", { count: property.bathrooms }) }]
+          : []),
+        { icon: Ruler, label: `${nf.format(property.areaValue)} ${unitLabel}` },
+        ...(property.furnishing
+          ? [{ icon: Sparkles, label: tpr(`furnishing.${property.furnishing}`) }]
+          : []),
+      ]
+    : plate
     ? [
         { icon: Hash, label: tp(`type.${plate.type}`) },
         {
@@ -375,6 +466,7 @@ export default async function ListingDetailPage({
             plateCode: listing.plateCode,
             plateNumber: listing.plateNumber,
             plateType: listing.plateType,
+            property: listing.property,
           }}
         />
       )}
@@ -384,13 +476,15 @@ export default async function ListingDetailPage({
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type":
-              listing.category === "boats" || listing.category === "plates"
-                ? "Product"
-                : "Vehicle",
+              listing.category === "property"
+                ? "RealEstateListing"
+                : listing.category === "boats" || listing.category === "plates"
+                  ? "Product"
+                  : "Vehicle",
             name: listing.title,
             description: listing.description.slice(0, 300),
             image: listing.photos,
-            ...(plate
+            ...(plate || property
               ? {}
               : {
                   brand: listing.make,
@@ -424,7 +518,7 @@ export default async function ListingDetailPage({
             >
               {tn(listing.category)}
             </Link>
-            {!plate && (
+            {!plate && !property && (
               <>
                 <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden />
                 <Link
@@ -483,6 +577,18 @@ export default async function ListingDetailPage({
                 currency={listing.currency}
                 className="font-heading text-2xl font-extrabold text-primary sm:text-3xl"
               />
+              {property?.purpose === "rent" && property.rentFrequency && (
+                <span className="text-sm font-medium text-muted-foreground">
+                  {tpr(`per.${property.rentFrequency}`)}
+                </span>
+              )}
+              {property && (
+                <span className="rounded-md bg-primary/[0.08] px-2 py-1 text-xs font-semibold text-primary">
+                  {property.completionStatus === "off_plan"
+                    ? tpr("completion.off_plan")
+                    : tpr(`purpose.${property.purpose}`)}
+                </span>
+              )}
               {listing.negotiable && (
                 <span className="rounded-md bg-success/10 px-2 py-1 text-xs font-semibold text-success">
                   {tl("negotiable")}
@@ -553,6 +659,42 @@ export default async function ListingDetailPage({
               <SpecList specs={specs} />
             </div>
           </section>
+
+          {property && property.amenities.length > 0 && (
+            <section className="mt-8">
+              <h2 className="font-heading text-lg font-bold">
+                {tpr("amenitiesLabel")}
+              </h2>
+              <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {property.amenities.map((a) => (
+                  <li
+                    key={a}
+                    className="flex items-center gap-2 rounded-lg border bg-surface px-3 py-2.5 text-sm"
+                  >
+                    <BadgeCheck
+                      className="size-4 shrink-0 text-primary"
+                      aria-hidden
+                    />
+                    {tpr(`amenity.${a}`)}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {property?.permitNumber && (
+            <p className="mt-4 flex items-start gap-2 rounded-lg border bg-surface px-3 py-2.5 text-xs text-muted-foreground">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>
+                {tpr(`permit.label.${listing.country}`)}:{" "}
+                <span className="font-semibold text-foreground tabular-nums">
+                  {property.permitNumber}
+                </span>
+                {". "}
+                {tpr("permit.disclaimer")}
+              </span>
+            </p>
+          )}
 
           {/* Description */}
           <section className="mt-8">
@@ -676,7 +818,7 @@ export default async function ListingDetailPage({
               className="mt-0.5 size-4 shrink-0 text-success"
               aria-hidden
             />
-            {t("safetyNote")}
+            {property ? tpr("safetyNote") : t("safetyNote")}
           </p>
         </aside>
       </div>

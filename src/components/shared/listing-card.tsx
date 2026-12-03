@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
   BadgeCheck,
+  Building2,
   Camera,
   Car,
   CircleGauge,
@@ -25,6 +26,7 @@ const CATEGORY_ICONS = {
   motorcycles: CircleGauge,
   boats: Ship,
   plates: Hash,
+  property: Building2,
 };
 
 /** The fields a card needs (also what "Recently viewed" keeps on the device). */
@@ -54,6 +56,7 @@ export type ListingCardData = Partial<
     | "plateCode"
     | "plateNumber"
     | "plateType"
+    | "property"
   > & {
     /** Only the seller type is read; saved "Recently viewed" entries omit it. */
     seller?: Pick<ListingPublicDto["seller"], "type">;
@@ -70,6 +73,7 @@ export function ListingCard({
   const te = useTranslations("emirates");
   const tp = useTranslations("plates");
   const tf = useTranslations("filters");
+  const tpr = useTranslations("property");
   const locale = useLocale();
   // Region names come with the ad; entries saved on this device before
   // countries existed fall back to the UAE emirate names.
@@ -95,9 +99,21 @@ export function ListingCard({
   const nf = new Intl.NumberFormat(formatLocale(locale));
   const photoCount = listing.photoCount || listing.photos.length;
 
+  const property = listing.category === "property" ? listing.property : undefined;
   const specs = plate
     ? [tp(`type.${plate.type}`)]
-    : [
+    : property
+      ? [
+          tpr(`type.${property.type}`),
+          ...(property.bedrooms != null
+            ? [tpr("bedsCount", { count: property.bedrooms })]
+            : []),
+          ...(property.bathrooms != null
+            ? [tpr("bathsCount", { count: property.bathrooms })]
+            : []),
+          `${nf.format(property.areaValue)} ${tpr(`unit.${property.areaUnit}`)}`,
+        ]
+      : [
         new Intl.NumberFormat(formatLocale(locale), {
           useGrouping: false,
           numberingSystem: "latn",
@@ -149,8 +165,18 @@ export function ListingCard({
             )}
 
             {/* Badges */}
-            {(listing.premium || listing.featured || listing.urgent) && (
+            {(listing.premium ||
+              listing.featured ||
+              listing.urgent ||
+              property) && (
               <div className="absolute start-2.5 top-2.5 flex flex-wrap gap-1.5">
+                {property && (
+                  <span className="inline-flex h-6 items-center rounded-md bg-background/90 px-2 text-xs font-semibold text-foreground shadow-sm">
+                    {property.completionStatus === "off_plan"
+                      ? tpr("completion.off_plan")
+                      : tpr(`purpose.${property.purpose}`)}
+                  </span>
+                )}
                 {listing.featured && (
                   <span className="inline-flex h-6 items-center rounded-md bg-accent px-2 text-xs font-semibold text-accent-foreground">
                     {t("featured")}
@@ -184,6 +210,11 @@ export function ListingCard({
                 currency={listing.currency ?? "AED"}
                 className="font-heading text-lg font-bold text-primary"
               />
+              {property?.purpose === "rent" && property.rentFrequency && (
+                <span className="text-xs font-medium text-muted-foreground">
+                  {tpr(`per.${property.rentFrequency}`)}
+                </span>
+              )}
               {listing.negotiable && (
                 <span className="text-xs font-semibold text-success">
                   {t("negotiable")}

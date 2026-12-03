@@ -27,6 +27,15 @@ import {
   type PlateType,
 } from "@/modules/listings/plates";
 import { PlateBadge, plateEmirateName } from "@/components/shared/plate-badge";
+import { parsePropertySpecs } from "@/modules/listings/property";
+import {
+  PermitField,
+  PropertyFields,
+  initialPropertyForm,
+  propertyFormToSpecs,
+  propertyIssueKey,
+  type PropertyFormState,
+} from "./property-fields";
 import { X } from "lucide-react";
 import type { EditableListing } from "@/modules/listings/seller-service";
 import { GCC_COUNTRIES } from "@/lib/gcc";
@@ -90,6 +99,7 @@ export function ListingWizard({
   const te = useTranslations("emirates");
   const tf = useTranslations("filters");
   const tp = useTranslations("plates");
+  const tpr = useTranslations("property");
   const router = useRouter();
 
   const [stepIndex, setStepIndex] = useState(0);
@@ -134,6 +144,16 @@ export function ListingWizard({
   const [plateNumber, setPlateNumber] = useState(initial?.plateNumber ?? "");
   const [plateType, setPlateType] = useState<PlateType>(
     (initial?.plateType as PlateType) ?? "private",
+  );
+  const [property, setProperty] = useState<PropertyFormState>(() =>
+    initialPropertyForm(
+      initial?.propertySpecs,
+      initial?.country ?? defaultCountry,
+    ),
+  );
+  // Year built is optional for property, unlike a vehicle's model year.
+  const [yearBuilt, setYearBuilt] = useState(
+    initial?.category === "property" ? (initial.year ?? "") : "",
   );
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
@@ -253,11 +273,16 @@ export function ListingWizard({
     : (cities[0]?.id ?? "");
 
   const isPlates = category === "plates";
+  const isProperty = category === "property";
+  /** Neither plates nor property have a make, model or mileage. */
+  const noVehicle = isPlates || isProperty;
 
   function buildPayload(submit: boolean) {
     const specs: Record<string, string | number | boolean> = isPlates
       ? { plateEmirate, plateCode, plateNumber, plateType }
-      : { condition: condition.toUpperCase() };
+      : isProperty
+        ? propertyFormToSpecs(property)
+        : { condition: condition.toUpperCase() };
     if (category === "cars") {
       specs.transmission = transmission.toUpperCase();
       specs.fuelType = fuelType.toUpperCase();
@@ -277,13 +302,19 @@ export function ListingWizard({
       description,
       price: Number(priceInput),
       negotiable,
-      makeId: isPlates || makeIsOther ? null : makeId || null,
-      modelId: isPlates || modelIsOther ? null : modelId || null,
-      customMake: !isPlates && makeIsOther ? customMake.trim() : null,
-      customModel: !isPlates && modelIsOther ? customModel.trim() : null,
-      trimId: isPlates || modelIsOther ? null : trimId || null,
-      year: isPlates ? null : Number(year),
-      mileageKm: isPlates || mileageKm === "" ? null : Number(mileageKm),
+      makeId: noVehicle || makeIsOther ? null : makeId || null,
+      modelId: noVehicle || modelIsOther ? null : modelId || null,
+      customMake: !noVehicle && makeIsOther ? customMake.trim() : null,
+      customModel: !noVehicle && modelIsOther ? customModel.trim() : null,
+      trimId: noVehicle || modelIsOther ? null : trimId || null,
+      year: isPlates
+        ? null
+        : isProperty
+          ? yearBuilt
+            ? Number(yearBuilt)
+            : null
+          : Number(year),
+      mileageKm: noVehicle || mileageKm === "" ? null : Number(mileageKm),
       emirateCode,
       cityId: effectiveCityId,
       specs: allSpecs,
@@ -397,7 +428,41 @@ export function ListingWizard({
         );
       }
     }
-    if (step === "specs" && !isPlates) {
+    if (step === "specs" && isProperty) {
+      const checked = parsePropertySpecs(propertyFormToSpecs(property), {
+        strict: true,
+      });
+      if (!checked.ok) {
+        setError(tpr(propertyIssueKey(checked.issue)));
+        return;
+      }
+      if (
+        yearBuilt &&
+        (Number(yearBuilt) < 1950 ||
+          Number(yearBuilt) > new Date().getFullYear() + 1)
+      ) {
+        setError(tpr("errors.yearBuilt"));
+        return;
+      }
+      // Suggest a title the seller can still edit on the next step.
+      if (title.trim() === "") {
+        const v = checked.value;
+        setTitle(
+          v.bedrooms != null
+            ? tpr("titleSuggestRooms", {
+                beds: v.bedrooms,
+                // Mid-sentence in English: "2 bedroom apartment for rent".
+                type: tpr(`type.${v.type}`).toLocaleLowerCase(locale),
+                purpose: tpr(`purposeFor.${v.purpose}`),
+              })
+            : tpr("titleSuggest", {
+                type: tpr(`type.${v.type}`),
+                purpose: tpr(`purposeFor.${v.purpose}`),
+              }),
+        );
+      }
+    }
+    if (step === "specs" && !noVehicle) {
       if (
         (makeIsOther && !customMake.trim()) ||
         (modelIsOther && !customModel.trim())
@@ -491,8 +556,8 @@ export function ListingWizard({
 
       <div className="mt-8 space-y-4">
         {step === "category" && (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {(["cars", "motorcycles", "boats", "plates"] as const)
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            {(["cars", "motorcycles", "boats", "plates", "property"] as const)
               .filter((c) => c !== "plates" || country === "AE")
               .map((c) => (
                 <Button
@@ -592,7 +657,16 @@ export function ListingWizard({
           </>
         )}
 
-        {step === "specs" && !isPlates && (
+        {step === "specs" && isProperty && (
+          <PropertyFields
+            value={property}
+            onChange={setProperty}
+            yearBuilt={yearBuilt}
+            onYearBuiltChange={setYearBuilt}
+          />
+        )}
+
+        {step === "specs" && !noVehicle && (
           <>
             <Field label={t("make")}>
               <select
@@ -827,7 +901,13 @@ export function ListingWizard({
                 </select>
               </Field>
             )}
-            <Field label={`${t("priceLabel")} (${countryInfo.currency})`}>
+            <Field
+              label={`${
+                isProperty && property.purpose === "rent"
+                  ? tpr(`rentPriceLabel.${property.rentFrequency || "yearly"}`)
+                  : t("priceLabel")
+              } (${countryInfo.currency})`}
+            >
               <Input
                 value={priceInput}
                 onChange={(e) =>
@@ -872,6 +952,15 @@ export function ListingWizard({
                 ))}
               </select>
             </Field>
+            {isProperty && (
+              <PermitField
+                country={country}
+                value={property.permitNumber}
+                onChange={(v) =>
+                  setProperty((p) => ({ ...p, permitNumber: v }))
+                }
+              />
+            )}
             <PhoneField
               id="contactPhone"
               label={t("phone")}
@@ -950,6 +1039,16 @@ export function ListingWizard({
             <p>
               <strong>{title || "—"}</strong>
             </p>
+            {isProperty && (
+              <p>
+                {tpr(`purpose.${property.purpose}`)} ·{" "}
+                {tpr(`type.${property.type}`)}
+                {property.bedrooms !== "" &&
+                  ` · ${tpr("bedsCount", { count: Number(property.bedrooms) })}`}
+                {property.areaValue &&
+                  ` · ${property.areaValue} ${tpr(`unit.${property.areaUnit}`)}`}
+              </p>
+            )}
             <p>
               {t("priceLabel")}:{" "}
               {priceInput

@@ -29,6 +29,7 @@ export async function SiteFooter() {
         { href: "/motorcycles", label: tc("motorcycles") },
         { href: "/boats", label: tc("boats") },
         ...(showPlates ? [{ href: "/plates", label: tc("plates") }] : []),
+        { href: "/property", label: tc("property") },
       ],
     },
     {

@@ -16,6 +16,7 @@ import {
   Mail,
   Menu,
   Ship,
+  Building2,
   UserPlus,
 } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -58,6 +59,7 @@ const LINK_ICONS: Record<string, typeof Car> = {
   "/motorcycles": CircleGauge,
   "/boats": Ship,
   "/plates": Hash,
+  "/property": Building2,
 };
 
 export function MobileNav({

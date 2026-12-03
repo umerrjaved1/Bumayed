@@ -185,6 +185,38 @@ async function seedCatalog() {
     },
   });
 
+  const realEstate = await prisma.category.upsert({
+    where: { code: VehicleCategory.REAL_ESTATE },
+    update: {},
+    create: {
+      code: VehicleCategory.REAL_ESTATE,
+      nameEn: "Real estate",
+      nameAr: "عقارات",
+      slug: "property",
+      sortOrder: 5,
+    },
+  });
+  // Admin-visible field list; the rules themselves live in src/modules/listings/property.ts.
+  for (const [i, f] of [
+    { key: "propertyPurpose", labelEn: "Purpose", labelAr: "الغرض", fieldType: FieldType.SELECT, optionsJson: ["sale", "rent"], isRequired: true },
+    { key: "propertyType", labelEn: "Property type", labelAr: "نوع العقار", fieldType: FieldType.SELECT, optionsJson: ["apartment", "villa", "townhouse", "penthouse", "duplex", "hotel_apartment", "floor", "office", "shop", "showroom", "warehouse", "building", "labour_camp", "land", "farm", "chalet", "rest_house"], isRequired: true },
+    { key: "bedrooms", labelEn: "Bedrooms", labelAr: "غرف النوم", fieldType: FieldType.NUMBER },
+    { key: "bathrooms", labelEn: "Bathrooms", labelAr: "الحمامات", fieldType: FieldType.NUMBER },
+    { key: "areaSqm", labelEn: "Area (sqm)", labelAr: "المساحة (م²)", fieldType: FieldType.NUMBER, isRequired: true },
+    { key: "furnishing", labelEn: "Furnishing", labelAr: "التأثيث", fieldType: FieldType.SELECT, optionsJson: ["furnished", "semi_furnished", "unfurnished"] },
+    { key: "completionStatus", labelEn: "Completion", labelAr: "حالة الإنجاز", fieldType: FieldType.SELECT, optionsJson: ["ready", "off_plan"] },
+    { key: "rentFrequency", labelEn: "Rent paid", labelAr: "دفع الإيجار", fieldType: FieldType.SELECT, optionsJson: ["yearly", "monthly", "weekly", "daily"] },
+    { key: "ownership", labelEn: "Ownership", labelAr: "التملك", fieldType: FieldType.SELECT, optionsJson: ["freehold", "leasehold", "gcc_nationals", "citizens_only"] },
+    { key: "permitNumber", labelEn: "Advertising permit", labelAr: "رقم ترخيص الإعلان", fieldType: FieldType.TEXT, isFilterable: false },
+  ].entries()) {
+    const field = { isFilterable: true, isRequired: false, ...f, sortOrder: i + 1 };
+    await prisma.categoryField.upsert({
+      where: { categoryId_key: { categoryId: realEstate.id, key: f.key } },
+      update: field,
+      create: { categoryId: realEstate.id, ...field },
+    });
+  }
+
   // Plates have no makes/models; their identity lives in these specs.
   for (const f of [
     {
@@ -486,6 +518,7 @@ async function seedCatalog() {
     motorcycles,
     boats,
     plates,
+    realEstate,
     nissan,
     toyota,
     mercedes,
@@ -1047,7 +1080,8 @@ async function seedUsersAndListings(catalog: Awaited<ReturnType<typeof seedCatal
 }
 
 // Plates have no make/model pool, so they are seeded by seedPlateListings().
-const BULK_COUNTS: Record<Exclude<VehicleCategory, "PLATES">, number> = {
+// Real estate has no make/model pool either: see seedPropertyListings().
+const BULK_COUNTS: Record<Exclude<VehicleCategory, "PLATES" | "REAL_ESTATE">, number> = {
   CARS: 45,
   MOTORCYCLES: 18,
   BOATS: 15,
@@ -1082,7 +1116,7 @@ async function seedBulkListings() {
 
   let created = 0;
   for (const category of Object.values(VehicleCategory)) {
-    if (category === VehicleCategory.PLATES) continue;
+    if (category === VehicleCategory.PLATES || category === VehicleCategory.REAL_ESTATE) continue;
     const pool = models.filter((m) => m.make.category.code === category);
     if (pool.length === 0) continue;
     const count = BULK_COUNTS[category];
@@ -1589,6 +1623,150 @@ async function seedGccListings(catalog: Awaited<ReturnType<typeof seedCatalog>>)
 }
 
 
+/**
+ * Sample property ads across the GCC: sales and rentals, homes, offices and
+ * land, in each country's currency and area unit (sqft in the UAE, sqm elsewhere).
+ */
+type PropertySample = {
+  country: string;
+  region: string;
+  city: string;
+  purpose: "sale" | "rent";
+  type: string;
+  beds?: number;
+  baths?: number;
+  area: number;
+  plot?: number;
+  price: number;
+  title: string;
+  furnishing?: string;
+  ownership?: string;
+  rentFrequency?: string;
+  cheques?: number;
+  billsIncluded?: boolean;
+  offPlan?: { handoverYear: number; paymentPlan: string; developer: string };
+  amenities: string[];
+  permit?: string;
+};
+
+const PROPERTY_SAMPLES: PropertySample[] = [
+  { country: "AE", region: "DXB", city: "Dubai", purpose: "rent", type: "apartment", beds: 2, baths: 3, area: 1350, price: 145000, title: "2 bedroom apartment for rent in Dubai Marina", furnishing: "furnished", rentFrequency: "yearly", cheques: 4, amenities: ["balcony", "sharedPool", "gym", "coveredParking", "seaView"], permit: "7123456789" },
+  { country: "AE", region: "DXB", city: "Dubai", purpose: "sale", type: "villa", beds: 5, baths: 6, area: 6200, plot: 8500, price: 7800000, title: "5 bedroom villa for sale in Arabian Ranches", furnishing: "unfurnished", ownership: "freehold", amenities: ["maidRoom", "driverRoom", "privatePool", "privateGarden", "majlis", "centralAc"], permit: "7198765432" },
+  { country: "AE", region: "DXB", city: "Dubai", purpose: "sale", type: "apartment", beds: 1, baths: 2, area: 780, price: 1350000, title: "Off-plan 1 bedroom in Business Bay, 60/40 plan", furnishing: "unfurnished", ownership: "freehold", offPlan: { handoverYear: 2028, paymentPlan: "60/40", developer: "Sample Developer" }, amenities: ["balcony", "gym", "sharedPool"], permit: "7111222333" },
+  { country: "AE", region: "AUH", city: "Abu Dhabi City", purpose: "rent", type: "villa", beds: 4, baths: 5, area: 4200, plot: 5000, price: 230000, title: "4 bedroom villa for rent on Saadiyat Island", furnishing: "semi_furnished", rentFrequency: "yearly", cheques: 2, amenities: ["maidRoom", "privateGarden", "sharedPool", "beachAccess"], permit: "20240012345" },
+  { country: "AE", region: "SHJ", city: "Sharjah City", purpose: "rent", type: "apartment", beds: 0, baths: 1, area: 450, price: 3200, title: "Furnished studio for monthly rent in Al Nahda", furnishing: "furnished", rentFrequency: "monthly", billsIncluded: true, amenities: ["centralAc", "elevator", "security"] },
+  { country: "AE", region: "DXB", city: "Jebel Ali", purpose: "rent", type: "warehouse", area: 12000, price: 420000, title: "Warehouse for rent in Jebel Ali Free Zone", rentFrequency: "yearly", cheques: 4, amenities: ["security"] },
+  { country: "SA", region: "RUH", city: "Riyadh", purpose: "sale", type: "villa", beds: 6, baths: 7, area: 450, plot: 375, price: 2650000, title: "فيلا للبيع في حي النرجس، الرياض", furnishing: "unfurnished", ownership: "citizens_only", amenities: ["majlis", "maidRoom", "driverRoom", "roofTerrace", "basement"], permit: "7200123456" },
+  { country: "SA", region: "MKK", city: "Jeddah", purpose: "rent", type: "apartment", beds: 3, baths: 2, area: 160, price: 55000, title: "3 bedroom apartment for rent in Al Shati, Jeddah", furnishing: "unfurnished", rentFrequency: "yearly", amenities: ["elevator", "coveredParking", "kitchenAppliances"], permit: "7200654321" },
+  { country: "SA", region: "RUH", city: "Riyadh", purpose: "rent", type: "rest_house", beds: 2, baths: 2, area: 1200, price: 900, title: "استراحة للإيجار اليومي شمال الرياض", rentFrequency: "daily", amenities: ["privatePool", "majlis", "kidsPlayArea"] },
+  { country: "QA", region: "DOH", city: "Doha", purpose: "sale", type: "apartment", beds: 2, baths: 3, area: 140, price: 1850000, title: "2 bedroom apartment for sale at The Pearl", furnishing: "furnished", ownership: "freehold", amenities: ["balcony", "seaView", "sharedPool", "gym", "beachAccess"] },
+  { country: "QA", region: "DOH", city: "Doha", purpose: "rent", type: "office", area: 220, price: 28000, title: "Fitted office for rent in West Bay", furnishing: "semi_furnished", rentFrequency: "monthly", amenities: ["elevator", "coveredParking", "security"] },
+  { country: "KW", region: "HAW", city: "Salmiya", purpose: "rent", type: "apartment", beds: 3, baths: 3, area: 180, price: 650, title: "3 bedroom sea-view apartment for rent in Salmiya", furnishing: "unfurnished", rentFrequency: "monthly", amenities: ["seaView", "balcony", "maidRoom", "elevator"] },
+  { country: "KW", region: "HAW", city: "Salmiya", purpose: "rent", type: "chalet", beds: 4, baths: 3, area: 600, price: 120, title: "Beach chalet for daily rent near Salmiya", rentFrequency: "daily", amenities: ["privatePool", "beachAccess", "kidsPlayArea"] },
+  { country: "BH", region: "BHC", city: "Manama", purpose: "sale", type: "apartment", beds: 2, baths: 2, area: 125, price: 98000, title: "2 bedroom freehold apartment in Juffair", furnishing: "furnished", ownership: "freehold", amenities: ["gym", "sharedPool", "balcony"], permit: "RERA-2024-1187" },
+  { country: "OM", region: "MCT", city: "Muscat", purpose: "sale", type: "townhouse", beds: 3, baths: 4, area: 260, plot: 300, price: 145000, title: "3 bedroom townhouse in Al Mouj (ITC freehold)", furnishing: "unfurnished", ownership: "freehold", amenities: ["privateGarden", "sharedPool", "beachAccess", "maidRoom"] },
+  { country: "OM", region: "MCT", city: "Muscat", purpose: "sale", type: "land", area: 600, price: 42000, title: "Residential land for sale in Al Ansab", ownership: "citizens_only", amenities: [] },
+];
+
+async function seedPropertyListings(catalog: Awaited<ReturnType<typeof seedCatalog>>) {
+  const dealer = await prisma.user.findUniqueOrThrow({
+    where: { email: "dealer.dev@bumayed.local" },
+  });
+  const individual = await prisma.user.findUniqueOrThrow({
+    where: { email: "seller.dev@bumayed.local" },
+  });
+  let created = 0;
+  for (const [i, x] of PROPERTY_SAMPLES.entries()) {
+    const country = GCC_COUNTRIES.find((c) => c.code === x.country)!;
+    const region = await prisma.emirate.findUnique({ where: { code: x.region } });
+    if (!region) continue;
+    const city = await prisma.city.findFirst({
+      where: { emirateId: region.id, nameEn: x.city },
+    });
+    if (!city) continue;
+    const unit = x.country === "AE" ? "sqft" : "sqm";
+    const toSqm = (v: number) =>
+      Math.round((unit === "sqft" ? v / 10.7639 : v) * 100) / 100;
+    const specs: Record<string, string | number | boolean> = {
+      propertyPurpose: x.purpose,
+      propertyType: x.type,
+      areaValue: x.area,
+      areaUnit: unit,
+      areaSqm: toSqm(x.area),
+    };
+    if (x.beds != null) specs.bedrooms = x.beds;
+    if (x.baths != null) specs.bathrooms = x.baths;
+    if (x.plot != null) {
+      specs.plotValue = x.plot;
+      specs.plotSqm = toSqm(x.plot);
+    }
+    if (x.furnishing) specs.furnishing = x.furnishing;
+    if (x.purpose === "sale") {
+      specs.completionStatus = x.offPlan ? "off_plan" : "ready";
+      if (x.ownership) specs.ownership = x.ownership;
+      if (x.offPlan) {
+        specs.handoverYear = x.offPlan.handoverYear;
+        specs.paymentPlan = x.offPlan.paymentPlan;
+        specs.developer = x.offPlan.developer;
+      }
+    } else {
+      specs.rentFrequency = x.rentFrequency ?? "yearly";
+      if (x.cheques != null) specs.cheques = x.cheques;
+      if (x.billsIncluded != null) specs.billsIncluded = x.billsIncluded;
+    }
+    if (x.permit) specs.permitNumber = x.permit;
+    for (const a of x.amenities) specs[`amenity_${a}`] = true;
+
+    const seller = i % 3 === 0 ? individual : dealer;
+    const slug = `property-${x.country.toLowerCase()}-${String(i + 1).padStart(2, "0")}`;
+    const priceAed = toAedEquivalent(x.price, country.currency);
+    const phone =
+      x.country === "AE"
+        ? seller.id === dealer.id
+          ? "+971501112233"
+          : "+971509998877"
+        : GCC_PHONES[x.country]!;
+    await prisma.listing.upsert({
+      where: { slug },
+      update: {
+        title: x.title,
+        price: x.price,
+        currency: country.currency,
+        priceAed,
+        countryCode: x.country,
+        specs,
+      },
+      create: {
+        sellerId: seller.id,
+        categoryId: catalog.realEstate.id,
+        status: ListingStatus.ACTIVE,
+        title: x.title,
+        slug,
+        description: `DEV SAMPLE. ${x.title}. Viewing by appointment; contact the advertiser for the floor plan and service charges.`,
+        price: x.price,
+        currency: country.currency,
+        priceAed,
+        countryCode: x.country,
+        negotiable: i % 2 === 0,
+        year: null,
+        mileageKm: null,
+        emirateId: region.id,
+        cityId: city.id,
+        specs,
+        viewsCount: 15 + i * 9,
+        contactPhone: phone,
+        contactWhatsapp: phone,
+        submittedAt: new Date(Date.now() - i * 4_000_000),
+        approvedAt: new Date(),
+        expiresAt: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
+        createdAt: new Date(Date.now() - i * 4_000_000),
+      },
+    });
+    created += 1;
+  }
+  console.log(`Seeded ${created} property listings.`);
+}
+
 async function main() {
   console.log("Seeding Bumayed…");
   await seedLocations();
@@ -1599,6 +1777,7 @@ async function main() {
   await seedBulkListings();
   await seedPlateListings(catalog);
   await seedGccListings(catalog);
+  await seedPropertyListings(catalog);
   console.log("Seed complete.");
 }
 

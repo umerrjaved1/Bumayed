@@ -17,6 +17,7 @@ import type {
 import { publicUrlForKey } from "@/lib/storage/local";
 import type { CurrencyCode, GccCode } from "@/lib/gcc";
 import { readPlateSpecs } from "./plates";
+import { readPropertySpecs } from "./property";
 import {
   CATEGORY_ENUM_TO_CODE,
   type ListingPublicDto,
@@ -142,6 +143,9 @@ export function toPublicDto(row: ListingRow): ListingPublicDto {
     engineType:
       typeof specs.engineType === "string" ? specs.engineType : undefined,
     ...plateFields(specs),
+    ...(category === "property"
+      ? { property: readPropertySpecs(specs) ?? undefined }
+      : {}),
     seller: {
       name: row.seller.profile?.displayName ?? "Seller",
       type: isDealer ? "dealer" : "individual",

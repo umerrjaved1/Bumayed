@@ -82,6 +82,7 @@ export async function SiteHeader() {
     ...(selected === undefined || selected === "AE"
       ? [{ href: "/plates", label: tn("plates") }]
       : []),
+    { href: "/property", label: tn("property") },
   ] as const;
 
   return (

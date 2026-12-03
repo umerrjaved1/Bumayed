@@ -1,16 +1,14 @@
 import { NextResponse } from "next/server";
 import { parseListingQuery } from "@/modules/listings/query";
 import { searchPublicListings } from "@/modules/listings/service";
-import type { VehicleCategoryCode } from "@/modules/listings/types";
+import {
+  ALL_CATEGORY_CODES,
+  type VehicleCategoryCode,
+} from "@/modules/listings/types";
 
 export const dynamic = "force-dynamic";
 
-const CATEGORIES: VehicleCategoryCode[] = [
-  "cars",
-  "motorcycles",
-  "boats",
-  "plates",
-];
+const CATEGORIES = ALL_CATEGORY_CODES;
 
 /**
  * GET /api/listings?category=cars&keyword=&…&page=1

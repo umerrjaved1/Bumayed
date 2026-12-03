@@ -55,7 +55,8 @@ export function SortSelect({
       <SelectContent>
         {SORTS.filter(
           (s) =>
-            category !== "plates" || (s !== "mileageAsc" && s !== "yearDesc"),
+            (category !== "plates" && category !== "property") ||
+            (s !== "mileageAsc" && s !== "yearDesc"),
         ).map((s) => (
           <SelectItem key={s} value={s}>
             {t(s)}

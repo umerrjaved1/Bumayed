@@ -1,6 +1,15 @@
 import { gccByCode, type GccCode } from "@/lib/gcc";
 import { PLATE_CODE_RE, PLATE_DIGIT_COUNTS, PLATE_EMIRATES, PLATE_TYPES } from "./plates";
 import {
+  BEDROOM_FILTERS,
+  COMPLETION_STATUSES,
+  FURNISHINGS,
+  PROPERTY_AMENITIES,
+  PROPERTY_PURPOSES,
+  PROPERTY_TYPES,
+  RENT_FREQUENCIES,
+} from "./property";
+import {
   type ListingQuery,
   type ListingSort,
   type SearchParamsInput,
@@ -51,6 +60,48 @@ export function parseCountry(
   if (v === "all") return undefined;
   const country = gccByCode(v);
   return country ? country.code : fallback;
+}
+
+function pick<T extends string>(
+  list: readonly T[],
+  v: string | undefined,
+): T | undefined {
+  return v && (list as readonly string[]).includes(v) ? (v as T) : undefined;
+}
+
+/** Real-estate filters; empty for every other category. */
+function parsePropertyFilters(searchParams: SearchParamsInput) {
+  const purpose = pick(PROPERTY_PURPOSES, str(searchParams.purpose)?.toLowerCase());
+  const [areaMin, areaMax] = ordered(
+    num(searchParams.areaMin),
+    num(searchParams.areaMax),
+  );
+  const bathsMin = num(searchParams.bathsMin);
+  const amenities = (str(searchParams.amenities) ?? "")
+    .split(",")
+    .map((a) => a.trim())
+    .filter((a): a is (typeof PROPERTY_AMENITIES)[number] =>
+      (PROPERTY_AMENITIES as readonly string[]).includes(a),
+    );
+  return {
+    purpose,
+    propertyType: pick(PROPERTY_TYPES, str(searchParams.propertyType)),
+    beds: pick(BEDROOM_FILTERS, str(searchParams.beds)),
+    bathsMin: bathsMin != null && bathsMin > 0 && bathsMin <= 20 ? bathsMin : undefined,
+    areaMin: areaMin != null && areaMin > 0 ? areaMin : undefined,
+    areaMax: areaMax != null && areaMax > 0 ? areaMax : undefined,
+    furnishing: pick(FURNISHINGS, str(searchParams.furnishing)),
+    // Off-plan only exists for sales; rent frequency only for rentals.
+    completion:
+      purpose === "rent"
+        ? undefined
+        : pick(COMPLETION_STATUSES, str(searchParams.completion)),
+    rentFrequency:
+      purpose === "sale"
+        ? undefined
+        : pick(RENT_FREQUENCIES, str(searchParams.rentFrequency)),
+    amenities: amenities.length ? [...new Set(amenities)] : undefined,
+  };
 }
 
 /** Parse raw URL search params into a typed query (invalid values dropped). */
@@ -112,7 +163,17 @@ export function parseListingQuery(
       ? plateDigits
       : undefined,
     plateCode: plateCode && PLATE_CODE_RE.test(plateCode) ? plateCode : undefined,
-    sort: rawSort && SORTS.includes(rawSort) ? rawSort : "newest",
+    ...(category === "property" ? parsePropertyFilters(searchParams) : {}),
+    // Property ads have no mileage or model year to sort by.
+    sort:
+      rawSort &&
+      SORTS.includes(rawSort) &&
+      !(
+        (category === "property" || category === "plates") &&
+        (rawSort === "mileageAsc" || rawSort === "yearDesc")
+      )
+        ? rawSort
+        : "newest",
     page: Math.max(1, num(searchParams.page) ?? 1),
   };
 }

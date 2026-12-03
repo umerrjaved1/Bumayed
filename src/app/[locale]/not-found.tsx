@@ -1,5 +1,13 @@
 import { useTranslations } from "next-intl";
-import { ArrowRight, Car, CircleGauge, Hash, Home, Ship } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  Car,
+  CircleGauge,
+  Hash,
+  Home,
+  Ship,
+} from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/shared/search-bar";
@@ -17,6 +25,7 @@ export default function NotFound() {
     { href: "/motorcycles", label: tn("motorcycles"), icon: CircleGauge },
     { href: "/boats", label: tn("boats"), icon: Ship },
     { href: "/plates", label: tn("plates"), icon: Hash },
+    { href: "/property", label: tn("property"), icon: Building2 },
   ];
 
   return (

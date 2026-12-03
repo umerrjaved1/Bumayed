@@ -8,9 +8,10 @@ import {
 } from "@/modules/listings/service";
 import { getCachedMakesForCategory } from "@/modules/listings/cache";
 import { Link } from "@/i18n/navigation";
-import type {
-  SearchParamsInput,
-  VehicleCategoryCode,
+import {
+  ALL_CATEGORY_CODES,
+  type SearchParamsInput,
+  type VehicleCategoryCode,
 } from "@/modules/listings/types";
 import { FilterForm } from "@/components/shared/filters/filter-form";
 import { MobileFilterDrawer } from "@/components/shared/filters/mobile-filter-drawer";
@@ -21,7 +22,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 
-const CATEGORIES = ["cars", "motorcycles", "boats", "plates"] as const;
+const CATEGORIES = ALL_CATEGORY_CODES;
 
 function flatten(sp: SearchParamsInput): Record<string, string> {
   const out: Record<string, string> = {};

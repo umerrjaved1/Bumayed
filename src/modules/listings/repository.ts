@@ -12,6 +12,7 @@ import { keywordTerms, termVariants } from "./keyword";
 import { invalidatePublicListings } from "./invalidate";
 import { rangeToAed } from "@/lib/currency";
 import { boostTier, planBoostedPage, rankBoosted } from "@/modules/payments/boosts";
+import { amenitySpecKey, areaUnitFor, toSqm, type PropertyAmenity } from "./property";
 
 const publicInclude = {
   category: true,
@@ -74,6 +75,15 @@ function keywordWhere(keyword: string): Prisma.ListingWhereInput[] {
       // Number plates: "1234" finds the plate even if the title was edited.
       { specs: { path: ["plateNumber"], string_contains: v } },
       { specs: { path: ["plateCode"], equals: v.toUpperCase() } },
+      // Property: developer names and permit numbers are searchable too.
+      {
+        specs: {
+          path: ["developer"],
+          string_contains: v,
+          mode: "insensitive" as const,
+        },
+      },
+      { specs: { path: ["permitNumber"], equals: v } },
     ]),
   }));
 }
@@ -167,7 +177,47 @@ export function buildSearchWhere(q: ListingQuery): Prisma.ListingWhereInput {
     and.push({ specs: { path: ["plateDigits"], equals: Number(q.plateDigits) } });
   }
 
+  if (q.category === "property") and.push(...propertyWhere(q));
+
   return { AND: and };
+}
+
+/** Real-estate filters on the specs JSON (see property.ts for the keys). */
+function propertyWhere(q: ListingQuery): Prisma.ListingWhereInput[] {
+  const and: Prisma.ListingWhereInput[] = [];
+  const eq = (key: string, value: string | number | boolean) =>
+    and.push({ specs: { path: [key], equals: value } });
+  if (q.purpose) eq("propertyPurpose", q.purpose);
+  if (q.propertyType) eq("propertyType", q.propertyType);
+  if (q.beds != null) {
+    // "7" in the filter means 7 or more bedrooms.
+    const n = Number(q.beds);
+    and.push(
+      n >= 7
+        ? { specs: { path: ["bedrooms"], gte: n } }
+        : { specs: { path: ["bedrooms"], equals: n } },
+    );
+  }
+  if (q.bathsMin != null) {
+    and.push({ specs: { path: ["bathrooms"], gte: q.bathsMin } });
+  }
+  if (q.areaMin != null || q.areaMax != null) {
+    // Typed in the browsed country's unit; stored ads are compared in sqm.
+    const unit = areaUnitFor(q.country);
+    if (q.areaMin != null) {
+      and.push({ specs: { path: ["areaSqm"], gte: toSqm(q.areaMin, unit) } });
+    }
+    if (q.areaMax != null) {
+      and.push({ specs: { path: ["areaSqm"], lte: toSqm(q.areaMax, unit) } });
+    }
+  }
+  if (q.furnishing) eq("furnishing", q.furnishing);
+  if (q.completion) eq("completionStatus", q.completion);
+  if (q.rentFrequency) eq("rentFrequency", q.rentFrequency);
+  for (const a of q.amenities ?? []) {
+    eq(amenitySpecKey(a as PropertyAmenity), true);
+  }
+  return and;
 }
 
 /** Ads with a paid boost that is running right now. */

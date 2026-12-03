@@ -17,7 +17,9 @@ import { Separator } from "@/components/ui/separator";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -38,6 +40,32 @@ import {
   plateCodeOptions,
   type PlateEmirate,
 } from "@/modules/listings/plates";
+
+import {
+  BATHROOM_FILTERS,
+  BEDROOM_FILTERS,
+  COMPLETION_STATUSES,
+  FURNISHINGS,
+  PROPERTY_TYPE_GROUPS,
+  RENT_FREQUENCIES,
+  areaUnitFor,
+  type PropertyAmenity,
+} from "@/modules/listings/property";
+
+/** Amenities offered as quick filters (the most asked-for across the Gulf). */
+const FILTER_AMENITIES: PropertyAmenity[] = [
+  "maidRoom",
+  "majlis",
+  "privatePool",
+  "sharedPool",
+  "privateGarden",
+  "balcony",
+  "gym",
+  "centralAc",
+  "coveredParking",
+  "seaView",
+  "petsAllowed",
+];
 
 const ALL_PLATE_CODES = [...new Set(Object.values(PLATE_CODES).flat())];
 const PLATE_TYPES = ["private", "motorcycle", "classic"] as const;
@@ -74,6 +102,7 @@ export function FilterForm({
   const locale = useLocale();
   const t = useTranslations("filters");
   const tp = useTranslations("plates");
+  const tpr = useTranslations("property");
   const te = useTranslations("emirates");
   const router = useRouter();
   const pathname = usePathname();
@@ -100,7 +129,24 @@ export function FilterForm({
     plateType: values.plateType ?? "",
     plateDigits: values.plateDigits ?? "",
     plateCode: values.plateCode ?? "",
+    purpose: values.purpose ?? "",
+    propertyType: values.propertyType ?? "",
+    beds: values.beds ?? "",
+    bathsMin: values.bathsMin?.toString() ?? "",
+    areaMin: values.areaMin?.toString() ?? "",
+    areaMax: values.areaMax?.toString() ?? "",
+    furnishing: values.furnishing ?? "",
+    completion: values.completion ?? "",
+    rentFrequency: values.rentFrequency ?? "",
+    amenities: (values.amenities ?? []).join(","),
   });
+  const selectedAmenities = form.amenities ? form.amenities.split(",") : [];
+  function toggleAmenity(a: string) {
+    const next = selectedAmenities.includes(a)
+      ? selectedAmenities.filter((x) => x !== a)
+      : [...selectedAmenities, a];
+    setForm((f) => ({ ...f, amenities: next.join(",") }));
+  }
 
   function set(key: keyof typeof form) {
     return (value: string) => setForm((f) => ({ ...f, [key]: value }));
@@ -137,6 +183,8 @@ export function FilterForm({
   }
 
   const isPlates = category === "plates";
+  const isProperty = category === "property";
+  const areaUnit = tpr(`unit.${areaUnitFor(values.country)}`);
   const selectedModels =
     makes.find((m) => m.name.toLowerCase() === form.make.toLowerCase())
       ?.models ?? [];
@@ -146,14 +194,22 @@ export function FilterForm({
     <form onSubmit={apply} className="flex flex-col gap-4">
       <div className="space-y-1.5">
         <Label htmlFor="f-keyword">
-          {isPlates ? tp("searchNumber") : t("keyword")}
+          {isPlates
+            ? tp("searchNumber")
+            : isProperty
+              ? tpr("searchLabel")
+              : t("keyword")}
         </Label>
         <Input
           id="f-keyword"
           value={form.keyword}
           onChange={(e) => set("keyword")(e.target.value)}
           placeholder={
-            isPlates ? tp("searchNumberPlaceholder") : t("keywordPlaceholder")
+            isPlates
+              ? tp("searchNumberPlaceholder")
+              : isProperty
+                ? tpr("searchPlaceholder")
+                : t("keywordPlaceholder")
           }
           inputMode={isPlates ? "numeric" : undefined}
         />
@@ -207,6 +263,96 @@ export function FilterForm({
         </>
       )}
 
+      {isProperty && (
+        <>
+          <div
+            role="radiogroup"
+            aria-label={tpr("purposeLabel")}
+            className="grid grid-cols-3 gap-1 rounded-lg border p-1"
+          >
+            {(["", "sale", "rent"] as const).map((v) => (
+              <button
+                key={v || "any"}
+                type="button"
+                role="radio"
+                aria-checked={form.purpose === v}
+                onClick={() =>
+                  setForm((f) => ({
+                    ...f,
+                    purpose: v,
+                    // Off-plan is a sale thing, rent frequency a rental thing.
+                    completion: v === "rent" ? "" : f.completion,
+                    rentFrequency: v === "sale" ? "" : f.rentFrequency,
+                  }))
+                }
+                className={
+                  form.purpose === v
+                    ? "h-8 rounded-md bg-primary text-sm font-semibold text-primary-foreground"
+                    : "h-8 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted"
+                }
+              >
+                {v === "" ? t("any") : tpr(`purposeShort.${v}`)}
+              </button>
+            ))}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="f-propertyType">{tpr("typeLabel")}</Label>
+            <Select
+              value={form.propertyType}
+              onValueChange={(v) => set("propertyType")(v ?? "")}
+            >
+              <SelectTrigger id="f-propertyType" className="w-full">
+                <SelectValue placeholder={tpr("allTypes")}>
+                  {(v: string) => (v ? tpr(`type.${v}`) : tpr("allTypes"))}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">{tpr("allTypes")}</SelectItem>
+                {Object.entries(PROPERTY_TYPE_GROUPS).map(([group, types]) => (
+                  <SelectGroup key={group}>
+                    <SelectLabel>{tpr(`typeGroup.${group}`)}</SelectLabel>
+                    {types.map((v) => (
+                      <SelectItem key={v} value={v}>
+                        {tpr(`type.${v}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <FilterSelect
+              id="f-beds"
+              label={tpr("bedrooms")}
+              value={form.beds}
+              anyLabel={t("any")}
+              onChange={set("beds")}
+              options={BEDROOM_FILTERS.map((v) => ({
+                value: v,
+                label:
+                  v === "0"
+                    ? tpr("studio")
+                    : v === "7"
+                      ? tpr("sevenPlus")
+                      : v,
+              }))}
+            />
+            <FilterSelect
+              id="f-bathsMin"
+              label={tpr("bathrooms")}
+              value={form.bathsMin}
+              anyLabel={t("any")}
+              onChange={set("bathsMin")}
+              options={BATHROOM_FILTERS.map((v) => ({
+                value: v,
+                label: `${v}+`,
+              }))}
+            />
+          </div>
+        </>
+      )}
+
       {makes.length > 0 && (
         <>
           <FilterSelect
@@ -256,7 +402,39 @@ export function FilterForm({
             onChange={(e) => set("priceMax")(e.target.value.replace(/\D/g, ""))}
           />
         </div>
-        {!isPlates && (
+        {isProperty && (
+          <>
+            <div className="space-y-1.5">
+              <Label htmlFor="f-areaMin">
+                {tpr("areaMin")} ({areaUnit})
+              </Label>
+              <Input
+                id="f-areaMin"
+                inputMode="numeric"
+                maxLength={9}
+                value={form.areaMin}
+                onChange={(e) =>
+                  set("areaMin")(e.target.value.replace(/\D/g, ""))
+                }
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="f-areaMax">
+                {tpr("areaMax")} ({areaUnit})
+              </Label>
+              <Input
+                id="f-areaMax"
+                inputMode="numeric"
+                maxLength={9}
+                value={form.areaMax}
+                onChange={(e) =>
+                  set("areaMax")(e.target.value.replace(/\D/g, ""))
+                }
+              />
+            </div>
+          </>
+        )}
+        {!isPlates && !isProperty && (
           <>
             <div className="space-y-1.5">
               <Label htmlFor="f-yearMin">{t("yearMin")}</Label>
@@ -316,17 +494,86 @@ export function FilterForm({
             />
           )}
 
+          {!isProperty && (
+            <FilterSelect
+              id="f-condition"
+              label={t("condition")}
+              value={form.condition}
+              anyLabel={t("any")}
+              onChange={set("condition")}
+              options={[
+                { value: "new", label: t("new") },
+                { value: "used", label: t("used") },
+              ]}
+            />
+          )}
+        </>
+      )}
+
+      {isProperty && (
+        <>
           <FilterSelect
-            id="f-condition"
-            label={t("condition")}
-            value={form.condition}
+            id="f-furnishing"
+            label={tpr("furnishingLabel")}
+            value={form.furnishing}
             anyLabel={t("any")}
-            onChange={set("condition")}
-            options={[
-              { value: "new", label: t("new") },
-              { value: "used", label: t("used") },
-            ]}
+            onChange={set("furnishing")}
+            options={FURNISHINGS.map((v) => ({
+              value: v,
+              label: tpr(`furnishing.${v}`),
+            }))}
           />
+          {form.purpose !== "rent" && (
+            <FilterSelect
+              id="f-completion"
+              label={tpr("completionLabel")}
+              value={form.completion}
+              anyLabel={t("any")}
+              onChange={set("completion")}
+              options={COMPLETION_STATUSES.map((v) => ({
+                value: v,
+                label: tpr(`completion.${v}`),
+              }))}
+            />
+          )}
+          {form.purpose !== "sale" && (
+            <FilterSelect
+              id="f-rentFrequency"
+              label={tpr("rentFrequencyLabel")}
+              value={form.rentFrequency}
+              anyLabel={t("any")}
+              onChange={set("rentFrequency")}
+              options={RENT_FREQUENCIES.map((v) => ({
+                value: v,
+                label: tpr(`rentFrequency.${v}`),
+              }))}
+            />
+          )}
+          <fieldset className="space-y-2">
+            <legend className="mb-1.5 text-sm font-medium">
+              {tpr("amenitiesLabel")}
+            </legend>
+            <div className="flex flex-wrap gap-1.5">
+              {FILTER_AMENITIES.map((a) => {
+                const on = selectedAmenities.includes(a);
+                return (
+                  <button
+                    key={a}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggleAmenity(a)}
+                    className={
+                      on
+                        ? "h-8 rounded-full border border-primary bg-primary/10 px-3 text-xs font-semibold text-primary"
+                        : "h-8 rounded-full border px-3 text-xs font-medium text-muted-foreground hover:bg-muted"
+                    }
+                  >
+                    {tpr(`amenity.${a}`)}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
         </>
       )}
 

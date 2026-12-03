@@ -14,7 +14,7 @@ import type {
   ListingQuery,
   VehicleCategoryCode,
 } from "./types";
-import { PAGE_SIZE } from "./types";
+import { ALL_CATEGORY_CODES, PAGE_SIZE } from "./types";
 
 export { PAGE_SIZE };
 
@@ -95,12 +95,7 @@ export async function getMakesWithListings(category: VehicleCategoryCode) {
   return repo.findMakesWithActiveListings(category);
 }
 
-const ALL_CATEGORIES: VehicleCategoryCode[] = [
-  "cars",
-  "motorcycles",
-  "boats",
-  "plates",
-];
+const ALL_CATEGORIES = ALL_CATEGORY_CODES;
 
 /**
  * When a keyword finds nothing in one category, report the other categories

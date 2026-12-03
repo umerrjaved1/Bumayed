@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   ArrowRight,
   BadgeCheck,
+  Building2,
   Car,
   CircleGauge,
   Hash,
@@ -79,6 +80,7 @@ export default async function HomePage({
     motorcycles: 0,
     boats: 0,
     plates: 0,
+    property: 0,
   };
   let session: Awaited<ReturnType<typeof getSession>> = null;
   let regions: Awaited<ReturnType<typeof getRegionsWithCities>> = [];
@@ -122,6 +124,7 @@ export default async function HomePage({
     motorcycles: motoCount,
     boats: boatCount,
     plates: plateCount,
+    property: propertyCount,
   } = counts;
 
   // Dealers go straight to packages; everyone else signs up as a dealer first.
@@ -143,11 +146,17 @@ export default async function HomePage({
     },
     { key: "boats", href: "/boats", icon: Ship, count: boatCount },
     { key: "plates", href: "/plates", icon: Hash, count: plateCount },
+    {
+      key: "property",
+      href: "/property",
+      icon: Building2,
+      count: propertyCount,
+    },
   ].filter(
     // Number plates are issued per UAE emirate, so only the UAE (or all of the GCC) lists them.
     (c) => c.key !== "plates" || country === undefined || country === "AE",
   ) as {
-    key: "cars" | "motorcycles" | "boats" | "plates";
+    key: "cars" | "motorcycles" | "boats" | "plates" | "property";
     href: string;
     icon: typeof Car;
     count: number;
@@ -223,7 +232,7 @@ export default async function HomePage({
           subtitle={t("categoriesSubtitle")}
         />
         <ul
-          className={`mt-6 grid grid-cols-2 gap-3 sm:gap-4 ${categories.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+          className={`mt-6 grid grid-cols-2 gap-3 sm:gap-4 max-lg:[&>li:last-child:nth-child(odd)]:col-span-2 ${categories.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}
         >
           {categories.map(({ key, href, icon, count }) => (
             <li key={key}>
@@ -232,9 +241,18 @@ export default async function HomePage({
                 icon={icon}
                 title={tc(key)}
                 description={tc(`${key}Description`)}
-                image={key === "plates" ? undefined : CATEGORY_IMAGES[key]}
+                image={
+                  key === "plates" || key === "property"
+                    ? undefined
+                    : CATEGORY_IMAGES[key]
+                }
                 visual={
-                  key === "plates" ? (
+                  key === "property" ? (
+                    <Building2
+                      className="size-14 text-primary/70"
+                      strokeWidth={1.4}
+                    />
+                  ) : key === "plates" ? (
                     <PlateBadge
                       emirate="DXB"
                       code="A"

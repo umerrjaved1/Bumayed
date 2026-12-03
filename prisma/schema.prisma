@@ -43,6 +43,9 @@ enum VehicleCategory {
   MOTORCYCLES
   BOATS
   PLATES
+  /// Real estate for sale or rent ("property" in URLs and code). The enum keeps
+  /// its historical name; it now lists every marketplace category.
+  REAL_ESTATE
 }
 
 enum RegionalSpec {

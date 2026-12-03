@@ -29,6 +29,7 @@
     "privacy": "Privacy Policy",
     "contact": "Contact",
     "plates": "Number plates",
+    "property": "Real estate",
     "pricing": "Pricing"
   },
   "home": {
@@ -86,7 +87,9 @@
     "motorcyclesDescription": "Sport, cruiser, touring and adventure bikes.",
     "boatsDescription": "Boats, yachts and jet skis for every budget.",
     "plates": "Number plates",
-    "platesDescription": "Private, classic and motorcycle number plates from every emirate."
+    "platesDescription": "Private, classic and motorcycle number plates from every emirate.",
+    "property": "Real estate",
+    "propertyDescription": "Apartments, villas, offices and land for sale or rent across the GCC."
   },
   "listing": {
     "aed": "AED",
@@ -942,7 +945,8 @@
       "cars": "Cars",
       "motorcycles": "Motorcycles",
       "boats": "Boats",
-      "plates": "Number plates"
+      "plates": "Number plates",
+      "property": "Real estate"
     },
     "make": "Make",
     "model": "Model",
@@ -1057,13 +1061,21 @@
           "Whether the plate is currently on a vehicle or held in your name.",
           "Who pays the transfer fees and how the transfer will be done.",
           "When you are available to complete the transfer."
+        ],
+        "property": [
+          "Exact location: community, building or street, and what is nearby (metro, schools, malls).",
+          "Layout and condition: floor, view, upgrades, and when it was last renovated.",
+          "Costs beyond the price: service charges, agency fee, chiller or district cooling.",
+          "For rentals: move-in date, cheques accepted and whether bills are included.",
+          "For sales: title deed status, mortgage or not, and if it is tenanted (until when)."
         ]
       },
       "outline": {
         "cars": "Condition:\n\nService history:\n\nAccidents / repairs:\n\nWarranty & registration:\n\nOptions & extras:\n\nReason for selling / viewing:",
         "motorcycles": "Condition:\n\nService history:\n\nAccidents / repairs:\n\nAccessories & modifications:\n\nRegistration & owners:\n\nReason for selling / viewing:",
         "boats": "Hull & deck:\n\nEngine & hours:\n\nMaintenance history:\n\nEquipment included:\n\nMooring / storage:\n\nLicence & registration:",
-        "plates": "About the number:\n\nCurrent status:\n\nTransfer & fees:\n\nAvailability:"
+        "plates": "About the number:\n\nCurrent status:\n\nTransfer & fees:\n\nAvailability:",
+        "property": "Location & nearby:\n\nLayout & condition:\n\nCosts & fees:\n\nAvailability & viewing:"
       }
     }
   },
@@ -1146,6 +1158,178 @@
     "hint": "Code: 1–2 letters or digits (e.g. A or 12). Number: 1–5 digits.",
     "codeInvalid": "Enter a plate code of 1–2 letters or digits.",
     "numberInvalid": "Enter a plate number of 1–5 digits."
+  },
+  "property": {
+    "purposeLabel": "Purpose",
+    "purpose": {
+      "sale": "For sale",
+      "rent": "For rent"
+    },
+    "purposeShort": {
+      "sale": "Buy",
+      "rent": "Rent"
+    },
+    "purposeFor": {
+      "sale": "for sale",
+      "rent": "for rent"
+    },
+    "typeLabel": "Property type",
+    "allTypes": "All property types",
+    "typeGroup": {
+      "residential": "Residential",
+      "commercial": "Commercial",
+      "land": "Land & farms",
+      "leisure": "Chalets & rest houses"
+    },
+    "type": {
+      "apartment": "Apartment",
+      "villa": "Villa",
+      "townhouse": "Townhouse",
+      "penthouse": "Penthouse",
+      "duplex": "Duplex",
+      "hotel_apartment": "Hotel apartment",
+      "floor": "Full floor",
+      "office": "Office",
+      "shop": "Shop",
+      "showroom": "Showroom",
+      "warehouse": "Warehouse",
+      "building": "Whole building",
+      "labour_camp": "Staff accommodation",
+      "land": "Land",
+      "farm": "Farm",
+      "chalet": "Chalet",
+      "rest_house": "Rest house (istiraha)"
+    },
+    "bedrooms": "Bedrooms",
+    "bathrooms": "Bathrooms",
+    "studio": "Studio",
+    "sevenPlus": "7+",
+    "bedsCount": "{count, plural, =0 {Studio} one {# bed} other {# beds}}",
+    "bathsCount": "{count, plural, one {# bath} other {# baths}}",
+    "area": "Size",
+    "plot": "Plot size",
+    "areaMin": "Min size",
+    "areaMax": "Max size",
+    "unitLabel": "Area unit",
+    "unit": {
+      "sqft": "sqft",
+      "sqm": "sqm"
+    },
+    "pricePer": "Price per {unit}",
+    "furnishingLabel": "Furnishing",
+    "furnishing": {
+      "furnished": "Furnished",
+      "semi_furnished": "Semi-furnished",
+      "unfurnished": "Unfurnished"
+    },
+    "completionLabel": "Completion",
+    "completion": {
+      "ready": "Ready",
+      "off_plan": "Off-plan"
+    },
+    "handoverYear": "Handover",
+    "paymentPlan": "Payment plan",
+    "paymentPlanPlaceholder": "e.g. 60/40 or 1% monthly",
+    "developer": "Developer",
+    "ownershipLabel": "Ownership",
+    "ownership": {
+      "freehold": "Freehold (all nationalities)",
+      "leasehold": "Leasehold",
+      "gcc_nationals": "GCC nationals only",
+      "citizens_only": "Citizens only"
+    },
+    "rentFrequencyLabel": "Rent is paid",
+    "rentFrequency": {
+      "yearly": "Yearly",
+      "monthly": "Monthly",
+      "weekly": "Weekly",
+      "daily": "Daily"
+    },
+    "per": {
+      "yearly": "/ year",
+      "monthly": "/ month",
+      "weekly": "/ week",
+      "daily": "/ day"
+    },
+    "rentPriceLabel": {
+      "yearly": "Rent per year",
+      "monthly": "Rent per month",
+      "weekly": "Rent per week",
+      "daily": "Rent per day"
+    },
+    "cheques": "Cheques",
+    "chequesCount": "{count, plural, one {# cheque} other {# cheques}}",
+    "securityDeposit": "Security deposit",
+    "billsIncluded": "Bills included",
+    "billsIncludedHint": "Water and electricity (e.g. DEWA, SEWA, Kahramaa) are part of the rent.",
+    "parking": "Parking spaces",
+    "floorLevel": "Floor",
+    "totalFloors": "Floors in building",
+    "ground": "Ground",
+    "groundHint": "0 = ground",
+    "yearBuilt": "Year built",
+    "yes": "Yes",
+    "no": "No",
+    "amenitiesLabel": "Amenities",
+    "amenity": {
+      "maidRoom": "Maid's room",
+      "driverRoom": "Driver's room",
+      "majlis": "Majlis",
+      "balcony": "Balcony",
+      "privatePool": "Private pool",
+      "sharedPool": "Shared pool",
+      "privateGarden": "Private garden",
+      "gym": "Gym",
+      "centralAc": "Central A/C",
+      "builtInWardrobes": "Built-in wardrobes",
+      "kitchenAppliances": "Kitchen appliances",
+      "coveredParking": "Covered parking",
+      "security": "24/7 security",
+      "elevator": "Elevator",
+      "study": "Study",
+      "laundryRoom": "Laundry room",
+      "storageRoom": "Storage room",
+      "roofTerrace": "Roof terrace",
+      "basement": "Basement",
+      "kidsPlayArea": "Kids' play area",
+      "seaView": "Sea view",
+      "beachAccess": "Beach access",
+      "petsAllowed": "Pets allowed"
+    },
+    "permit": {
+      "label": {
+        "AE": "RERA / ADREC permit number",
+        "SA": "REGA ad licence number",
+        "QA": "Broker licence number",
+        "KW": "Brokerage licence number",
+        "BH": "RERA licence number",
+        "OM": "Broker licence number"
+      },
+      "hint": {
+        "AE": "Ads for property in Dubai need a DLD Trakheesi permit, and in Abu Dhabi an ADREC permit. Agents must show it on every ad.",
+        "SA": "REGA requires an advertising licence (رخصة الإعلان العقاري) for property ads in Saudi Arabia. Agents also need a FAL licence.",
+        "QA": "Brokers in Qatar must be licensed by the Ministry of Justice. Owners selling directly can leave this empty.",
+        "KW": "Brokerage offices in Kuwait are licensed by the Ministry of Commerce and Industry. Owners can leave this empty.",
+        "BH": "Agents in Bahrain must be licensed by RERA and show the licence number on ads.",
+        "OM": "Brokers in Oman are licensed by the Ministry of Housing and Urban Planning. Owners can leave this empty."
+      },
+      "disclaimer": "Check the number with the regulator before you pay anything."
+    },
+    "safetyNote": "View the property in person and check the title deed or tenancy contract before paying. Never send a deposit or booking fee for a place you have not seen.",
+    "searchLabel": "Area, building or developer",
+    "searchPlaceholder": "e.g. Marina, Al Narjis or Emaar",
+    "titleSuggest": "{type} {purpose}",
+    "titleSuggestRooms": "{beds, plural, =0 {Studio} other {# bedroom}} {type} {purpose}",
+    "errors": {
+      "purpose": "Choose sale or rent.",
+      "type": "Choose the property type.",
+      "area": "Enter the size as a whole number.",
+      "bedrooms": "Choose the number of bedrooms.",
+      "bathrooms": "Choose the number of bathrooms.",
+      "handoverYear": "Choose a handover year within the next 15 years.",
+      "permitNumber": "Enter a valid permit number (letters, digits, / or -).",
+      "yearBuilt": "Enter a year built between 1950 and next year."
+    }
   },
   "country": {
     "label": "Country",

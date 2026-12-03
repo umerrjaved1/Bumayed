@@ -13,10 +13,19 @@ import type { CurrencyCode } from "@/lib/gcc";
 import { assertListingQuota } from "@/modules/payments/service";
 import { slugifyTitle } from "./slug";
 import { readPlateSpecs } from "./plates";
+import {
+  PROPERTY_SPEC_KEYS,
+  parsePropertySpecs,
+  propertyToSpecs,
+} from "./property";
 import { transitionListing } from "./service";
 import { canTransition } from "./lifecycle";
 import type { ListingWriteInput } from "./write-schemas";
-import { CATEGORY_CODE_TO_ENUM, CATEGORY_ENUM_TO_CODE } from "./types";
+import {
+  CATEGORY_CODE_TO_ENUM,
+  CATEGORY_ENUM_TO_CODE,
+  type VehicleCategoryCode,
+} from "./types";
 import { publicUrlForKey } from "@/lib/storage/local";
 import { isAdApprovalRequired } from "@/lib/remote-config-server";
 import { invalidatePublicListings } from "@/modules/listings/invalidate";
@@ -51,6 +60,23 @@ async function resolveVideo(videoUrl: string | null | undefined) {
  * filters use) so a crafted request cannot attach vehicle fields to a plate.
  */
 function normalizeCategoryFields(data: ListingWriteInput) {
+  if (data.category === "property") {
+    // Only the keys that apply to this purpose and type are kept (a rental
+    // never stores an off-plan payment plan, land never stores bedrooms).
+    const parsed = parsePropertySpecs(data.specs, { strict: true });
+    if (!parsed.ok) throw new Error("INVALID_PROPERTY");
+    return {
+      specs: propertyToSpecs(parsed.value),
+      makeId: null,
+      modelId: null,
+      customMake: null,
+      customModel: null,
+      trimId: null,
+      // Year built (optional).
+      year: data.year ?? null,
+      mileageKm: null,
+    };
+  }
   if (data.category !== "plates") {
     // A typed name replaces the catalog link, never sits beside it: a typed
     // make has no catalog models, so its model (and trim) are typed too.
@@ -479,7 +505,7 @@ export type EditableListing = {
   id: string;
   status: ListingStatus;
   rejectionReason: string | null;
-  category: "cars" | "motorcycles" | "boats" | "plates";
+  category: VehicleCategoryCode;
   makeId: string;
   modelId: string;
   trimId: string;
@@ -497,6 +523,8 @@ export type EditableListing = {
   plateCode: string;
   plateNumber: string;
   plateType: string;
+  /** Real-estate specs exactly as stored ({} for other categories). */
+  propertySpecs: Record<string, string | number | boolean>;
   title: string;
   description: string;
   price: string;
@@ -529,6 +557,7 @@ const WIZARD_SPEC_KEYS = new Set([
   "plateNumber",
   "plateType",
   "plateDigits",
+  ...PROPERTY_SPEC_KEYS,
 ]);
 
 export function extraSpecsOf(specs: Prisma.JsonValue) {
@@ -536,6 +565,21 @@ export function extraSpecsOf(specs: Prisma.JsonValue) {
   if (!specs || typeof specs !== "object" || Array.isArray(specs)) return out;
   for (const [key, value] of Object.entries(specs)) {
     if (WIZARD_SPEC_KEYS.has(key)) continue;
+    if (
+      typeof value === "string" ||
+      typeof value === "number" ||
+      typeof value === "boolean"
+    )
+      out[key] = value;
+  }
+  return out;
+}
+
+function propertySpecsOf(specs: Prisma.JsonValue) {
+  const out: Record<string, string | number | boolean> = {};
+  if (!specs || typeof specs !== "object" || Array.isArray(specs)) return out;
+  for (const key of PROPERTY_SPEC_KEYS) {
+    const value = (specs as Record<string, unknown>)[key];
     if (
       typeof value === "string" ||
       typeof value === "number" ||
@@ -595,6 +639,8 @@ export async function getEditableListing(
     plateCode: plate?.code ?? "",
     plateNumber: plate?.number ?? "",
     plateType: plate?.type ?? "private",
+    propertySpecs:
+      category === "property" ? propertySpecsOf(specs) : {},
     title: row.title,
     description: row.description,
     price: String(row.price),

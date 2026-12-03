@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { isArabic } from "@/lib/locale";
 import {
+  Building2,
   Car,
   CircleGauge,
   Hash,
@@ -35,13 +36,14 @@ const EMIRATE_CODES = [
   "RAK",
   "FUJ",
 ] as const;
-const CATEGORIES = ["cars", "motorcycles", "boats", "plates"] as const;
+const CATEGORIES = ["cars", "motorcycles", "boats", "plates", "property"] as const;
 type Category = (typeof CATEGORIES)[number];
 const CATEGORY_ICONS = {
   cars: Car,
   motorcycles: CircleGauge,
   boats: Ship,
   plates: Hash,
+  property: Building2,
 };
 
 /** Recent searches stay in this browser only (localStorage). */
