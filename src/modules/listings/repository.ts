@@ -443,7 +443,7 @@ export async function findSellerListings(
       sellerId,
       ...(status ? { status } : { status: { not: ListingStatus.REMOVED } }),
     },
-    include: publicInclude,
+    include: { ...publicInclude, _count: { select: { favorites: true } } },
     orderBy: [{ updatedAt: "desc" }],
   });
 }

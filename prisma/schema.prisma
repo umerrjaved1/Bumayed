@@ -481,6 +481,10 @@ model Listing {
   contactPhone String?         @db.VarChar(20)
   contactWhatsapp String?      @db.VarChar(20)
   viewsCount   Int             @default(0)
+  // Engagement counters shown to the seller and admins (not public).
+  phoneClicks    Int           @default(0)
+  whatsappClicks Int           @default(0)
+  shareClicks    Int           @default(0)
   submittedAt  DateTime?
   approvedAt   DateTime?
   rejectedAt   DateTime?

@@ -29,6 +29,8 @@ export type ListingPublicDto = {
   slug: string;
   category: VehicleCategoryCode;
   title: string;
+  /** Times the ad page was opened by visitors (owner and bots excluded). */
+  views: number;
   /** What the seller typed: whole units of `currency`. Show this to people. */
   price: number;
   currency: CurrencyCode;

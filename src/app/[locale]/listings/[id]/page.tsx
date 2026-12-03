@@ -10,6 +10,7 @@ import {
   CircleGauge,
   Cog,
   ExternalLink,
+  Eye,
   Fuel,
   Gauge,
   Hash,
@@ -37,6 +38,7 @@ import { PriceDisplay } from "@/components/shared/price-display";
 import { PlateBadge } from "@/components/shared/plate-badge";
 import { SpecList } from "@/components/shared/spec-list";
 import { ShareButton } from "@/components/shared/share-button";
+import { ListingTracker } from "@/components/shared/listing-tracker";
 import { ReportDialog } from "@/components/shared/report-dialog";
 import { FavoriteButton } from "@/components/shared/favorite-button";
 import { ListingCard } from "@/components/shared/listing-card";
@@ -312,6 +314,7 @@ export default async function ListingDetailPage({
 
   return (
     <div className="container-page pt-0 pb-28 sm:pt-6 lg:pb-14">
+      <ListingTracker listingId={listing.id} />
       {previewMessage && (
         <div
           role="status"
@@ -495,6 +498,13 @@ export default async function ListingDetailPage({
                 <Calendar className="size-4" aria-hidden />
                 {t("postedOn", { date: postedDate })}
               </span>
+              <span className="inline-flex items-center gap-1">
+                <Eye className="size-4" aria-hidden />
+                {t("views", { count: listing.views })}
+              </span>
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                {t("adId", { id: listing.id.slice(0, 8).toUpperCase() })}
+              </span>
             </div>
 
             {/* Key facts */}
@@ -521,10 +531,12 @@ export default async function ListingDetailPage({
                 initial={favorited}
                 className="h-10 flex-1 sm:flex-none"
               />
-              <ShareButton
-                title={listing.title}
-                className="h-10 flex-1 sm:flex-none"
-              />
+              <span data-track="share" className="contents">
+                <ShareButton
+                  title={listing.title}
+                  className="h-10 flex-1 sm:flex-none"
+                />
+              </span>
               <ReportDialog
                 listingId={listing.id}
                 requireGuestContact={!session?.user?.id}
@@ -638,7 +650,7 @@ export default async function ListingDetailPage({
               </div>
             </div>
             <div className="hidden flex-col gap-2 border-t p-5 lg:flex">
-              <Button size="xl" render={<a href={telHref} />}>
+              <Button size="xl" render={<a href={telHref} data-track="call" />}>
                 <Phone className="size-4" aria-hidden />
                 {t("call")}
               </Button>
@@ -648,6 +660,7 @@ export default async function ListingDetailPage({
                 render={
                   <a
                     href={whatsappHref}
+                    data-track="whatsapp"
                     target="_blank"
                     rel="noopener noreferrer"
                   />
@@ -685,7 +698,7 @@ export default async function ListingDetailPage({
             size="lg"
             aria-label={t("call")}
             className="h-11 shrink-0 px-4 max-[399px]:w-11 max-[399px]:px-0"
-            render={<a href={telHref} />}
+            render={<a href={telHref} data-track="call" />}
           >
             <Phone className="size-[1.1rem]" aria-hidden />
             <span className="max-[399px]:sr-only">{t("call")}</span>
@@ -698,6 +711,7 @@ export default async function ListingDetailPage({
             render={
               <a
                 href={whatsappHref}
+                    data-track="whatsapp"
                 target="_blank"
                 rel="noopener noreferrer"
               />

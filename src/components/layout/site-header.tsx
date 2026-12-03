@@ -149,6 +149,7 @@ export async function SiteHeader() {
                 myListings: td("listings"),
                 favorites: td("favoritesNav"),
                 notifications: td("notificationsNav"),
+                profile: td("profileNav"),
                 signOut: td("signOut"),
               }}
             />

@@ -249,7 +249,9 @@
     "breadcrumb": "Breadcrumb",
     "rejectionReason": "Reason",
     "editResubmit": "Edit & resubmit",
-    "editDraft": "Continue editing"
+    "editDraft": "Continue editing",
+    "views": "{count, plural, one {# view} other {# views}}",
+    "adId": "Ad ID {id}"
   },
   "content": {
     "about": {
@@ -662,7 +664,14 @@
     "markRead": "Mark read",
     "unread": "Unread",
     "notificationsUnread": "{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}",
-    "paymentsNav": "Payments"
+    "paymentsNav": "Payments",
+    "statsTitle": "Your ads at a glance",
+    "statsViews": "Ad views",
+    "statsCalls": "Call taps",
+    "statsWhatsapp": "WhatsApp taps",
+    "statsSaves": "Saved by buyers",
+    "editProfile": "Edit profile",
+    "profileNav": "Profile"
   },
   "admin": {
     "eyebrow": "BuMayed ops",
@@ -689,7 +698,12 @@
       "pending": "Pending approval",
       "reports": "Open reports",
       "expired": "Expired",
-      "revenue": "Revenue"
+      "revenue": "Revenue",
+      "totalViews": "Views",
+      "totalCalls": "Call taps",
+      "totalWhatsapp": "WhatsApp taps",
+      "totalShares": "Shares",
+      "totalSaves": "Saves"
     },
     "listingCount": "{count, plural, =0 {No listings} one {# listing} other {# listings}}",
     "emptyListings": "No listings in this status.",
@@ -771,7 +785,10 @@
     "boostPriceSaved": "Boost price saved",
     "recentPayments": "Recent payments",
     "noPayments": "No payments yet.",
-    "dealerPackage": "Dealer package"
+    "dealerPackage": "Dealer package",
+    "engagementHeading": "Buyer engagement",
+    "engagementHint": "Counted on live ads. Sellers viewing their own ads and bots are not counted.",
+    "topListings": "Most viewed ads"
   },
   "dealerDashboard": {
     "title": "Dealer dashboard",
@@ -1078,7 +1095,13 @@
     "edit": "Edit",
     "editResubmit": "Edit & resubmit",
     "rejectedReasonLabel": "Not approved — reason",
-    "rejectedNoReason": "No reason was given. Review the ad and resubmit it."
+    "rejectedNoReason": "No reason was given. Review the ad and resubmit it.",
+    "statsLabel": "Ad performance",
+    "statViews": "{count, plural, one {# view} other {# views}}",
+    "statCalls": "{count, plural, one {# call} other {# calls}}",
+    "statWhatsapp": "{count} WhatsApp",
+    "statShares": "{count, plural, one {# share} other {# shares}}",
+    "statSaves": "{count, plural, one {# save} other {# saves}}"
   },
   "favorites": {
     "title": "Favorites",
@@ -1194,5 +1217,36 @@
     "addressLabel": "Address",
     "address": "Al Barsha 2, Dubai, United Arab Emirates",
     "footerLine": "Operated by BUMAYED FOR MARKETING AND PR · Dubai trade licence 1598273"
+  },
+  "profile": {
+    "title": "My profile",
+    "subtitle": "Your name and contact details, and your password.",
+    "accountTitle": "Sign-in details",
+    "email": "Email",
+    "loginPhone": "Mobile (sign-in)",
+    "memberSince": "Member since",
+    "loginHint": "To change the email or mobile you sign in with, contact support.",
+    "detailsTitle": "Public details",
+    "displayName": "Display name",
+    "displayNameHint": "Shown to buyers on your ads.",
+    "whatsapp": "WhatsApp number",
+    "whatsappHint": "With country code, for example +971 50 123 4567. Used for the WhatsApp button on your ads unless an ad has its own number.",
+    "language": "Preferred language",
+    "save": "Save changes",
+    "saved": "Profile saved",
+    "passwordTitle": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed",
+    "errorName": "Enter a name between 2 and 60 characters.",
+    "errorPhone": "Enter a valid WhatsApp number with country code.",
+    "errorMismatch": "The new passwords don't match.",
+    "errorWeak": "Use at least 8 characters.",
+    "errorSame": "Choose a password different from your current one.",
+    "errorWrongPassword": "Your current password is not correct.",
+    "errorRateLimited": "Too many attempts. Try again in 15 minutes.",
+    "errorGeneric": "Something went wrong. Please try again."
   }
 }

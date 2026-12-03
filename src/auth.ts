@@ -85,7 +85,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (token.id && Date.now() - checkedAt > SESSION_RECHECK_MS) {
         const fresh = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { role: true, status: true, phone: true },
+          select: {
+            role: true,
+            status: true,
+            phone: true,
+            profile: { select: { displayName: true } },
+          },
         });
         if (!fresh || fresh.status === "SUSPENDED" || fresh.status === "BLOCKED") {
           return null;
@@ -93,6 +98,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.role = fresh.role;
         token.status = fresh.status;
         token.phone = fresh.phone ?? null;
+        // Keep the header name in step with profile edits.
+        if (fresh.profile?.displayName) token.name = fresh.profile.displayName;
         token.checkedAt = Date.now();
       }
       return token;

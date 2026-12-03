@@ -21,6 +21,9 @@ export async function getDashboardCounts() {
     reports,
     expiredListings,
     revenueAgg,
+    engagementAgg,
+    favoritesTotal,
+    topRows,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { role: Role.DEALER } }),
@@ -35,6 +38,31 @@ export async function getDashboardCounts() {
       where: { status: "SUCCEEDED" },
       _sum: { amountAed: true },
     }),
+    prisma.listing.aggregate({
+      where: { status: { not: ListingStatus.REMOVED } },
+      _sum: {
+        viewsCount: true,
+        phoneClicks: true,
+        whatsappClicks: true,
+        shareClicks: true,
+      },
+    }),
+    prisma.favorite.count(),
+    prisma.listing.findMany({
+      where: { status: ListingStatus.ACTIVE },
+      orderBy: [{ viewsCount: "desc" }, { createdAt: "desc" }],
+      take: 10,
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        viewsCount: true,
+        phoneClicks: true,
+        whatsappClicks: true,
+        shareClicks: true,
+        _count: { select: { favorites: true } },
+      },
+    }),
   ]);
 
   return {
@@ -46,6 +74,21 @@ export async function getDashboardCounts() {
     reports,
     expiredListings,
     revenueAed: revenueAgg._sum.amountAed ?? 0,
+    totalViews: engagementAgg._sum.viewsCount ?? 0,
+    totalCalls: engagementAgg._sum.phoneClicks ?? 0,
+    totalWhatsapp: engagementAgg._sum.whatsappClicks ?? 0,
+    totalShares: engagementAgg._sum.shareClicks ?? 0,
+    totalSaves: favoritesTotal,
+    topListings: topRows.map((r) => ({
+      id: r.id,
+      slug: r.slug,
+      title: r.title,
+      views: r.viewsCount,
+      calls: r.phoneClicks,
+      whatsapp: r.whatsappClicks,
+      shares: r.shareClicks,
+      saves: r._count.favorites,
+    })),
   };
 }
 
@@ -105,7 +148,10 @@ export async function updateUserRole(id: string, role: Role) {
   });
 }
 
-export async function listDealers(input: { status?: DealerVerificationStatus; take?: number }) {
+export async function listDealers(input: {
+  status?: DealerVerificationStatus;
+  take?: number;
+}) {
   return prisma.dealerProfile.findMany({
     where: input.status ? { verificationStatus: input.status } : undefined,
     take: input.take ?? 50,
@@ -189,7 +235,10 @@ export async function createFeaturePromotion(input: {
   });
 }
 
-export async function listReports(input: { status?: ReportStatus; take?: number }) {
+export async function listReports(input: {
+  status?: ReportStatus;
+  take?: number;
+}) {
   return prisma.report.findMany({
     where: input.status ? { status: input.status } : undefined,
     take: input.take ?? 50,
@@ -199,10 +248,18 @@ export async function listReports(input: { status?: ReportStatus; take?: number 
         select: { id: true, title: true, slug: true, status: true },
       },
       reporter: {
-        select: { id: true, email: true, profile: { select: { displayName: true } } },
+        select: {
+          id: true,
+          email: true,
+          profile: { select: { displayName: true } },
+        },
       },
       resolvedBy: {
-        select: { id: true, email: true, profile: { select: { displayName: true } } },
+        select: {
+          id: true,
+          email: true,
+          profile: { select: { displayName: true } },
+        },
       },
     },
   });
@@ -212,10 +269,7 @@ export async function createReport(data: Prisma.ReportCreateInput) {
   return prisma.report.create({ data });
 }
 
-export async function updateReport(
-  id: string,
-  data: Prisma.ReportUpdateInput,
-) {
+export async function updateReport(id: string, data: Prisma.ReportUpdateInput) {
   return prisma.report.update({
     where: { id },
     data,

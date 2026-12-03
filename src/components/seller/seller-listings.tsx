@@ -7,7 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Megaphone, Plus } from "lucide-react";
+import {
+  Eye,
+  Heart,
+  Megaphone,
+  MessageCircle,
+  Phone,
+  Plus,
+  Share2,
+} from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import type { ListingPublicDto } from "@/modules/listings/types";
 
@@ -17,6 +25,13 @@ type SellerRow = ListingPublicDto & {
   rejectionReason: string | null;
   actions: ("submit" | "pause" | "reactivate" | "renew" | "sold" | "remove")[];
   editable: boolean;
+  stats: {
+    views: number;
+    calls: number;
+    whatsapp: number;
+    shares: number;
+    saves: number;
+  };
 };
 
 const STATUS_TONE: Record<
@@ -180,6 +195,25 @@ export function SellerListings() {
                   currency={l.currency}
                   className="mt-1 block font-heading text-base font-bold text-primary"
                 />
+                <ul
+                  aria-label={t("statsLabel")}
+                  className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums"
+                >
+                  {(
+                    [
+                      [Eye, "statViews", l.stats.views],
+                      [Phone, "statCalls", l.stats.calls],
+                      [MessageCircle, "statWhatsapp", l.stats.whatsapp],
+                      [Share2, "statShares", l.stats.shares],
+                      [Heart, "statSaves", l.stats.saves],
+                    ] as const
+                  ).map(([Icon, key, value]) => (
+                    <li key={key} className="inline-flex items-center gap-1">
+                      <Icon className="size-3.5" aria-hidden />
+                      {t(key, { count: value })}
+                    </li>
+                  ))}
+                </ul>
                 {l.status === "REJECTED" && (
                   <div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm">
                     <p className="font-semibold text-destructive">

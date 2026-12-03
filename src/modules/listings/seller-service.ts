@@ -1,3 +1,4 @@
+import { statsFromRow } from "@/modules/listings/engagement";
 import { ListingStatus, Prisma, VideoProvider } from "@/generated/prisma/client";
 import { parseVideoUrl } from "@/lib/video";
 import { toPublicDto } from "./mappers";
@@ -371,6 +372,7 @@ export async function listMyListings(user: SessionUser, status?: ListingStatus) 
     rejectionReason: row.rejectionReason,
     actions: sellerActionsFor(row.status),
     editable: EDITABLE_IN_WIZARD.includes(row.status),
+    stats: statsFromRow(row),
   }));
 }
 

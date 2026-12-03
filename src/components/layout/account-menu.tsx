@@ -33,6 +33,7 @@ export type AccountMenuProps = {
     myListings: string;
     favorites: string;
     notifications: string;
+    profile: string;
     signOut: string;
   };
 };
@@ -116,6 +117,13 @@ export function AccountMenu({
         >
           <Bell aria-hidden />
           {labels.notifications}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="min-h-9"
+          render={<Link href="/dashboard/profile" />}
+        >
+          <UserRound className="size-4" aria-hidden />
+          {labels.profile}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

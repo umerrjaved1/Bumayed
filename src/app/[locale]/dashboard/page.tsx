@@ -13,6 +13,7 @@ import {
   Receipt,
   ShieldCheck,
   Store,
+  UserRound,
 } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { SignOutButton } from "@/components/auth/sign-out-button";
@@ -48,6 +49,16 @@ export default async function DashboardPage({
   // Only nag when a link can actually be delivered; otherwise there is nothing to do.
   const needsEmailVerification =
     !!account?.email && !account.emailVerifiedAt && isEmailDeliveryConfigured();
+
+  const totals = listings.reduce(
+    (acc, l) => ({
+      views: acc.views + l.stats.views,
+      calls: acc.calls + l.stats.calls,
+      whatsapp: acc.whatsapp + l.stats.whatsapp,
+      saves: acc.saves + l.stats.saves,
+    }),
+    { views: 0, calls: 0, whatsapp: 0, saves: 0 },
+  );
 
   const tiles = [
     {
@@ -126,6 +137,31 @@ export default async function DashboardPage({
           </div>
         )}
 
+        {listings.length > 0 && (
+          <section aria-labelledby="stats-heading" className="mb-6">
+            <h2 id="stats-heading" className="sr-only">
+              {t("statsTitle")}
+            </h2>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {(
+                [
+                  ["statsViews", totals.views],
+                  ["statsCalls", totals.calls],
+                  ["statsWhatsapp", totals.whatsapp],
+                  ["statsSaves", totals.saves],
+                ] as const
+              ).map(([key, value]) => (
+                <div key={key} className="rounded-xl border bg-card p-4">
+                  <dt className="text-sm text-muted-foreground">{t(key)}</dt>
+                  <dd className="mt-1 font-heading text-2xl font-extrabold tabular-nums">
+                    {value.toLocaleString("en-AE")}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <ul className="grid gap-3 sm:grid-cols-2">
             {tiles.map(({ href, icon: Icon, title, body, cta }) => (
@@ -186,7 +222,11 @@ export default async function DashboardPage({
                 </div>
               ))}
             </dl>
-            <div className="border-t p-4">
+            <div className="flex flex-col gap-2 border-t p-4">
+              <Button variant="outline" render={<Link href="/dashboard/profile" />}>
+                <UserRound className="size-4" aria-hidden />
+                {t("editProfile")}
+              </Button>
               <SignOutButton label={t("signOut")} />
             </div>
           </section>

@@ -249,7 +249,9 @@
     "breadcrumb": "مسار التنقل",
     "rejectionReason": "السبب",
     "editResubmit": "تعديل وإعادة الإرسال",
-    "editDraft": "متابعة التعديل"
+    "editDraft": "متابعة التعديل",
+    "views": "{count, plural, zero {لا مشاهدات} one {مشاهدة واحدة} two {مشاهدتان} few {{count} مشاهدات} many {{count} مشاهدة} other {{count} مشاهدة}}",
+    "adId": "رقم الإعلان {id}"
   },
   "content": {
     "about": {
@@ -662,7 +664,14 @@
     "markRead": "تمييز كمقروء",
     "unread": "غير مقروء",
     "notificationsUnread": "{count, plural, =0 {الإشعارات} other {الإشعارات، {count} غير مقروءة}}",
-    "paymentsNav": "المدفوعات"
+    "paymentsNav": "المدفوعات",
+    "statsTitle": "نظرة سريعة على إعلاناتك",
+    "statsViews": "مشاهدات الإعلانات",
+    "statsCalls": "نقرات الاتصال",
+    "statsWhatsapp": "نقرات واتساب",
+    "statsSaves": "حفظها المشترون",
+    "editProfile": "تعديل الملف الشخصي",
+    "profileNav": "الملف الشخصي"
   },
   "admin": {
     "eyebrow": "تشغيل بومايد",
@@ -689,7 +698,12 @@
       "pending": "بانتظار الموافقة",
       "reports": "بلاغات مفتوحة",
       "expired": "منتهي",
-      "revenue": "الإيرادات"
+      "revenue": "الإيرادات",
+      "totalViews": "المشاهدات",
+      "totalCalls": "نقرات الاتصال",
+      "totalWhatsapp": "نقرات واتساب",
+      "totalShares": "المشاركات",
+      "totalSaves": "مرات الحفظ"
     },
     "listingCount": "{count, plural, =0 {لا إعلانات} one {إعلان واحد} other {{count} إعلانات}}",
     "emptyListings": "لا إعلانات في هذه الحالة.",
@@ -771,7 +785,10 @@
     "boostPriceSaved": "تم حفظ سعر الترويج",
     "recentPayments": "أحدث المدفوعات",
     "noPayments": "لا توجد مدفوعات بعد.",
-    "dealerPackage": "باقة المعرض"
+    "dealerPackage": "باقة المعرض",
+    "engagementHeading": "تفاعل المشترين",
+    "engagementHint": "تُحسب على الإعلانات المنشورة فقط، ولا تُحسب مشاهدات البائع لإعلانه أو الزيارات الآلية.",
+    "topListings": "الإعلانات الأكثر مشاهدة"
   },
   "dealerDashboard": {
     "title": "لوحة المعرض",
@@ -1078,7 +1095,13 @@
     "edit": "تعديل",
     "editResubmit": "تعديل وإعادة الإرسال",
     "rejectedReasonLabel": "لم تتم الموافقة — السبب",
-    "rejectedNoReason": "لم يُذكر سبب. راجع الإعلان ثم أعد إرساله."
+    "rejectedNoReason": "لم يُذكر سبب. راجع الإعلان ثم أعد إرساله.",
+    "statsLabel": "أداء الإعلان",
+    "statViews": "{count, plural, one {مشاهدة واحدة} two {مشاهدتان} few {{count} مشاهدات} many {{count} مشاهدة} other {{count} مشاهدة}}",
+    "statCalls": "{count, plural, one {اتصال واحد} two {اتصالان} few {{count} اتصالات} many {{count} اتصالًا} other {{count} اتصال}}",
+    "statWhatsapp": "واتساب {count}",
+    "statShares": "{count, plural, one {مشاركة واحدة} two {مشاركتان} few {{count} مشاركات} many {{count} مشاركة} other {{count} مشاركة}}",
+    "statSaves": "{count, plural, one {حفظ واحد} two {حفظان} few {{count} مرات حفظ} many {{count} مرة حفظ} other {{count} مرة حفظ}}"
   },
   "favorites": {
     "title": "المفضلة",
@@ -1194,5 +1217,36 @@
     "addressLabel": "العنوان",
     "address": "البرشاء الثانية، دبي، الإمارات العربية المتحدة",
     "footerLine": "تديره بومايد للتسويق والعلاقات العامة · رخصة تجارية في دبي رقم 1598273"
+  },
+  "profile": {
+    "title": "ملفي الشخصي",
+    "subtitle": "اسمك وبيانات التواصل وكلمة المرور.",
+    "accountTitle": "بيانات تسجيل الدخول",
+    "email": "البريد الإلكتروني",
+    "loginPhone": "الجوال (لتسجيل الدخول)",
+    "memberSince": "عضو منذ",
+    "loginHint": "لتغيير البريد الإلكتروني أو رقم الجوال المستخدم لتسجيل الدخول، تواصل مع الدعم.",
+    "detailsTitle": "البيانات الظاهرة",
+    "displayName": "الاسم الظاهر",
+    "displayNameHint": "يظهر للمشترين في إعلاناتك.",
+    "whatsapp": "رقم واتساب",
+    "whatsappHint": "مع رمز الدولة، مثل ‎+971 50 123 4567. يُستخدم لزر واتساب في إعلاناتك ما لم يكن للإعلان رقم خاص.",
+    "language": "اللغة المفضلة",
+    "save": "حفظ التغييرات",
+    "saved": "تم حفظ الملف الشخصي",
+    "passwordTitle": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور الجديدة",
+    "changePassword": "تغيير كلمة المرور",
+    "passwordChanged": "تم تغيير كلمة المرور",
+    "errorName": "أدخل اسمًا من 2 إلى 60 حرفًا.",
+    "errorPhone": "أدخل رقم واتساب صحيحًا مع رمز الدولة.",
+    "errorMismatch": "كلمتا المرور الجديدتان غير متطابقتين.",
+    "errorWeak": "استخدم 8 أحرف على الأقل.",
+    "errorSame": "اختر كلمة مرور مختلفة عن الحالية.",
+    "errorWrongPassword": "كلمة المرور الحالية غير صحيحة.",
+    "errorRateLimited": "محاولات كثيرة. حاول مجددًا بعد 15 دقيقة.",
+    "errorGeneric": "حدث خطأ ما. حاول مرة أخرى."
   }
 }

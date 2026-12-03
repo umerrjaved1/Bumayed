@@ -98,6 +98,7 @@ export function toPublicDto(row: ListingRow): ListingPublicDto {
     slug: row.slug,
     category,
     title: row.title,
+    views: row.viewsCount ?? 0,
     price: row.price,
     currency: row.currency as CurrencyCode,
     priceAed: row.priceAed,
