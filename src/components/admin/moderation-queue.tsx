@@ -83,7 +83,9 @@ export function ModerationQueue({
           }}
         >
           <SelectTrigger className="w-48">
-            <SelectValue />
+            <SelectValue>
+              {(v: string) => t(`listingStatus.${v}` as "listingStatus.ALL")}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {[
