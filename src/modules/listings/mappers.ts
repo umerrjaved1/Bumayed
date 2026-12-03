@@ -150,7 +150,9 @@ export function toPublicDto(row: ListingRow): ListingPublicDto {
         : !!row.seller.emailVerifiedAt,
       phone,
       whatsapp,
-      dealerName: dealer?.businessName,
+      // Only real dealers show a business name; an old dealer profile on a
+      // non-dealer account (e.g. an admin) must not replace the seller's name.
+      dealerName: isDealer ? dealer?.businessName : undefined,
     },
   };
 }
