@@ -135,16 +135,30 @@ export async function registerUser(
       ? "email_sent"
       : "email_unavailable";
 
+  // Say so when the details are taken. Reporting success here used to leave
+  // people (dealers reusing a number from a personal account) with no account
+  // and a sign-in that could never work.
   if (email) {
     const exists = await prisma.user.findUnique({ where: { email } });
     if (exists) {
-      // Avoid account enumeration — same generic response as success path for duplicates
-      return { ok: true, verification: plannedMode };
+      return {
+        ok: false,
+        code: "ACCOUNT_EXISTS",
+        message:
+          "An account with this email already exists. Please sign in, or use the forgot password link.",
+      };
     }
   }
   if (phone) {
     const exists = await prisma.user.findUnique({ where: { phone } });
-    if (exists) return { ok: true, verification: plannedMode };
+    if (exists) {
+      return {
+        ok: false,
+        code: "ACCOUNT_EXISTS",
+        message:
+          "An account with this mobile number already exists. Please sign in, or use a different number.",
+      };
+    }
   }
 
   const passwordHash = await hashPassword(input.password);
