@@ -105,6 +105,7 @@ export function toPublicDto(row: ListingRow): ListingPublicDto {
     priceAed: row.priceAed,
     country: row.countryCode as GccCode,
     negotiable: row.negotiable,
+    sold: row.status === "SOLD",
     year: row.year ?? 0,
     mileageKm: row.mileageKm,
     make: row.make?.nameEn ?? row.customMake ?? "",

@@ -5,7 +5,6 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  BadgeCheck,
   Building2,
   Camera,
   Car,
@@ -51,6 +50,7 @@ export type ListingCardData = Partial<
     | "photoCount"
     | "featured"
     | "urgent"
+    | "sold"
     | "premium"
     | "plateEmirate"
     | "plateCode"
@@ -72,7 +72,6 @@ export function ListingCard({
   const t = useTranslations("listing");
   const te = useTranslations("emirates");
   const tp = useTranslations("plates");
-  const tf = useTranslations("filters");
   const tpr = useTranslations("property");
   const locale = useLocale();
   // Region names come with the ad; entries saved on this device before
@@ -122,7 +121,6 @@ export function ListingCard({
           ? [`${nf.format(listing.mileageKm)} ${t("km")}`]
           : []),
       ];
-  const sellerType = listing.seller?.type;
 
   return (
     <div className="group/card relative h-full">
@@ -165,6 +163,13 @@ export function ListingCard({
             )}
 
             {/* Badges */}
+            {listing.sold && (
+              <div className="absolute inset-0 z-10 grid place-items-center bg-black/35">
+                <span className="rounded-md bg-destructive px-4 py-1.5 text-sm font-bold tracking-wide text-white uppercase shadow-md">
+                  {property?.purpose === "rent" ? t("rented") : t("sold")}
+                </span>
+              </div>
+            )}
             {(listing.premium ||
               listing.featured ||
               listing.urgent ||
@@ -246,14 +251,6 @@ export function ListingCard({
                 <MapPin className="size-3.5 shrink-0" aria-hidden />
                 <span className="truncate">{regionLabel}</span>
               </span>{" "}
-              {sellerType && (
-                <span className="inline-flex shrink-0 items-center gap-1 font-medium">
-                  {sellerType === "dealer" && (
-                    <BadgeCheck className="size-3.5 text-primary" aria-hidden />
-                  )}
-                  {tf(sellerType)}
-                </span>
-              )}
             </div>
           </div>
         </article>

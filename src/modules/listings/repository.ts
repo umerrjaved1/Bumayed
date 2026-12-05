@@ -92,12 +92,23 @@ function keywordWhere(keyword: string): Prisma.ListingWhereInput[] {
  * Public pages only show ads from countries that are switched on, so adding a
  * country's data (or dev sample ads) never exposes it before launch.
  */
+const SOLD_VISIBLE_MS = 14 * 24 * 60 * 60 * 1000;
+
 const IN_ACTIVE_COUNTRY = { emirate: { country: { isActive: true } } } as const;
 
 /** Build Prisma where for server-side filters (playbook §7.3). */
 export function buildSearchWhere(q: ListingQuery): Prisma.ListingWhereInput {
   const and: Prisma.ListingWhereInput[] = [
-    { status: ListingStatus.ACTIVE },
+    {
+      OR: [
+        { status: ListingStatus.ACTIVE },
+        // Recently sold ads stay listed with a "Sold" tag for two weeks.
+        {
+          status: ListingStatus.SOLD,
+          soldAt: { gte: new Date(Date.now() - SOLD_VISIBLE_MS) },
+        },
+      ],
+    },
     IN_ACTIVE_COUNTRY,
     { category: { code: CATEGORY_CODE_TO_ENUM[q.category] } },
   ];

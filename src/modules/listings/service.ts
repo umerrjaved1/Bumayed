@@ -51,7 +51,9 @@ export async function getVisibleListingBySlug(
 } | null> {
   const row = await repo.findBySlug(slug);
   if (!row || row.status === ListingStatus.REMOVED) return null;
-  const preview = row.status !== ListingStatus.ACTIVE;
+  // Sold ads stay public (tagged "Sold") so shared links keep working.
+  const preview =
+    row.status !== ListingStatus.ACTIVE && row.status !== ListingStatus.SOLD;
   if (preview && !canManageListing(user, row.sellerId)) return null;
   return {
     listing: toPublicDto(row),
