@@ -189,7 +189,9 @@ export function ListingWizard({
     ? normalizePhoneInput(phoneNational, phoneDial)
     : "";
   const [videoUrl, setVideoUrl] = useState(initial?.videoUrl ?? "");
-  const [approvalRequired, setApprovalRequired] = useState(true);
+  const [approvalSwitch, setApprovalRequired] = useState(true);
+  // Property ads are always reviewed, whatever the approval switch says.
+  const approvalRequired = approvalSwitch || category === "property";
 
   const makeIsOther = makeId === OTHER;
   const modelIsOther = makeIsOther || modelId === OTHER;
@@ -417,10 +419,8 @@ export function ListingWizard({
 
   async function next() {
     setError(null);
-    if (step === "category" && isProperty && !propertyAccess.allowed) {
-      setError(t("propertyVerifiedOnly"));
-      return;
-    }
+    // The notice under the category buttons already explains why.
+    if (step === "category" && isProperty && !propertyAccess.allowed) return;
     if (step === "specs" && isPlates) {
       if (!PLATE_CODE_RE.test(plateCode)) {
         setError(tp("codeInvalid"));
