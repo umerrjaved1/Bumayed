@@ -294,7 +294,7 @@
     },
     "terms": {
       "title": "Terms & Conditions",
-      "updated": "Last updated: 2 December 2026",
+      "updated": "Last updated: 7 December 2026",
       "sections": [
         {
           "h": "1. Who we are",
@@ -305,14 +305,14 @@
         {
           "h": "2. What BuMayed is",
           "p": [
-            "BuMayed is an online classifieds platform. We publish ads for cars, motorcycles, boats and number plates and let buyers contact sellers. We do not own, inspect or sell the items listed, we do not take part in negotiation, payment, transfer or delivery between buyers and sellers, and we are not a party to any sale."
+            "BuMayed is an online classifieds platform. We publish ads for cars, motorcycles, boats, number plates and real estate and let buyers contact sellers. We do not own, inspect or sell the items listed, we do not take part in negotiation, payment, transfer or delivery between buyers and sellers, and we are not a party to any sale."
           ]
         },
         {
           "h": "3. Accounts",
           "list": [
             "You must be at least 18 years old and give accurate details. You are responsible for everything done through your account and for keeping your password safe.",
-            "Dealers must hold a valid UAE trade licence for vehicle or boat trading and keep it up to date in the dealer dashboard.",
+            "Dealers must hold a valid UAE trade licence for what they sell (vehicle or boat trading, or real estate brokerage) and keep it up to date in the dealer dashboard. Real estate companies and brokers must also be verified by us before they can post real estate.",
             "We may suspend or close accounts that break these terms or the law."
           ]
         },
@@ -333,7 +333,7 @@
           ],
           "list": [
             "Stolen vehicles or boats, or items with forged, altered or missing registration, chassis (VIN) or engine numbers, or a tampered odometer.",
-            "Items you do not own or are not authorised to sell, and ads for anything other than cars, motorcycles, boats and UAE number plates.",
+            "Items you do not own or are not authorised to sell, and ads for anything other than cars, motorcycles, boats, UAE number plates and real estate.",
             "Counterfeit or fake goods, and items whose sale is restricted or banned under UAE law.",
             "Number plates offered other than through an official transfer with the relevant authority (for example RTA).",
             "Misleading prices, bait ads, duplicate ads, or ads posted to collect deposits or personal data.",
@@ -481,7 +481,7 @@
     }
   },
   "footer": {
-    "aboutBlurb": "BuMayed is the UAE marketplace for cars, motorcycles and boats. Buy and sell directly, in English and Arabic.",
+    "aboutBlurb": "BuMayed is the UAE marketplace for cars, motorcycles, boats, number plates and real estate. Buy and sell directly, in English and Arabic.",
     "quickLinks": "Quick links",
     "categories": "Categories",
     "legal": "Legal",
@@ -711,6 +711,11 @@
       "totalShares": "Shares",
       "totalSaves": "Saves"
     },
+    "declarationPermit": "Permit",
+    "declarationBrn": "BRN",
+    "declarationCompany": "Company",
+    "declarationOrn": "ORN",
+    "declarationMissing": "No permit declaration (posted before it was required)",
     "listingCount": "{count, plural, =0 {No listings} one {# listing} other {# listings}}",
     "emptyListings": "No listings match.",
     "emptyDealers": "No dealers found.",

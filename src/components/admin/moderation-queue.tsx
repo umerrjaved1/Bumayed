@@ -167,6 +167,29 @@ export function ModerationQueue({
                   {item.category} · {item.location} · {item.currency}{" "}
                   {item.price.toLocaleString("en-AE")} · {item.sellerName}
                 </p>
+                {item.declaration ? (
+                  <p className="rounded border bg-muted/40 px-2 py-1 text-xs">
+                    {item.declaration.permit ||
+                    item.declaration.brn ||
+                    item.declaration.orn ? (
+                      <>
+                        {t("declarationPermit")}:{" "}
+                        <strong>{item.declaration.permit || "—"}</strong>
+                        {" · "}
+                        {t("declarationBrn")}:{" "}
+                        <strong>{item.declaration.brn || "—"}</strong>
+                        {" · "}
+                        {t("declarationCompany")}:{" "}
+                        <strong>{item.declaration.company || "—"}</strong>
+                        {" · "}
+                        {t("declarationOrn")}:{" "}
+                        <strong>{item.declaration.orn || "—"}</strong>
+                      </>
+                    ) : (
+                      t("declarationMissing")
+                    )}
+                  </p>
+                ) : null}
                 {item.rejectionReason ? (
                   <p className="text-sm text-destructive">
                     {item.rejectionReason}

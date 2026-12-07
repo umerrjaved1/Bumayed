@@ -43,6 +43,16 @@ export type AdminListingRow = {
   location: string;
   imageUrl: string | null;
   openReports: number;
+  /**
+   * Real estate only: the permit, broker and company the seller declared, for
+   * the moderator to check before approving. Null for other categories.
+   */
+  declaration: {
+    permit: string;
+    brn: string;
+    company: string;
+    orn: string;
+  } | null;
 };
 
 export function mapListingRow(row: Record<string, unknown>): AdminListingRow {
@@ -58,6 +68,10 @@ export function mapListingRow(row: Record<string, unknown>): AdminListingRow {
   const city = row.city as { nameEn?: string } | undefined;
   const images = row.images as Array<{ objectKey?: string }> | undefined;
   const reports = row.reports as unknown[] | undefined;
+  const specs = (row.specs ?? {}) as Record<string, unknown>;
+  const text = (key: string) =>
+    typeof specs[key] === "string" ? (specs[key] as string) : "";
+  const isProperty = (row.category as { code?: string } | undefined)?.code === "REAL_ESTATE";
 
   return {
     id: String(row.id),
@@ -82,6 +96,14 @@ export function mapListingRow(row: Record<string, unknown>): AdminListingRow {
       ? publicUrlForKey(String(images[0].objectKey))
       : null,
     openReports: reports?.length ?? 0,
+    declaration: isProperty
+      ? {
+          permit: text("permitNumber"),
+          brn: text("brokerBrn"),
+          company: text("companyName"),
+          orn: text("companyOrn"),
+        }
+      : null,
   };
 }
 
