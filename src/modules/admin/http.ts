@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp as authClientIp } from "@/modules/auth/rate-limit";
 
 const STATUS: Record<string, number> = {
   UNAUTHORIZED: 401,
@@ -88,9 +89,6 @@ export function adminErrorResponse(err: unknown, fallbackMessage: string) {
 }
 
 export function clientIp(request: Request): string | null {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    request.headers.get("x-real-ip") ??
-    null
-  );
+  const ip = authClientIp(request);
+  return ip === "unknown" ? null : ip;
 }

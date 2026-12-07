@@ -243,6 +243,13 @@ export async function authenticateCredentials(input: {
   if (!rl.ok) return { ok: false, code: "RATE_LIMITED" };
 
   const identifier = input.identifier.trim();
+  // Per-account limit too, so rotating IPs cannot brute-force one account.
+  const perAccount = await consumeRateLimit({
+    bucket: `login:id:${identifier.toLowerCase()}`,
+    limit: 10,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!perAccount.ok) return { ok: false, code: "RATE_LIMITED" };
   const email = identifier.includes("@")
     ? normalizeEmail(identifier)
     : null;

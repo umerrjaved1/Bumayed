@@ -5,9 +5,11 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 /**
  * Security headers on every response. The CSP covers framing, plugins,
- * <base> and form targets; script-src is left open because Next.js inline
- * scripts would need per-request nonces.
+ * <base> and form targets, and script-src limits scripts to our own origin
+ * (inline stays allowed: strict mode would need per-request nonces).
  */
+const isDev = process.env.NODE_ENV !== "production";
+
 const securityHeaders = [
   {
     key: "Strict-Transport-Security",
@@ -23,6 +25,9 @@ const securityHeaders = [
   {
     key: "Content-Security-Policy",
     value: [
+      // Inline scripts stay allowed (Next.js needs nonces for strict mode),
+      // but scripts from other origins and string-eval are blocked.
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
       "frame-ancestors 'none'",
       "object-src 'none'",
       "base-uri 'self'",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { formatLocale, isArabic } from "@/lib/locale";
+import { safeJsonLd } from "@/lib/json-ld";
 import {
   BadgeCheck,
   Bath,
@@ -493,7 +494,7 @@ export default async function ListingDetailPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: safeJsonLd({
             "@context": "https://schema.org",
             "@type":
               listing.category === "property"
