@@ -466,6 +466,14 @@ export async function countKeywordMatches(
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** The dealer (company or broker) profile behind an account, if it has one. */
+export async function findDealerProfileByUserId(userId: string) {
+  return prisma.dealerProfile.findUnique({
+    where: { userId },
+    select: { businessName: true, verificationStatus: true },
+  });
+}
+
 export async function findListingById(id: string) {
   // The id column is a UUID; querying with a slug would make Postgres throw.
   if (!UUID_RE.test(id)) return null;

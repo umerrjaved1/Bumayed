@@ -29,7 +29,7 @@ import {
 import { PlateBadge, plateEmirateName } from "@/components/shared/plate-badge";
 import { parsePropertySpecs } from "@/modules/listings/property";
 import {
-  PermitField,
+  DeclarationFields,
   PropertyFields,
   initialPropertyForm,
   propertyFormToSpecs,
@@ -87,13 +87,21 @@ const OTHER = "__other__";
 export function ListingWizard({
   defaultCountry = "AE",
   initial,
+  propertyAccess = { allowed: false, companyName: "" },
 }: {
   /** Country pre-selected for the ad (the one the seller is browsing). */
   defaultCountry?: GccCode;
+  /**
+   * Real estate is for verified companies and brokers only. `companyName`
+   * prefills the declaration.
+   */
+  propertyAccess?: { allowed: boolean; companyName: string };
   /** An existing draft or rejected ad to edit and (re)submit. */
   initial?: EditableListing;
 }) {
   const editing = !!initial;
+  /** Editing an ad that is already live (or paused), not a draft. */
+  const liveEdit = initial?.status === "ACTIVE" || initial?.status === "PAUSED";
   const locale = useLocale();
   const t = useTranslations("wizard");
   const te = useTranslations("emirates");
@@ -149,6 +157,7 @@ export function ListingWizard({
     initialPropertyForm(
       initial?.propertySpecs,
       initial?.country ?? defaultCountry,
+      propertyAccess.companyName,
     ),
   );
   // Year built is optional for property, unlike a vehicle's model year.
@@ -408,6 +417,10 @@ export function ListingWizard({
 
   async function next() {
     setError(null);
+    if (step === "category" && isProperty && !propertyAccess.allowed) {
+      setError(t("propertyVerifiedOnly"));
+      return;
+    }
     if (step === "specs" && isPlates) {
       if (!PLATE_CODE_RE.test(plateCode)) {
         setError(tp("codeInvalid"));
@@ -504,6 +517,17 @@ export function ListingWizard({
         setError(t("cityRequired"));
         return;
       }
+      if (isProperty) {
+        // UAE ads need the permit, BRN, company name and ORN.
+        const declared = parsePropertySpecs(propertyFormToSpecs(property), {
+          strict: true,
+          requireDeclaration: country === "AE",
+        });
+        if (!declared.ok) {
+          setError(tpr(propertyIssueKey(declared.issue)));
+          return;
+        }
+      }
     }
     if (step === "price" || step === "photos") {
       const ok = await save(false);
@@ -575,6 +599,11 @@ export function ListingWizard({
                 </Button>
               ))}
           </div>
+        )}
+        {step === "category" && isProperty && !propertyAccess.allowed && (
+          <Alert>
+            <AlertDescription>{t("propertyVerifiedOnly")}</AlertDescription>
+          </Alert>
         )}
 
         {step === "specs" && isPlates && (
@@ -953,12 +982,11 @@ export function ListingWizard({
               </select>
             </Field>
             {isProperty && (
-              <PermitField
+              <DeclarationFields
                 country={country}
-                value={property.permitNumber}
-                onChange={(v) =>
-                  setProperty((p) => ({ ...p, permitNumber: v }))
-                }
+                emirateCode={emirateCode}
+                value={property}
+                onChange={(patch) => setProperty((p) => ({ ...p, ...patch }))}
               />
             )}
             <PhoneField
@@ -1068,9 +1096,15 @@ export function ListingWizard({
             </p>
             {step === "submit" && (
               <p className="text-muted-foreground">
-                {initial?.status === "REJECTED"
-                  ? t(approvalRequired ? "resubmitHint" : "resubmitHintDirect")
-                  : t(approvalRequired ? "submitHint" : "submitHintDirect")}
+                {liveEdit
+                  ? t(approvalRequired ? "liveEditHint" : "liveEditHintDirect")
+                  : initial?.status === "REJECTED"
+                    ? t(
+                        approvalRequired
+                          ? "resubmitHint"
+                          : "resubmitHintDirect",
+                      )
+                    : t(approvalRequired ? "submitHint" : "submitHintDirect")}
               </p>
             )}
           </div>
@@ -1092,20 +1126,25 @@ export function ListingWizard({
           </Button>
         ) : (
           <>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={pending}
-              onClick={() => save(false)}
-            >
-              {t("saveDraft")}
-            </Button>
+            {/* A live ad has no draft to keep: it is saved as one step. */}
+            {!liveEdit && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pending}
+                onClick={() => save(false)}
+              >
+                {t("saveDraft")}
+              </Button>
+            )}
             <Button type="button" disabled={pending} onClick={() => save(true)}>
               {pending
                 ? t("submitting")
-                : initial?.status === "REJECTED"
-                  ? t(approvalRequired ? "resubmit" : "resubmitDirect")
-                  : t(approvalRequired ? "submit" : "submitDirect")}
+                : liveEdit
+                  ? t("saveChanges")
+                  : initial?.status === "REJECTED"
+                    ? t(approvalRequired ? "resubmit" : "resubmitDirect")
+                    : t(approvalRequired ? "submit" : "submitDirect")}
             </Button>
           </>
         )}

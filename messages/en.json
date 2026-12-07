@@ -320,6 +320,7 @@
             "You may only list items you own or are authorised to sell, at a real price, in the right category.",
             "Descriptions and photos must be accurate and must disclose known defects, accident history and any outstanding finance or mortgage.",
             "Ads are reviewed before going live. We may change the category of, reject, pause or remove any ad that breaks these terms, without refunding any boost on that ad.",
+            "Real estate ads can only be posted by verified real estate companies and brokers, and every real estate ad is reviewed before it goes live. The advertiser is responsible for holding valid permits and licences (advertising permit, broker licence number and company licence number) for each ad, and for the accuracy of the details shown. We may remove any real estate ad without a valid permit, at any time and without notice.",
             "You give BuMayed a non-exclusive, royalty-free licence to display, resize and promote your ad text and photos on the site and in our marketing while the ad is live."
           ]
         },
@@ -1016,6 +1017,10 @@
     "resubmitDirect": "Post ad",
     "resubmitHint": "After you resubmit, your ad is reviewed again before buyers can see it.",
     "resubmitHintDirect": "After you post, buyers can see the ad immediately.",
+    "propertyVerifiedOnly": "Property ads can only be posted by verified real estate companies and brokers. Individuals cannot post property. Contact us to register and verify your company or broker account.",
+    "saveChanges": "Save changes",
+    "liveEditHint": "Price, photos, contact and details update right away. If you change the title, description or video, your ad is reviewed again before buyers see the new version.",
+    "liveEditHintDirect": "Your changes are shown to buyers immediately.",
     "removePhoto": "Remove photo",
     "photoRemoveError": "Could not remove the photo. Try again.",
     "guide": {
@@ -1313,7 +1318,27 @@
         "BH": "Agents in Bahrain must be licensed by RERA and show the licence number on ads.",
         "OM": "Brokers in Oman are licensed by the Ministry of Housing and Urban Planning. Owners can leave this empty."
       },
+      "labelEmirate": {
+        "DXB": "Dubai permit number (DLD / RERA Trakheesi)",
+        "AUH": "Abu Dhabi permit number (ADREC)",
+        "other": "Advertising permit number"
+      },
+      "hintEmirate": {
+        "DXB": "The Trakheesi advertising permit issued by the Dubai Land Department (RERA) for this property.",
+        "AUH": "The advertising permit issued by ADREC (Abu Dhabi Real Estate Centre) for this property.",
+        "other": "The advertising permit issued by the real estate authority of this emirate for this property."
+      },
       "disclaimer": "Check the number with the regulator before you pay anything."
+    },
+    "declaration": {
+      "title": "Permit and broker declaration",
+      "intro": "UAE property ads must show the advertising permit and the licence details of the broker and company. These are shown on your ad and checked by our team before it goes live.",
+      "brn": "Broker licence number (BRN)",
+      "company": "Real estate company name",
+      "orn": "Company licence number (ORN)",
+      "brnShort": "Broker (BRN)",
+      "companyShort": "Company",
+      "ornShort": "Company (ORN)"
     },
     "safetyNote": "View the property in person and check the title deed or tenancy contract before paying. Never send a deposit or booking fee for a place you have not seen.",
     "searchLabel": "Area, building or developer",
@@ -1328,6 +1353,9 @@
       "bathrooms": "Choose the number of bathrooms.",
       "handoverYear": "Choose a handover year within the next 15 years.",
       "permitNumber": "Enter a valid permit number (letters, digits, / or -).",
+      "brokerBrn": "Enter the broker's licence number (BRN): letters and digits only.",
+      "companyName": "Enter the real estate company name.",
+      "companyOrn": "Enter the company's licence number (ORN): letters and digits only.",
       "yearBuilt": "Enter a year built between 1950 and next year."
     }
   },

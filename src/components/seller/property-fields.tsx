@@ -22,6 +22,7 @@ import {
   hasRooms,
   isPropertyPurpose,
   isPropertyType,
+  permitAuthorityFor,
   type AreaUnit,
   type PropertyAmenity,
   type PropertyIssue,
@@ -52,6 +53,9 @@ export type PropertyFormState = {
   floorLevel: string;
   totalFloors: string;
   permitNumber: string;
+  brokerBrn: string;
+  companyName: string;
+  companyOrn: string;
   amenities: PropertyAmenity[];
 };
 
@@ -62,6 +66,8 @@ const str = (v: unknown) =>
 export function initialPropertyForm(
   specs: Record<string, string | number | boolean> | undefined,
   country: string,
+  /** The verified company's name, used until the seller types another. */
+  defaultCompany = "",
 ): PropertyFormState {
   const s = specs ?? {};
   return {
@@ -89,6 +95,9 @@ export function initialPropertyForm(
     floorLevel: str(s.floorLevel),
     totalFloors: str(s.totalFloors),
     permitNumber: str(s.permitNumber),
+    brokerBrn: str(s.brokerBrn),
+    companyName: str(s.companyName) || defaultCompany,
+    companyOrn: str(s.companyOrn),
     amenities: PROPERTY_AMENITIES.filter((a) => s[amenitySpecKey(a)] === true),
   };
 }
@@ -133,6 +142,9 @@ export function propertyFormToSpecs(
   }
   if (f.developer.trim()) out.developer = f.developer.trim();
   if (f.permitNumber.trim()) out.permitNumber = f.permitNumber.trim();
+  if (f.brokerBrn.trim()) out.brokerBrn = f.brokerBrn.trim();
+  if (f.companyName.trim()) out.companyName = f.companyName.trim();
+  if (f.companyOrn.trim()) out.companyOrn = f.companyOrn.trim();
   for (const a of f.amenities) out[amenitySpecKey(a)] = true;
   return out;
 }
@@ -519,29 +531,89 @@ export function PropertyFields({
   );
 }
 
-/** Permit input, shown on the location step once the country is known. */
-export function PermitField({
+/**
+ * Permit and broker declaration, shown on the location step once the country
+ * and emirate are known. In the UAE the permit (which depends on the emirate),
+ * the broker's BRN, and the company name and ORN are all required and shown on
+ * the ad. Elsewhere only the country's own permit is asked for.
+ */
+export function DeclarationFields({
   country,
+  emirateCode,
   value,
   onChange,
 }: {
   country: string;
-  value: string;
-  onChange: (v: string) => void;
+  emirateCode: string;
+  value: PropertyFormState;
+  onChange: (patch: Partial<PropertyFormState>) => void;
 }) {
   const t = useTranslations("property");
+  const uae = country === "AE";
+  const authority = permitAuthorityFor(emirateCode);
   return (
-    <Field label={t(`permit.label.${country}`)} htmlFor="p-permit">
-      <Input
-        id="p-permit"
-        value={value}
-        maxLength={40}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      <p className="text-xs text-muted-foreground">
-        {t(`permit.hint.${country}`)}
-      </p>
-    </Field>
+    <fieldset className="space-y-4 rounded-lg border p-4">
+      <legend className="px-1 text-sm font-semibold">
+        {t("declaration.title")}
+      </legend>
+      {uae && (
+        <p className="text-xs text-muted-foreground">
+          {t("declaration.intro")}
+        </p>
+      )}
+      <Field
+        label={
+          uae
+            ? `${t(`permit.labelEmirate.${authority}`)} *`
+            : t(`permit.label.${country}`)
+        }
+        htmlFor="p-permit"
+      >
+        <Input
+          id="p-permit"
+          value={value.permitNumber}
+          maxLength={40}
+          required={uae}
+          onChange={(e) => onChange({ permitNumber: e.target.value })}
+        />
+        <p className="text-xs text-muted-foreground">
+          {uae
+            ? t(`permit.hintEmirate.${authority}`)
+            : t(`permit.hint.${country}`)}
+        </p>
+      </Field>
+      {uae && (
+        <>
+          <Field label={`${t("declaration.brn")} *`} htmlFor="p-brn">
+            <Input
+              id="p-brn"
+              value={value.brokerBrn}
+              maxLength={20}
+              required
+              onChange={(e) => onChange({ brokerBrn: e.target.value })}
+            />
+          </Field>
+          <Field label={`${t("declaration.company")} *`} htmlFor="p-company">
+            <Input
+              id="p-company"
+              value={value.companyName}
+              maxLength={80}
+              required
+              onChange={(e) => onChange({ companyName: e.target.value })}
+            />
+          </Field>
+          <Field label={`${t("declaration.orn")} *`} htmlFor="p-orn">
+            <Input
+              id="p-orn"
+              value={value.companyOrn}
+              maxLength={20}
+              required
+              onChange={(e) => onChange({ companyOrn: e.target.value })}
+            />
+          </Field>
+        </>
+      )}
+    </fieldset>
   );
 }
 

@@ -33,6 +33,7 @@ import {
   getSimilarListings,
   getVisibleListingBySlug,
 } from "@/modules/listings/service";
+import { permitAuthorityFor } from "@/modules/listings/property";
 import { privateRobots, siteUrl } from "@/lib/seo";
 import { parseVideoUrl } from "@/lib/video";
 import { Badge } from "@/components/ui/badge";
@@ -177,6 +178,11 @@ export default async function ListingDetailPage({
   const property =
     listing.category === "property" ? (listing.property ?? null) : null;
   const unitLabel = property ? tpr(`unit.${property.areaUnit}`) : "";
+  // The permit's name depends on the emirate (Dubai, Abu Dhabi, other).
+  const permitLabel =
+    listing.country === "AE"
+      ? tpr(`permit.labelEmirate.${permitAuthorityFor(listing.emirate)}`)
+      : tpr(`permit.label.${listing.country}`);
   const pricePerUnit =
     property && property.purpose === "sale" && property.areaValue > 0
       ? Math.round(listing.price / property.areaValue)
@@ -241,7 +247,16 @@ export default async function ListingDetailPage({
           ? [{ label: tpr("yearBuilt"), value: String(listing.year) }]
           : []),
         ...(property.permitNumber
-          ? [{ label: tpr(`permit.label.${listing.country}`), value: property.permitNumber }]
+          ? [{ label: permitLabel, value: property.permitNumber }]
+          : []),
+        ...(property.brokerBrn
+          ? [{ label: tpr("declaration.brnShort"), value: property.brokerBrn }]
+          : []),
+        ...(property.companyName
+          ? [{ label: tpr("declaration.companyShort"), value: property.companyName }]
+          : []),
+        ...(property.companyOrn
+          ? [{ label: tpr("declaration.ornShort"), value: property.companyOrn }]
           : []),
       ]
     : [];
@@ -683,17 +698,43 @@ export default async function ListingDetailPage({
           )}
 
           {property?.permitNumber && (
-            <p className="mt-4 flex items-start gap-2 rounded-lg border bg-surface px-3 py-2.5 text-xs text-muted-foreground">
+            <div className="mt-4 flex items-start gap-2 rounded-lg border bg-surface px-3 py-2.5 text-sm text-muted-foreground">
               <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>
-                {tpr(`permit.label.${listing.country}`)}:{" "}
-                <span className="font-semibold text-foreground tabular-nums">
-                  {property.permitNumber}
-                </span>
-                {". "}
-                {tpr("permit.disclaimer")}
-              </span>
-            </p>
+              <div className="space-y-1">
+                <p>
+                  {permitLabel}:{" "}
+                  <span className="font-semibold text-foreground tabular-nums">
+                    {property.permitNumber}
+                  </span>
+                </p>
+                {property.brokerBrn && (
+                  <p>
+                    {tpr("declaration.brn")}:{" "}
+                    <span className="font-semibold text-foreground tabular-nums">
+                      {property.brokerBrn}
+                    </span>
+                  </p>
+                )}
+                {property.companyName && (
+                  <p>
+                    {tpr("declaration.company")}:{" "}
+                    <span className="font-semibold text-foreground">
+                      {property.companyName}
+                    </span>
+                    {property.companyOrn && (
+                      <>
+                        {" · "}
+                        {tpr("declaration.orn")}:{" "}
+                        <span className="font-semibold text-foreground tabular-nums">
+                          {property.companyOrn}
+                        </span>
+                      </>
+                    )}
+                  </p>
+                )}
+                <p className="text-xs">{tpr("permit.disclaimer")}</p>
+              </div>
+            </div>
           )}
 
           {/* Description */}

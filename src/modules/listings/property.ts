@@ -26,6 +26,9 @@
  *   floorLevel        floor of the unit (0 = ground)
  *   totalFloors       floors in the building
  *   permitNumber      advertising permit / licence number (country rules below)
+ *   brokerBrn         broker's RERA licence number          (required in the UAE)
+ *   companyName       real estate company name              (required in the UAE)
+ *   companyOrn        company's ORN licence number          (required in the UAE)
  *   amenity_<key>     true for each amenity in PROPERTY_AMENITIES
  *
  * Booleans per amenity (instead of one list) let the search filter on a
@@ -165,6 +168,35 @@ export function permitKeyFor(country: GccCode | string): GccCode {
 }
 
 export const PERMIT_RE = /^[A-Za-z0-9][A-Za-z0-9 /-]{2,39}$/;
+/** Broker (BRN) and company (ORN) licence numbers: letters, digits and dashes. */
+export const LICENCE_RE = /^[A-Za-z0-9][A-Za-z0-9-]{2,19}$/;
+export const COMPANY_NAME_MAX = 80;
+
+/** The seven emirates. Property ads there carry a full broker declaration. */
+export const UAE_EMIRATE_CODES = [
+  "AUH",
+  "DXB",
+  "SHJ",
+  "AJM",
+  "UAQ",
+  "RAK",
+  "FUJ",
+] as const;
+
+export function isUaeEmirate(code: string | undefined | null): boolean {
+  return (UAE_EMIRATE_CODES as readonly string[]).includes(code ?? "");
+}
+
+/**
+ * Which regulator's permit an ad needs, by emirate: Dubai (DLD / RERA
+ * Trakheesi), Abu Dhabi (ADREC), any other emirate (its own advertising
+ * permit). Used for the label shown on the form and on the ad.
+ */
+export function permitAuthorityFor(
+  emirateCode: string | undefined | null,
+): "DXB" | "AUH" | "other" {
+  return emirateCode === "DXB" || emirateCode === "AUH" ? emirateCode : "other";
+}
 export const PAYMENT_PLAN_MAX = 60;
 export const DEVELOPER_MAX = 60;
 
@@ -257,6 +289,11 @@ export type PropertyDetails = {
   floorLevel?: number;
   totalFloors?: number;
   permitNumber?: string;
+  /** Broker's RERA licence number (BRN). */
+  brokerBrn?: string;
+  /** Real estate company name and its ORN licence number. */
+  companyName?: string;
+  companyOrn?: string;
   amenities: PropertyAmenity[];
 };
 
@@ -267,7 +304,10 @@ export type PropertyIssue =
   | "bedrooms"
   | "bathrooms"
   | "handoverYear"
-  | "permitNumber";
+  | "permitNumber"
+  | "brokerBrn"
+  | "companyName"
+  | "companyOrn";
 
 const MAX_AREA = 50_000_000; // a large farm in sqft still fits
 
@@ -280,7 +320,12 @@ const MAX_AREA = 50_000_000; // a large farm in sqft still fits
 export function parsePropertySpecs(
   specs: Record<string, unknown>,
   /** Strict = a seller is saving: an off-plan handover must be in the future. */
-  opts: { strict?: boolean; currentYear?: number } = {},
+  opts: {
+    strict?: boolean;
+    currentYear?: number;
+    /** UAE ads: permit, BRN, company name and ORN must all be filled in. */
+    requireDeclaration?: boolean;
+  } = {},
 ): { ok: true; value: PropertyDetails } | { ok: false; issue: PropertyIssue } {
   const purpose = specs.propertyPurpose;
   if (!isPropertyPurpose(purpose)) return { ok: false, issue: "purpose" };
@@ -358,10 +403,35 @@ export function parsePropertySpecs(
 
   out.developer = text(specs.developer, DEVELOPER_MAX);
 
+  const need = opts.requireDeclaration === true;
   const permit = text(specs.permitNumber, 40);
   if (permit !== undefined) {
     if (!PERMIT_RE.test(permit)) return { ok: false, issue: "permitNumber" };
     out.permitNumber = permit;
+  } else if (need) {
+    return { ok: false, issue: "permitNumber" };
+  }
+
+  // Broker and company declaration (RERA BRN, company name, ORN).
+  const brn = text(specs.brokerBrn, 20);
+  if (brn !== undefined) {
+    if (!LICENCE_RE.test(brn)) return { ok: false, issue: "brokerBrn" };
+    out.brokerBrn = brn;
+  } else if (need) {
+    return { ok: false, issue: "brokerBrn" };
+  }
+  const company = text(specs.companyName, COMPANY_NAME_MAX);
+  if (company !== undefined && company.length >= 2) {
+    out.companyName = company;
+  } else if (need) {
+    return { ok: false, issue: "companyName" };
+  }
+  const orn = text(specs.companyOrn, 20);
+  if (orn !== undefined) {
+    if (!LICENCE_RE.test(orn)) return { ok: false, issue: "companyOrn" };
+    out.companyOrn = orn;
+  } else if (need) {
+    return { ok: false, issue: "companyOrn" };
   }
 
   out.amenities = PROPERTY_AMENITIES.filter(
@@ -409,6 +479,9 @@ export function propertyToSpecs(
     floorLevel: p.floorLevel,
     totalFloors: p.totalFloors,
     permitNumber: p.permitNumber,
+    brokerBrn: p.brokerBrn,
+    companyName: p.companyName,
+    companyOrn: p.companyOrn,
   };
   for (const [k, v] of Object.entries(optional)) {
     if (v !== undefined) out[k] = v;
@@ -442,5 +515,8 @@ export const PROPERTY_SPEC_KEYS: readonly string[] = [
   "floorLevel",
   "totalFloors",
   "permitNumber",
+  "brokerBrn",
+  "companyName",
+  "companyOrn",
   ...PROPERTY_AMENITIES.map(amenitySpecKey),
 ];

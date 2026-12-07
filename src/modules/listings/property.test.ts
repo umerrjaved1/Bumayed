@@ -9,7 +9,9 @@ vi.mock("next/cache", () => ({
 import {
   areaUnitFor,
   fromSqm,
+  isUaeEmirate,
   parsePropertySpecs,
+  permitAuthorityFor,
   propertyToSpecs,
   toSqm,
 } from "./property";
@@ -37,17 +39,76 @@ const base = {
   },
 };
 
+const declared = {
+  permitNumber: "RERA-2024/118",
+  brokerBrn: "12345",
+  companyName: "Palm Realty LLC",
+  companyOrn: "9876",
+};
+const withDeclaration = (over: Record<string, unknown> = {}) => ({
+  ...base,
+  specs: { ...base.specs, ...declared, ...over },
+});
+
 describe("property specs", () => {
   it("accepts a rental without make, model, year or mileage", () => {
-    expect(listingWriteSchema.safeParse(base).success).toBe(true);
+    expect(listingWriteSchema.safeParse(withDeclaration()).success).toBe(true);
+  });
+
+  it("requires the permit, BRN, company and ORN for UAE emirates", () => {
+    for (const key of Object.keys(declared)) {
+      const specs: Record<string, unknown> = { ...withDeclaration().specs };
+      delete specs[key];
+      const r = listingWriteSchema.safeParse({ ...base, specs });
+      expect(r.success, `${key} should be required`).toBe(false);
+    }
+    // A blank company name is as good as none.
+    expect(
+      listingWriteSchema.safeParse(withDeclaration({ companyName: "  " }))
+        .success,
+    ).toBe(false);
+    // The same ad in Dubai, Abu Dhabi or Sharjah is held to the rule.
+    for (const emirateCode of ["DXB", "AUH", "SHJ"]) {
+      expect(listingWriteSchema.safeParse({ ...base, emirateCode }).success).toBe(
+        false,
+      );
+    }
+  });
+
+  it("only asks for the permit elsewhere in the Gulf, not the UAE-only licences", () => {
+    expect(
+      listingWriteSchema.safeParse({ ...base, emirateCode: "RUH" }).success,
+    ).toBe(true);
+  });
+
+  it("rejects malformed BRN and ORN numbers", () => {
+    const bad = (over: Record<string, unknown>) =>
+      listingWriteSchema.safeParse(withDeclaration(over)).success;
+    expect(bad({ brokerBrn: "<b>" })).toBe(false);
+    expect(bad({ brokerBrn: "12" })).toBe(false);
+    expect(bad({ companyOrn: "9 8 7" })).toBe(false);
+  });
+
+  it("stores the declaration on the listing specs", () => {
+    const r = parsePropertySpecs(withDeclaration().specs, {
+      requireDeclaration: true,
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(propertyToSpecs(r.value)).toMatchObject(declared);
+  });
+
+  it("picks the permit by emirate", () => {
+    expect(permitAuthorityFor("DXB")).toBe("DXB");
+    expect(permitAuthorityFor("AUH")).toBe("AUH");
+    expect(permitAuthorityFor("SHJ")).toBe("other");
+    expect(isUaeEmirate("RAK")).toBe(true);
+    expect(isUaeEmirate("RUH")).toBe(false);
   });
 
   it("requires purpose, type and a whole-number size", () => {
     const bad = (specs: Record<string, unknown>) =>
-      listingWriteSchema.safeParse({
-        ...base,
-        specs: { ...base.specs, ...specs },
-      }).success;
+      listingWriteSchema.safeParse(withDeclaration(specs)).success;
     expect(bad({ propertyPurpose: "lease" })).toBe(false);
     expect(bad({ propertyType: "castle" })).toBe(false);
     expect(bad({ areaValue: 0 })).toBe(false);

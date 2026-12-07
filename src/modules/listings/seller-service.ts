@@ -1,5 +1,11 @@
 import { statsFromRow } from "@/modules/listings/engagement";
-import { ListingStatus, Prisma, VideoProvider } from "@/generated/prisma/client";
+import {
+  DealerVerificationStatus,
+  ListingStatus,
+  Prisma,
+  Role,
+  VideoProvider,
+} from "@/generated/prisma/client";
 import { parseVideoUrl } from "@/lib/video";
 import { toPublicDto } from "./mappers";
 import {
@@ -30,6 +36,44 @@ import { publicUrlForKey } from "@/lib/storage/local";
 import { isAdApprovalRequired } from "@/lib/remote-config-server";
 import { invalidatePublicListings } from "@/modules/listings/invalidate";
 import { submissionFields } from "./submission";
+
+/**
+ * Real estate is posted by verified companies and brokers only, never by
+ * individuals. A verified account is a dealer whose profile has been approved.
+ * `companyName` prefills the declaration form.
+ */
+export async function getPropertyAccess(
+  user: SessionUser,
+): Promise<{ allowed: boolean; companyName: string }> {
+  if (user.role !== Role.DEALER) return { allowed: false, companyName: "" };
+  const profile = await repo.findDealerProfileByUserId(user.id);
+  return {
+    allowed: profile?.verificationStatus === DealerVerificationStatus.APPROVED,
+    companyName: profile?.businessName ?? "",
+  };
+}
+
+async function assertCanPostProperty(user: SessionUser) {
+  if (!(await getPropertyAccess(user)).allowed) {
+    throw new Error("PROPERTY_VERIFIED_ONLY");
+  }
+}
+
+/** The fields an admin vets on a property ad: a change sends a live ad back to review. */
+const DECLARATION_KEYS = [
+  "permitNumber",
+  "brokerBrn",
+  "companyName",
+  "companyOrn",
+] as const;
+
+function declarationChanged(
+  before: Prisma.JsonValue,
+  after: Record<string, unknown>,
+) {
+  const b = (before ?? {}) as Record<string, unknown>;
+  return DECLARATION_KEYS.some((k) => (b[k] ?? null) !== (after[k] ?? null));
+}
 
 function emptyToNull(v: string | null | undefined): string | null {
   if (!v || v.trim() === "") return null;
@@ -148,6 +192,8 @@ export async function createSellerListing(input: {
   const { findProhibitedTerms } = await import("@/modules/moderation/policy");
   const hits = await findProhibitedTerms(`${input.data.title}\n${description}`);
   if (hits.length > 0) throw new Error("PROHIBITED_CONTENT");
+  const isProperty = input.data.category === "property";
+  if (isProperty) await assertCanPostProperty(input.user);
 
   const category = await repo.findCategoryByCode(input.data.category);
   if (!category) throw new Error("INVALID_CATEGORY");
@@ -165,7 +211,8 @@ export async function createSellerListing(input: {
   if (input.data.submit) await assertListingQuota(input.user);
   const now = new Date();
   const submitted = input.data.submit
-    ? submissionFields(await isAdApprovalRequired(), now)
+    ? // Property ads are always reviewed, whatever the approval switch says.
+      submissionFields(isProperty || (await isAdApprovalRequired()), now)
     : null;
   const status = submitted?.status ?? ListingStatus.DRAFT;
 
@@ -247,6 +294,8 @@ export async function updateSellerListing(input: {
 ${input.data.description}`,
   );
   if (hits.length > 0) throw new Error("PROHIBITED_CONTENT");
+  const isProperty = input.data.category === "property";
+  if (isProperty) await assertCanPostProperty(input.user);
 
   const category = await repo.findCategoryByCode(input.data.category);
   if (!category) throw new Error("INVALID_CATEGORY");
@@ -256,6 +305,7 @@ ${input.data.description}`,
     throw new Error("INVALID_CITY");
   }
   const video = await resolveVideo(input.data.videoUrl);
+  const fields = normalizeCategoryFields(input.data);
 
   let nextStatus: ListingStatus = existing.status;
   let submittedAt = existing.submittedAt;
@@ -274,12 +324,21 @@ ${input.data.description}`,
     !!input.data.submit &&
     (existing.status === ListingStatus.DRAFT ||
       existing.status === ListingStatus.REJECTED);
+  // A property ad's permit, broker and company details (or its emirate) are
+  // what the admin vetted, so changing them is checked again too.
+  const declarationEdited =
+    isProperty &&
+    (declarationChanged(existing.specs, fields.specs) ||
+      existing.emirate.code !== emirate.code);
   const rechecksLive =
-    textChanged &&
+    (textChanged || declarationEdited) &&
     (existing.status === ListingStatus.ACTIVE ||
       existing.status === ListingStatus.PAUSED);
+  // Property ads are always reviewed, whatever the approval switch says.
   const approvalRequired =
-    submitting || rechecksLive ? await isAdApprovalRequired() : true;
+    isProperty || !(submitting || rechecksLive)
+      ? true
+      : await isAdApprovalRequired();
 
   if (submitting) {
     // First submission uses a quota slot; resubmitting a rejected ad does not.
@@ -296,7 +355,6 @@ ${input.data.description}`,
     submittedAt = new Date();
   }
 
-  const fields = normalizeCategoryFields(input.data);
   await repo.updateListing(input.listingId, {
     category: { connect: { id: category.id } },
     status: nextStatus,
@@ -429,6 +487,7 @@ export async function runSellerAction(input: {
     if (
       row &&
       row.status === ListingStatus.DRAFT &&
+      row.category.code !== "REAL_ESTATE" &&
       !(await isAdApprovalRequired())
     ) {
       const submitted = submissionFields(false, new Date());
@@ -494,10 +553,16 @@ export async function resolveOwnedListing(
   return row;
 }
 
-/** Statuses a seller can open in the editor (the wizard). */
+/**
+ * Statuses a seller can open in the editor (the wizard). Live and paused ads
+ * are included so a mistake can be fixed; updateSellerListing sends them back
+ * to a moderator when the title, description or video changes.
+ */
 export const EDITABLE_IN_WIZARD: ListingStatus[] = [
   ListingStatus.DRAFT,
   ListingStatus.REJECTED,
+  ListingStatus.ACTIVE,
+  ListingStatus.PAUSED,
 ];
 
 /** An ad in the wizard's own field format, so it can be edited and resubmitted. */
@@ -597,7 +662,7 @@ function specString(specs: Prisma.JsonValue, key: string, fallback: string) {
 }
 
 /**
- * Loads the seller's own draft or rejected ad for the editor. Owner only:
+ * Loads the seller's own ad for the editor (draft, rejected, live or paused). Owner only:
  * staff moderate through the admin actions, they do not edit ads.
  */
 export async function getEditableListing(

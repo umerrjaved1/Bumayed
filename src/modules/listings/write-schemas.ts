@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { PLATE_CODE_RE, PLATE_NUMBER_RE, isPlateEmirate, isPlateType } from "./plates";
-import { parsePropertySpecs, type PropertyIssue } from "./property";
+import {
+  isUaeEmirate,
+  parsePropertySpecs,
+  type PropertyIssue,
+} from "./property";
 
 const PROPERTY_MESSAGES: Record<PropertyIssue, string> = {
   purpose: "Choose sale or rent",
@@ -10,6 +14,9 @@ const PROPERTY_MESSAGES: Record<PropertyIssue, string> = {
   bathrooms: "Bathrooms must be 0 to 20",
   handoverYear: "Enter a handover year within the next 15 years",
   permitNumber: "Enter a valid permit number (letters, digits, / or -)",
+  brokerBrn: "Enter the broker's licence number (BRN): letters and digits",
+  companyName: "Enter the real estate company name",
+  companyOrn: "Enter the company's licence number (ORN): letters and digits",
 };
 
 export const categoryCodeSchema = z.enum([
@@ -86,7 +93,11 @@ export const listingWriteSchema = baseListingSchema.superRefine((d, ctx) => {
       ctx.addIssue({ code: "custom", path: ["specs", "plateType"], message: "Invalid plate type" });
     }
   } else if (d.category === "property") {
-    const r = parsePropertySpecs(d.specs, { strict: true });
+    // UAE property ads must carry the permit, BRN, company and ORN.
+    const r = parsePropertySpecs(d.specs, {
+      strict: true,
+      requireDeclaration: isUaeEmirate(d.emirateCode),
+    });
     if (!r.ok) {
       ctx.addIssue({
         code: "custom",

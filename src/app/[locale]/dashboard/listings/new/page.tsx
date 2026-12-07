@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
 import { ListingWizard } from "@/components/seller/listing-wizard";
 import { selectedCountry } from "@/lib/country";
+import { getPropertyAccess } from "@/modules/listings/seller-service";
 
 export const dynamic = "force-dynamic";
 
@@ -19,5 +20,14 @@ export default async function NewListingPage({
       `/${locale}/auth/login?callbackUrl=${encodeURIComponent(`/${locale}/dashboard/listings/new`)}`,
     );
 
-  return <ListingWizard defaultCountry={(await selectedCountry()) ?? "AE"} />;
+  const propertyAccess = await getPropertyAccess({
+    id: session.user.id,
+    role: session.user.role,
+  });
+  return (
+    <ListingWizard
+      defaultCountry={(await selectedCountry()) ?? "AE"}
+      propertyAccess={propertyAccess}
+    />
+  );
 }
