@@ -402,8 +402,13 @@ export default async function ListingDetailPage({
       ];
 
   const badges =
-    listing.premium || listing.featured || listing.urgent ? (
+    listing.sold || listing.premium || listing.featured || listing.urgent ? (
       <>
+        {listing.sold && (
+          <Badge className="h-6 bg-destructive px-2 text-white">
+            {listing.property?.purpose === "rent" ? tl("rented") : tl("sold")}
+          </Badge>
+        )}
         {listing.premium && <Badge className="h-6 px-2">{tl("premium")}</Badge>}
         {listing.featured && !listing.premium && (
           <Badge variant="featured" className="h-6 px-2">
@@ -827,7 +832,6 @@ export default async function ListingDetailPage({
                   )}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {t(listing.seller.type)} ·{" "}
                   {t("memberSince", { year: listing.seller.since })}
                 </p>
               </div>

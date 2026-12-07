@@ -97,6 +97,8 @@
     "year": "Year",
     "mileage": "Mileage",
     "featured": "Featured",
+    "sold": "Sold",
+    "rented": "Rented",
     "urgent": "Urgent",
     "premium": "Premium",
     "negotiable": "Negotiable",

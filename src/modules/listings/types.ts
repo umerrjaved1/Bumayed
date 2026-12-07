@@ -68,6 +68,8 @@ export type ListingPublicDto = {
   videoUrl?: string;
   featured?: boolean;
   urgent?: boolean;
+  /** The seller marked the ad sold (or rented, for a rental). */
+  sold?: boolean;
   premium?: boolean;
   createdAt: string;
   transmission?: "automatic" | "manual";
