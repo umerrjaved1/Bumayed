@@ -282,7 +282,8 @@ export async function updateSellerListing(input: {
     existing.status !== ListingStatus.DRAFT &&
     existing.status !== ListingStatus.REJECTED &&
     existing.status !== ListingStatus.PAUSED &&
-    existing.status !== ListingStatus.ACTIVE
+    existing.status !== ListingStatus.ACTIVE &&
+    existing.status !== ListingStatus.PENDING
   ) {
     throw new Error("NOT_EDITABLE");
   }
@@ -404,7 +405,11 @@ ${input.data.description}`,
     nextStatus === ListingStatus.ACTIVE &&
     existing.status !== ListingStatus.ACTIVE &&
     existing.status !== ListingStatus.PAUSED;
-  if (fresh && (nextStatus === ListingStatus.PENDING || publishedNow)) {
+  // Editing an ad that is already waiting for review is not a new submission.
+  const newlyPending =
+    nextStatus === ListingStatus.PENDING &&
+    existing.status !== ListingStatus.PENDING;
+  if (fresh && (newlyPending || publishedNow)) {
     const { notifyListingEvent } = await import("@/modules/notifications/events");
     await notifyListingEvent({
       sellerId: existing.sellerId,
@@ -554,12 +559,14 @@ export async function resolveOwnedListing(
 }
 
 /**
- * Statuses a seller can open in the editor (the wizard). Live and paused ads
- * are included so a mistake can be fixed; updateSellerListing sends them back
- * to a moderator when the title, description or video changes.
+ * Statuses a seller can open in the editor (the wizard). Live, paused and
+ * pending ads are included so a mistake can be fixed; updateSellerListing
+ * sends a live or paused ad back to a moderator when the title, description
+ * or video changes, and a pending ad simply stays in the queue.
  */
 export const EDITABLE_IN_WIZARD: ListingStatus[] = [
   ListingStatus.DRAFT,
+  ListingStatus.PENDING,
   ListingStatus.REJECTED,
   ListingStatus.ACTIVE,
   ListingStatus.PAUSED,

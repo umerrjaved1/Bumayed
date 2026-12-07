@@ -100,8 +100,10 @@ export function ListingWizard({
   initial?: EditableListing;
 }) {
   const editing = !!initial;
-  /** Editing an ad that is already live (or paused), not a draft. */
-  const liveEdit = initial?.status === "ACTIVE" || initial?.status === "PAUSED";
+  /** Editing an ad that already left draft (live, paused or waiting for review). */
+  const pendingEdit = initial?.status === "PENDING";
+  const liveEdit =
+    pendingEdit || initial?.status === "ACTIVE" || initial?.status === "PAUSED";
   const locale = useLocale();
   const t = useTranslations("wizard");
   const te = useTranslations("emirates");
@@ -1096,15 +1098,21 @@ export function ListingWizard({
             </p>
             {step === "submit" && (
               <p className="text-muted-foreground">
-                {liveEdit
-                  ? t(approvalRequired ? "liveEditHint" : "liveEditHintDirect")
-                  : initial?.status === "REJECTED"
+                {pendingEdit
+                  ? t("pendingEditHint")
+                  : liveEdit
                     ? t(
                         approvalRequired
-                          ? "resubmitHint"
-                          : "resubmitHintDirect",
+                          ? "liveEditHint"
+                          : "liveEditHintDirect",
                       )
-                    : t(approvalRequired ? "submitHint" : "submitHintDirect")}
+                    : initial?.status === "REJECTED"
+                      ? t(
+                          approvalRequired
+                            ? "resubmitHint"
+                            : "resubmitHintDirect",
+                        )
+                      : t(approvalRequired ? "submitHint" : "submitHintDirect")}
               </p>
             )}
           </div>
