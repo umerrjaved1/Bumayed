@@ -97,7 +97,7 @@ export function MobileNav({
           <Button
             variant="ghost"
             size="icon"
-            className="-ms-2 size-10 lg:hidden"
+            className="-ms-2 size-10 xl:hidden"
             aria-label="Menu"
           />
         }

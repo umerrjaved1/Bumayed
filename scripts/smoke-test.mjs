@@ -27,6 +27,7 @@ const checks = [
   { path: "/en/motorcycles", status: 200 },
   { path: "/en/boats", status: 200 },
   { path: "/en/plates", status: 200 },
+  { path: "/en/mobile-numbers", status: 200 },
   { path: "/en/pricing", status: 200 },
   { path: "/en/auth/login", status: 200 },
   { path: "/en/auth/register", status: 200 },

@@ -31,7 +31,8 @@
     "contact": "Contact",
     "plates": "Number plates",
     "property": "Real estate",
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "mobile-numbers": "Mobile numbers"
   },
   "home": {
     "storyStart": "From your first car",
@@ -102,7 +103,9 @@
     "plates": "Number plates",
     "platesDescription": "Private, classic and motorcycle number plates from every emirate.",
     "property": "Real estate",
-    "propertyDescription": "Apartments, villas, offices and land for sale or rent across the GCC."
+    "propertyDescription": "Apartments, villas, offices and land for sale or rent across the GCC.",
+    "mobile-numbers": "Mobile numbers",
+    "mobile-numbersDescription": "VIP and easy-to-remember mobile numbers from all six GCC countries."
   },
   "listing": {
     "aed": "AED",
@@ -276,7 +279,7 @@
   "content": {
     "about": {
       "title": "About BuMayed",
-      "p1": "BuMayed is a UAE marketplace for cars, motorcycles, boats and number plates. Buyers and sellers deal with each other directly, with no middlemen, and posting an ad is free.",
+      "p1": "BuMayed is a UAE marketplace for cars, motorcycles, boats, number plates and mobile numbers. Buyers and sellers deal with each other directly, with no middlemen, and posting an ad is free.",
       "p2": "Whether you are selling your own car or running a showroom, BuMayed helps you reach serious buyers in English and Arabic. Every ad is reviewed before it goes live, and dealers are verified against their trade licence.",
       "p3": "BuMayed is operated by BUMAYED FOR MARKETING AND PR, a sole establishment licensed by Dubai's Department of Economy and Tourism (licence No. 1598273), based in Al Barsha 2, Dubai."
     },
@@ -320,7 +323,7 @@
         {
           "h": "2. What BuMayed is",
           "p": [
-            "BuMayed is an online classifieds platform. We publish ads for cars, motorcycles, boats, number plates and real estate and let buyers contact sellers. We do not own, inspect or sell the items listed, we do not take part in negotiation, payment, transfer or delivery between buyers and sellers, and we are not a party to any sale."
+            "BuMayed is an online classifieds platform. We publish ads for cars, motorcycles, boats, number plates, mobile numbers and real estate and let buyers contact sellers. We do not own, inspect or sell the items listed, we do not take part in negotiation, payment, transfer or delivery between buyers and sellers, and we are not a party to any sale."
           ]
         },
         {
@@ -348,12 +351,13 @@
           ],
           "list": [
             "Stolen vehicles or boats, or items with forged, altered or missing registration, chassis (VIN) or engine numbers, or a tampered odometer.",
-            "Items you do not own or are not authorised to sell, and ads for anything other than cars, motorcycles, boats, UAE number plates and real estate.",
+            "Items you do not own or are not authorised to sell, and ads for anything other than cars, motorcycles, boats, UAE number plates, GCC mobile numbers and real estate.",
             "Counterfeit or fake goods, and items whose sale is restricted or banned under UAE law.",
             "Number plates offered other than through an official transfer with the relevant authority (for example RTA).",
+            "Mobile numbers that are not registered to you or that you are not authorised to transfer, or that are offered other than through the operator's official ownership transfer.",
             "Misleading prices, bait ads, duplicate ads, or ads posted to collect deposits or personal data.",
             "Offensive, discriminatory or illegal content, or content that infringes someone else's rights, including photos you do not have permission to use.",
-            "Phone numbers, links or payment details written in the ad text. Buyers contact sellers through the buttons on the ad."
+            "Phone numbers, links or payment details written in the ad text, other than the number being sold in a mobile-number ad. Buyers contact sellers through the buttons on the ad."
           ]
         },
         {
@@ -496,7 +500,7 @@
     }
   },
   "footer": {
-    "aboutBlurb": "BuMayed is the UAE marketplace for cars, motorcycles, boats, number plates and real estate. Buy and sell directly, in English and Arabic.",
+    "aboutBlurb": "BuMayed is the UAE marketplace for cars, motorcycles, boats, number plates, mobile numbers and real estate. Buy and sell directly, in English and Arabic.",
     "quickLinks": "Quick links",
     "categories": "Categories",
     "legal": "Legal",
@@ -526,7 +530,7 @@
   },
   "meta": {
     "homeTitle": "BuMayed — UAE Motors Marketplace",
-    "homeDescription": "Buy and sell cars, motorcycles, boats, number plates and real estate in the UAE. Bilingual, in English and Arabic.",
+    "homeDescription": "Buy and sell cars, motorcycles, boats, number plates, mobile numbers and real estate in the UAE. Bilingual, in English and Arabic.",
     "brand": "BuMayed"
   },
   "auth": {
@@ -798,7 +802,8 @@
     "engagementHeading": "Buyer engagement",
     "engagementHint": "Counted on live ads. Sellers viewing their own ads and bots are not counted.",
     "topListings": "Most viewed ads",
-    "listingSearchPlaceholder": "Search by title…"
+    "listingSearchPlaceholder": "Search by title…",
+    "declarationMobile": "Number for sale"
   },
   "dealerDashboard": {
     "title": "Dealer dashboard",
@@ -951,7 +956,8 @@
       "motorcycles": "Motorcycles",
       "boats": "Boats",
       "plates": "Number plates",
-      "property": "Real estate"
+      "property": "Real estate",
+      "mobile-numbers": "Mobile numbers"
     },
     "make": "Make",
     "model": "Model",
@@ -1078,6 +1084,12 @@
           "Costs beyond the price: service charges, agency fee, chiller or district cooling.",
           "For rentals: move-in date, cheques accepted and whether bills are included.",
           "For sales: title deed status, mortgage or not, and if it is tenanted (until when)."
+        ],
+        "mobile-numbers": [
+          "What makes the number easy to remember (repeats, pairs or a sequence).",
+          "Whether it is in use now, and any contract or unpaid balance on it.",
+          "Who pays the transfer fees and how the ownership transfer will be done.",
+          "When you can visit the operator's store to complete the transfer."
         ]
       },
       "outline": {
@@ -1085,7 +1097,8 @@
         "motorcycles": "Condition:\n\nService history:\n\nAccidents / repairs:\n\nAccessories & modifications:\n\nRegistration & owners:\n\nReason for selling / viewing:",
         "boats": "Hull & deck:\n\nEngine & hours:\n\nMaintenance history:\n\nEquipment included:\n\nMooring / storage:\n\nLicence & registration:",
         "plates": "About the number:\n\nCurrent status:\n\nTransfer & fees:\n\nAvailability:",
-        "property": "Location & nearby:\n\nLayout & condition:\n\nCosts & fees:\n\nAvailability & viewing:"
+        "property": "Location & nearby:\n\nLayout & condition:\n\nCosts & fees:\n\nAvailability & viewing:",
+        "mobile-numbers": "About the number:\n\nContract or balance:\n\nTransfer & fees:\n\nAvailability:"
       }
     }
   },
@@ -1467,5 +1480,39 @@
     "errorWrongPassword": "Your current password is not correct.",
     "errorRateLimited": "Too many attempts. Try again in 15 minutes.",
     "errorGeneric": "Something went wrong. Please try again."
+  },
+  "mobile": {
+    "label": "Mobile number {number}",
+    "number": "Mobile number",
+    "operator": "Operator",
+    "planLabel": "Plan type",
+    "plan": {
+      "prepaid": "Prepaid",
+      "postpaid": "Postpaid"
+    },
+    "classLabel": "Number class",
+    "class": {
+      "diamond": "Diamond",
+      "platinum": "Platinum",
+      "gold": "Gold",
+      "silver": "Silver",
+      "regular": "Regular"
+    },
+    "patternLabel": "Pattern",
+    "pattern": {
+      "triple": "3 repeated digits",
+      "quad": "4 repeated digits",
+      "sequence": "Sequence (1234)",
+      "pairs": "Ends in pairs (7788)"
+    },
+    "prefix": "Starts with",
+    "numberContains": "Contains",
+    "numberEnds": "Ends with",
+    "hint": "Type the whole number, with or without the country code.",
+    "numberInvalid": "Enter a valid mobile number for this country, for example {example}.",
+    "ownership": "I confirm this number is registered to me (or I am authorised to sell it) and can be transferred to the buyer.",
+    "ownershipRequired": "Please confirm that the number is yours to transfer.",
+    "titleSuggest": "{operator} number {number}",
+    "safetyNote": "Complete the ownership transfer at the operator's store or official app before paying in full. Never transfer money in advance to sellers you have not met."
   }
 }

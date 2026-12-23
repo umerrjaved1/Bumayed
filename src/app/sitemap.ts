@@ -11,6 +11,7 @@ const STATIC_PATHS = [
   "/boats",
   "/plates",
   "/property",
+  "/mobile-numbers",
   "/about",
   "/pricing",
   "/faq",

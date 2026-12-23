@@ -1,8 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Plus, UserRound } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { CATEGORY_ICONS } from "@/components/shared/category-icons";
-import type { VehicleCategoryCode } from "@/modules/listings/types";
 import { getSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
@@ -85,6 +83,7 @@ export async function SiteHeader() {
       ? [{ href: "/plates", label: tn("plates") }]
       : []),
     { href: "/property", label: tn("property") },
+    { href: "/mobile-numbers", label: tn("mobile-numbers") },
   ] as const;
 
   return (
@@ -107,7 +106,7 @@ export async function SiteHeader() {
             <span className="font-heading text-lg font-extrabold tracking-tight text-primary">
               {t("brand")}
             </span>{" "}
-            <span className="mt-0.5 hidden text-[0.65rem] font-medium tracking-wide text-muted-foreground uppercase sm:block">
+            <span className="mt-0.5 hidden text-[0.65rem] font-medium tracking-wide text-muted-foreground uppercase sm:block xl:max-2xl:hidden">
               {t("tagline")}
             </span>
           </span>
@@ -115,18 +114,14 @@ export async function SiteHeader() {
 
         <nav
           aria-label="Main"
-          className="ms-4 hidden items-center lg:flex xl:ms-8"
+          className="ms-4 hidden items-center xl:flex"
         >
-          {links.map((link) => {
-            const Icon =
-              CATEGORY_ICONS[link.href.slice(1) as VehicleCategoryCode];
-            return (
-              <NavLink key={link.href} href={link.href}>
-                <Icon className="hidden size-4 xl:block" aria-hidden />
-                {link.label}
-              </NavLink>
-            );
-          })}
+          {/* Six categories fit on one line only without icons, from 1280px. */}
+          {links.map((link) => (
+            <NavLink key={link.href} href={link.href}>
+              {link.label}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="ms-auto flex items-center gap-1 sm:gap-1.5">

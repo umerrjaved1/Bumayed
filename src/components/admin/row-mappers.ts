@@ -2,6 +2,8 @@
 // Kept out of "use client" files so server components can call them.
 
 import { publicUrlForKey } from "@/lib/storage/public-url";
+import type { GccCode } from "@/lib/gcc";
+import { formatMobileInternational } from "@/modules/listings/mobile-numbers";
 
 export type AdminUserRow = {
   id: string;
@@ -53,6 +55,8 @@ export type AdminListingRow = {
     company: string;
     orn: string;
   } | null;
+  /** Mobile numbers only: what is being sold, for the moderator to check. */
+  mobileNumber: string | null;
 };
 
 export function mapListingRow(row: Record<string, unknown>): AdminListingRow {
@@ -96,6 +100,14 @@ export function mapListingRow(row: Record<string, unknown>): AdminListingRow {
       ? publicUrlForKey(String(images[0].objectKey))
       : null,
     openReports: reports?.length ?? 0,
+    mobileNumber:
+      (row.category as { code?: string } | undefined)?.code === "MOBILE_NUMBERS" &&
+      text("mobileNumber")
+        ? formatMobileInternational(
+            text("mobileNumber"),
+            String(row.countryCode ?? "AE") as GccCode,
+          )
+        : null,
     declaration: isProperty
       ? {
           permit: text("permitNumber"),

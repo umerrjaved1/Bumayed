@@ -30,6 +30,7 @@ export async function SiteFooter() {
         { href: "/boats", label: tc("boats") },
         ...(showPlates ? [{ href: "/plates", label: tc("plates") }] : []),
         { href: "/property", label: tc("property") },
+        { href: "/mobile-numbers", label: tc("mobile-numbers") },
       ],
     },
     {

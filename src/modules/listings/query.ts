@@ -1,4 +1,12 @@
 import { gccByCode, type GccCode } from "@/lib/gcc";
+import {
+  ALL_MOBILE_PREFIXES,
+  MOBILE_CLASSES,
+  MOBILE_OPERATOR_CODES,
+  MOBILE_PATTERNS,
+  MOBILE_PLANS,
+  mobileSearchDigits,
+} from "./mobile-numbers";
 import { PLATE_CODE_RE, PLATE_DIGIT_COUNTS, PLATE_EMIRATES, PLATE_TYPES } from "./plates";
 import {
   BEDROOM_FILTERS,
@@ -104,6 +112,26 @@ function parsePropertyFilters(searchParams: SearchParamsInput) {
   };
 }
 
+/** Digit searches: the stored number has no spaces, country code or leading 0. */
+function digitsParam(v: string | string[] | undefined): string | undefined {
+  return mobileSearchDigits(str(v) ?? "").slice(0, 9) || undefined;
+}
+
+/** Mobile-number filters; empty for every other category. */
+function parseMobileFilters(searchParams: SearchParamsInput) {
+  // "Ends with 0007" must keep its zeros, unlike a search from the start.
+  const ends = str(searchParams.numberEnds)?.replace(/\D/g, "").slice(0, 9);
+  return {
+    numberContains: digitsParam(searchParams.numberContains),
+    numberEnds: ends || undefined,
+    operator: pick(MOBILE_OPERATOR_CODES, str(searchParams.operator)),
+    numberPrefix: pick(ALL_MOBILE_PREFIXES, str(searchParams.numberPrefix)),
+    mobilePlan: pick(MOBILE_PLANS, str(searchParams.mobilePlan)),
+    numberClass: pick(MOBILE_CLASSES, str(searchParams.numberClass)),
+    pattern: pick(MOBILE_PATTERNS, str(searchParams.pattern)),
+  };
+}
+
 /** Parse raw URL search params into a typed query (invalid values dropped). */
 export function parseListingQuery(
   searchParams: SearchParamsInput,
@@ -164,12 +192,15 @@ export function parseListingQuery(
       : undefined,
     plateCode: plateCode && PLATE_CODE_RE.test(plateCode) ? plateCode : undefined,
     ...(category === "property" ? parsePropertyFilters(searchParams) : {}),
-    // Property ads have no mileage or model year to sort by.
+    ...(category === "mobile-numbers" ? parseMobileFilters(searchParams) : {}),
+    // Property, plates and mobile numbers have no mileage or model year to sort by.
     sort:
       rawSort &&
       SORTS.includes(rawSort) &&
       !(
-        (category === "property" || category === "plates") &&
+        (category === "property" ||
+          category === "plates" ||
+          category === "mobile-numbers") &&
         (rawSort === "mileageAsc" || rawSort === "yearDesc")
       )
         ? rawSort

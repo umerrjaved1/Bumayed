@@ -39,6 +39,14 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { PlateBadge } from "@/components/shared/plate-badge";
+import { MobileNumberBadge } from "@/components/shared/mobile-number-badge";
+import {
+  formatMobile,
+  formatMobileInternational,
+  MOBILE_PATTERNS,
+  mobilePatterns,
+  operatorName,
+} from "@/modules/listings/mobile-numbers";
 import { SpecList } from "@/components/shared/spec-list";
 import { ShareButton } from "@/components/shared/share-button";
 import { ListingTracker } from "@/components/shared/listing-tracker";
@@ -121,6 +129,7 @@ export default async function ListingDetailPage({
   const tl = await getTranslations("listing");
   const tp = await getTranslations("plates");
   const tpr = await getTranslations("property");
+  const tm = await getTranslations("mobile");
   const activeLocale = await getLocale();
   const previewMessage =
     visible.status === "PENDING"
@@ -153,6 +162,27 @@ export default async function ListingDetailPage({
         number: plate.number,
       })
     : "";
+  const mobile =
+    listing.category === "mobile-numbers" ? (listing.mobile ?? null) : null;
+  const patterns = mobile
+    ? mobilePatterns(mobile.number, listing.country)
+    : null;
+  const mobileSpecs: { label: string; value: string }[] = mobile
+    ? [
+        {
+          label: tm("number"),
+          // Keeps the number left-to-right on Arabic pages.
+          value: `\u2066${formatMobileInternational(mobile.number, listing.country)}\u2069`,
+        },
+        { label: tm("operator"), value: operatorName(mobile.operator, activeLocale) },
+        { label: tm("planLabel"), value: tm(`plan.${mobile.plan}`) },
+        { label: tm("classLabel"), value: tm(`class.${mobile.numberClass}`) },
+        ...MOBILE_PATTERNS.filter((p) => patterns![p]).map((p) => ({
+          label: tm("patternLabel"),
+          value: tm(`pattern.${p}`),
+        })).slice(0, 1),
+      ]
+    : [];
   const video = listing.videoUrl ? parseVideoUrl(listing.videoUrl) : null;
   const nf = new Intl.NumberFormat(formatLocale(activeLocale));
 
@@ -251,7 +281,7 @@ export default async function ListingDetailPage({
           : []),
       ]
     : [];
-  const vehicleSpecs: { label: string; value: string }[] = plate || property
+  const vehicleSpecs: { label: string; value: string }[] = plate || property || mobile
     ? []
     : [
         { label: t("make"), value: listing.make },
@@ -324,7 +354,13 @@ export default async function ListingDetailPage({
             ]
           : []),
       ];
-  const specs = plate ? plateSpecs : property ? propertySpecs : vehicleSpecs;
+  const specs = plate
+    ? plateSpecs
+    : mobile
+      ? mobileSpecs
+      : property
+        ? propertySpecs
+        : vehicleSpecs;
 
   const postedDate = new Intl.DateTimeFormat(formatLocale(activeLocale), {
     dateStyle: "medium",
@@ -350,7 +386,13 @@ export default async function ListingDetailPage({
     : `${cityName}${isArabic(activeLocale) ? "، " : ", "}${regionName}`;
 
   // Quick-glance facts shown as chips under the title.
-  const highlights = property
+  const highlights = mobile
+    ? [
+        { icon: Hash, label: operatorName(mobile.operator, activeLocale) },
+        { icon: Sparkles, label: tm(`class.${mobile.numberClass}`) },
+        { icon: Phone, label: tm(`plan.${mobile.plan}`) },
+      ]
+    : property
     ? [
         { icon: Building2, label: tpr(`type.${property.type}`) },
         ...(property.bedrooms != null
@@ -478,6 +520,7 @@ export default async function ListingDetailPage({
             plateNumber: listing.plateNumber,
             plateType: listing.plateType,
             property: listing.property,
+            mobile: listing.mobile,
           }}
         />
       )}
@@ -489,13 +532,15 @@ export default async function ListingDetailPage({
             "@type":
               listing.category === "property"
                 ? "RealEstateListing"
-                : listing.category === "boats" || listing.category === "plates"
+                : listing.category === "boats" ||
+                    listing.category === "plates" ||
+                    listing.category === "mobile-numbers"
                   ? "Product"
                   : "Vehicle",
             name: listing.title,
             description: listing.description.slice(0, 300),
             image: listing.photos,
-            ...(plate || property
+            ...(plate || property || mobile
               ? {}
               : {
                   brand: listing.make,
@@ -529,7 +574,7 @@ export default async function ListingDetailPage({
             >
               {tn(listing.category)}
             </Link>
-            {!plate && !property && (
+            {!plate && !property && !mobile && (
               <>
                 <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden />
                 <Link
@@ -556,12 +601,32 @@ export default async function ListingDetailPage({
               )}
             </div>
           )}
-          {plate && listing.photos.length === 0 ? null : listing.photos.length >
+          {mobile && (
+            <div className="relative -mx-4 mb-4 flex aspect-[16/9] items-center justify-center overflow-hidden border-b bg-[linear-gradient(135deg,var(--surface),var(--secondary))] sm:mx-0 sm:aspect-[16/7] sm:rounded-xl sm:border">
+              <MobileNumberBadge
+                size="lg"
+                number={mobile.number}
+                country={listing.country}
+                operator={operatorName(mobile.operator, activeLocale)}
+                numberClass={mobile.numberClass}
+                classLabel={tm(`class.${mobile.numberClass}`)}
+                label={tm("label", {
+                  number: formatMobile(mobile.number, listing.country),
+                })}
+              />
+              {badges && (
+                <div className="absolute start-3 top-3 flex gap-1.5">
+                  {badges}
+                </div>
+              )}
+            </div>
+          )}
+          {(plate || mobile) && listing.photos.length === 0 ? null : listing.photos.length >
             0 ? (
             <ListingGallery
               photos={listing.photos}
               title={listing.title}
-              badges={plate ? null : badges}
+              badges={plate || mobile ? null : badges}
             />
           ) : (
             <div className="relative -mx-4 flex aspect-[4/3] items-center justify-center overflow-hidden bg-muted sm:mx-0 sm:aspect-[16/10] sm:rounded-xl">
@@ -850,7 +915,11 @@ export default async function ListingDetailPage({
               className="mt-0.5 size-4 shrink-0 text-success"
               aria-hidden
             />
-            {property ? tpr("safetyNote") : t("safetyNote")}
+            {mobile
+              ? tm("safetyNote")
+              : property
+                ? tpr("safetyNote")
+                : t("safetyNote")}
           </p>
         </aside>
       </div>

@@ -22,6 +22,11 @@ export default function NotFound() {
     { href: "/boats", label: tn("boats"), icon: CATEGORY_ICONS.boats },
     { href: "/plates", label: tn("plates"), icon: CATEGORY_ICONS.plates },
     { href: "/property", label: tn("property"), icon: CATEGORY_ICONS.property },
+    {
+      href: "/mobile-numbers",
+      label: tn("mobile-numbers"),
+      icon: CATEGORY_ICONS["mobile-numbers"],
+    },
   ];
 
   return (
@@ -41,7 +46,7 @@ export default function NotFound() {
           <SearchBar />
         </div>
 
-        <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+        <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
           {categories.map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link

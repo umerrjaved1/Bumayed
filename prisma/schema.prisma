@@ -46,6 +46,8 @@ enum VehicleCategory {
   /// Real estate for sale or rent ("property" in URLs and code). The enum keeps
   /// its historical name; it now lists every marketplace category.
   REAL_ESTATE
+  /// Special (VIP) mobile numbers for sale, in all six GCC countries.
+  MOBILE_NUMBERS
 }
 
 enum RegionalSpec {

@@ -167,6 +167,12 @@ export function ModerationQueue({
                   {item.category} · {item.location} · {item.currency}{" "}
                   {item.price.toLocaleString("en-AE")} · {item.sellerName}
                 </p>
+                {item.mobileNumber ? (
+                  <p className="rounded border bg-muted/40 px-2 py-1 text-xs">
+                    {t("declarationMobile")}:{" "}
+                    <strong dir="ltr">{item.mobileNumber}</strong>
+                  </p>
+                ) : null}
                 {item.declaration ? (
                   <p className="rounded border bg-muted/40 px-2 py-1 text-xs">
                     {item.declaration.permit ||

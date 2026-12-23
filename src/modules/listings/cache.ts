@@ -65,7 +65,7 @@ const homeDataForCountry = unstable_cache(
     };
   },
   // v3: ads now carry price/currency/country; older cached rows lack them.
-  ["home-data-v5"],
+  ["home-data-v6"],
   { revalidate: 60, tags: [PUBLIC_LISTINGS_TAG] },
 );
 

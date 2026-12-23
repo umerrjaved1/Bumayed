@@ -28,6 +28,19 @@ import {
 } from "@/modules/listings/plates";
 import { PlateBadge, plateEmirateName } from "@/components/shared/plate-badge";
 import { parsePropertySpecs } from "@/modules/listings/property";
+import { MobileNumberBadge } from "@/components/shared/mobile-number-badge";
+import {
+  formatMobile,
+  isValidMobile,
+  MOBILE_CLASSES,
+  MOBILE_PLANS,
+  MOBILE_RULES,
+  normalizeMobileNumber,
+  operatorName,
+  type MobileClass,
+  type MobileOperator,
+  type MobilePlan,
+} from "@/modules/listings/mobile-numbers";
 import {
   DeclarationFields,
   PropertyFields,
@@ -110,6 +123,7 @@ export function ListingWizard({
   const tf = useTranslations("filters");
   const tp = useTranslations("plates");
   const tpr = useTranslations("property");
+  const tm = useTranslations("mobile");
   const router = useRouter();
 
   const [stepIndex, setStepIndex] = useState(0);
@@ -154,6 +168,24 @@ export function ListingWizard({
   const [plateNumber, setPlateNumber] = useState(initial?.plateNumber ?? "");
   const [plateType, setPlateType] = useState<PlateType>(
     (initial?.plateType as PlateType) ?? "private",
+  );
+  // What the seller types; normalised against the ad's country when used.
+  const [mobileInput, setMobileInput] = useState(
+    initial?.mobileNumber
+      ? formatMobile(initial.mobileNumber, initial.country as GccCode)
+      : "",
+  );
+  const [operatorChoice, setOperatorChoice] = useState(
+    initial?.mobileOperator ?? "",
+  );
+  const [mobilePlan, setMobilePlan] = useState<MobilePlan>(
+    (initial?.mobilePlan as MobilePlan) ?? "prepaid",
+  );
+  const [mobileClass, setMobileClass] = useState<MobileClass>(
+    (initial?.mobileClass as MobileClass) ?? "regular",
+  );
+  const [mobileOwnership, setMobileOwnership] = useState(
+    initial?.mobileOwnership ?? false,
   );
   const [property, setProperty] = useState<PropertyFormState>(() =>
     initialPropertyForm(
@@ -287,13 +319,28 @@ export function ListingWizard({
 
   const isPlates = category === "plates";
   const isProperty = category === "property";
-  /** Neither plates nor property have a make, model or mileage. */
-  const noVehicle = isPlates || isProperty;
+  const isMobile = category === "mobile-numbers";
+  /** Plates, mobile numbers and property have no make, model or mileage. */
+  const noVehicle = isPlates || isProperty || isMobile;
+  const mobileNumber = normalizeMobileNumber(mobileInput, country);
+  const operators = MOBILE_RULES[country].operators;
+  // Each country has its own operators, so a choice can stop being valid.
+  const mobileOperator = operators.includes(operatorChoice as MobileOperator)
+    ? (operatorChoice as MobileOperator)
+    : operators[0]!;
 
   function buildPayload(submit: boolean) {
     const specs: Record<string, string | number | boolean> = isPlates
       ? { plateEmirate, plateCode, plateNumber, plateType }
-      : isProperty
+      : isMobile
+        ? {
+            mobileNumber,
+            mobileOperator,
+            mobilePlan,
+            mobileClass,
+            mobileOwnership,
+          }
+        : isProperty
         ? propertyFormToSpecs(property)
         : { condition: condition.toUpperCase() };
     if (category === "cars") {
@@ -320,7 +367,7 @@ export function ListingWizard({
       customMake: !noVehicle && makeIsOther ? customMake.trim() : null,
       customModel: !noVehicle && modelIsOther ? customModel.trim() : null,
       trimId: noVehicle || modelIsOther ? null : trimId || null,
-      year: isPlates
+      year: isPlates || isMobile
         ? null
         : isProperty
           ? yearBuilt
@@ -443,6 +490,27 @@ export function ListingWizard({
         );
       }
     }
+    if (step === "specs" && isMobile) {
+      if (!isValidMobile(mobileNumber, country)) {
+        setError(
+          tm("numberInvalid", { example: countryInfo.example }),
+        );
+        return;
+      }
+      if (!mobileOwnership) {
+        setError(tm("ownershipRequired"));
+        return;
+      }
+      // Suggest a title the seller can still edit on the next step.
+      if (title.trim() === "") {
+        setTitle(
+          tm("titleSuggest", {
+            operator: operatorName(mobileOperator, locale),
+            number: formatMobile(mobileNumber, country),
+          }),
+        );
+      }
+    }
     if (step === "specs" && isProperty) {
       const checked = parsePropertySpecs(propertyFormToSpecs(property), {
         strict: true,
@@ -497,6 +565,11 @@ export function ListingWizard({
       }
     }
     if (step === "price") {
+      // The country can still change here, after the number was entered.
+      if (isMobile && !isValidMobile(mobileNumber, country)) {
+        setError(tm("numberInvalid", { example: countryInfo.example }));
+        return;
+      }
       const price = Number(priceInput);
       if (!Number.isInteger(price) || price <= 0) {
         setError(t("priceRequired"));
@@ -582,8 +655,17 @@ export function ListingWizard({
 
       <div className="mt-8 space-y-4">
         {step === "category" && (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-            {(["cars", "motorcycles", "boats", "plates", "property"] as const)
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {(
+              [
+                "cars",
+                "motorcycles",
+                "boats",
+                "plates",
+                "property",
+                "mobile-numbers",
+              ] as const
+            )
               .filter((c) => c !== "plates" || country === "AE")
               .map((c) => (
                 <Button
@@ -685,6 +767,104 @@ export function ListingWizard({
                 ))}
               </select>
             </Field>
+          </>
+        )}
+
+        {step === "specs" && isMobile && (
+          <>
+            <div className="flex justify-center rounded-xl bg-muted/60 px-2 py-6">
+              <MobileNumberBadge
+                size="lg"
+                number={
+                  mobileNumber || normalizeMobileNumber(countryInfo.example, country)
+                }
+                country={country}
+                operator={operatorName(mobileOperator, locale)}
+                numberClass={mobileClass}
+                classLabel={tm(`class.${mobileClass}`)}
+                label={tm("label", {
+                  number: formatMobile(mobileNumber, country),
+                })}
+                className={mobileNumber ? "" : "opacity-50"}
+              />
+            </div>
+            {countries.length > 1 && (
+              <Field label={t("country")}>
+                <select
+                  className="flex h-9 w-full rounded-lg border px-3 text-sm"
+                  value={country}
+                  onChange={(e) => applyCountry(e.target.value as GccCode)}
+                >
+                  {countries.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {isArabic(locale) ? c.nameAr : c.nameEn}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            <Field label={tm("number")}>
+              <Input
+                value={mobileInput}
+                onChange={(e) => setMobileInput(e.target.value)}
+                inputMode="tel"
+                dir="ltr"
+                maxLength={20}
+                autoComplete="off"
+                placeholder={countryInfo.example}
+              />
+              <p className="text-xs text-muted-foreground">{tm("hint")}</p>
+            </Field>
+            <Field label={tm("operator")}>
+              <select
+                className="flex h-9 w-full rounded-lg border px-3 text-sm"
+                value={mobileOperator}
+                onChange={(e) => setOperatorChoice(e.target.value)}
+              >
+                {operators.map((v) => (
+                  <option key={v} value={v}>
+                    {operatorName(v, locale)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={tm("planLabel")}>
+                <select
+                  className="flex h-9 w-full rounded-lg border px-3 text-sm"
+                  value={mobilePlan}
+                  onChange={(e) => setMobilePlan(e.target.value as MobilePlan)}
+                >
+                  {MOBILE_PLANS.map((v) => (
+                    <option key={v} value={v}>
+                      {tm(`plan.${v}`)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label={tm("classLabel")}>
+                <select
+                  className="flex h-9 w-full rounded-lg border px-3 text-sm"
+                  value={mobileClass}
+                  onChange={(e) => setMobileClass(e.target.value as MobileClass)}
+                >
+                  {MOBILE_CLASSES.map((v) => (
+                    <option key={v} value={v}>
+                      {tm(`class.${v}`)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={mobileOwnership}
+                onChange={(e) => setMobileOwnership(e.target.checked)}
+              />
+              {tm("ownership")}
+            </label>
           </>
         )}
 
@@ -1062,6 +1242,20 @@ export function ListingWizard({
                     emirate: te(plateEmirate),
                     code: plateCode,
                     number: plateNumber,
+                  })}
+                />
+              </div>
+            )}
+            {isMobile && (
+              <div className="flex justify-center py-2">
+                <MobileNumberBadge
+                  number={mobileNumber}
+                  country={country}
+                  operator={operatorName(mobileOperator, locale)}
+                  numberClass={mobileClass}
+                  classLabel={tm(`class.${mobileClass}`)}
+                  label={tm("label", {
+                    number: formatMobile(mobileNumber, country),
                   })}
                 />
               </div>

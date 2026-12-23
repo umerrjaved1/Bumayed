@@ -24,6 +24,7 @@ import {
   getHomeData,
 } from "@/modules/listings/cache";
 import { gccByCode } from "@/lib/gcc";
+import type { VehicleCategoryCode } from "@/modules/listings/types";
 import { selectedCountry } from "@/lib/country";
 import { getRegionsWithCities } from "@/modules/locations/service";
 import { RecentlyViewedRail } from "@/components/shared/recently-viewed";
@@ -78,6 +79,7 @@ export default async function HomePage({
     boats: 0,
     plates: 0,
     property: 0,
+    "mobile-numbers": 0,
   };
   let session: Awaited<ReturnType<typeof getSession>> = null;
   let regions: Awaited<ReturnType<typeof getRegionsWithCities>> = [];
@@ -120,6 +122,7 @@ export default async function HomePage({
     boats: boatCount,
     plates: plateCount,
     property: propertyCount,
+    "mobile-numbers": mobileCount,
   } = counts;
 
   // Dealers go straight to packages; everyone else signs up as a dealer first.
@@ -147,11 +150,17 @@ export default async function HomePage({
       icon: CATEGORY_ICONS.property,
       count: propertyCount,
     },
+    {
+      key: "mobile-numbers",
+      href: "/mobile-numbers",
+      icon: CATEGORY_ICONS["mobile-numbers"],
+      count: mobileCount,
+    },
   ].filter(
     // Number plates are issued per UAE emirate, so only the UAE (or all of the GCC) lists them.
     (c) => c.key !== "plates" || country === undefined || country === "AE",
   ) as {
-    key: "cars" | "motorcycles" | "boats" | "plates" | "property";
+    key: VehicleCategoryCode;
     href: string;
     icon: (typeof CATEGORY_ICONS)["cars"];
     count: number;
@@ -257,7 +266,7 @@ export default async function HomePage({
         />
         {/* Phones: two across, a leftover card filling the row. Desktop: one row. */}
         <ul
-          className={`mt-6 grid grid-cols-2 gap-3 sm:gap-4 max-lg:[&>li:last-child:nth-child(odd)]:col-span-2 ${categories.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}
+          className={`mt-6 grid grid-cols-2 gap-3 sm:gap-4 max-lg:[&>li:last-child:nth-child(odd)]:col-span-2 ${categories.length === 6 ? "lg:grid-cols-6" : "lg:grid-cols-5"}`}
         >
           {categories.map(({ key, href, count }) => (
             <li

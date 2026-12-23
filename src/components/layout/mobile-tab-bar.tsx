@@ -61,7 +61,14 @@ export function MobileTabBar({ signedIn, accountHref }: MobileTabBarProps) {
   )
     return null;
 
-  const isBrowse = ["/cars", "/motorcycles", "/boats", "/plates", "/property"].some(
+  const isBrowse = [
+    "/cars",
+    "/motorcycles",
+    "/boats",
+    "/plates",
+    "/property",
+    "/mobile-numbers",
+  ].some(
     (p) => pathname === p || pathname.startsWith(`${p}/`),
   );
   const favHref = signedIn

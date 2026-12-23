@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  isMobileOperator,
+  MOBILE_CLASSES,
+  MOBILE_PLANS,
+} from "./mobile-numbers";
 import { PLATE_CODE_RE, PLATE_NUMBER_RE, isPlateEmirate, isPlateType } from "./plates";
 import {
   isUaeEmirate,
@@ -25,6 +30,7 @@ export const categoryCodeSchema = z.enum([
   "boats",
   "plates",
   "property",
+  "mobile-numbers",
 ]);
 
 const e164OrEmpty = z.union([
@@ -48,7 +54,7 @@ const baseListingSchema = z.object({
   /** Typed by the seller when the make/model is not in the catalog ("Other"). */
   customMake: z.string().trim().max(60).nullish(),
   customModel: z.string().trim().max(60).nullish(),
-  // Plates have no model year and property's year built is optional; vehicles require one (checked below).
+  // Plates and mobile numbers have no model year and property's year built is optional; vehicles require one (checked below).
   year: z.coerce
     .number()
     .int()
@@ -91,6 +97,27 @@ export const listingWriteSchema = baseListingSchema.superRefine((d, ctx) => {
     }
     if (s.plateType !== undefined && !isPlateType(s.plateType)) {
       ctx.addIssue({ code: "custom", path: ["specs", "plateType"], message: "Invalid plate type" });
+    }
+  } else if (d.category === "mobile-numbers") {
+    // Shape only: whether the number fits the country is checked on save,
+    // once the region has told us which country the ad is in.
+    const s = d.specs;
+    const issue = (key: string, message: string) =>
+      ctx.addIssue({ code: "custom", path: ["specs", key], message });
+    if (typeof s.mobileNumber !== "string" || !/^\d{8,9}$/.test(s.mobileNumber)) {
+      issue("mobileNumber", "Enter the full mobile number");
+    }
+    if (!isMobileOperator(s.mobileOperator)) {
+      issue("mobileOperator", "Choose the operator");
+    }
+    if (!(MOBILE_PLANS as readonly unknown[]).includes(s.mobilePlan)) {
+      issue("mobilePlan", "Choose prepaid or postpaid");
+    }
+    if (!(MOBILE_CLASSES as readonly unknown[]).includes(s.mobileClass)) {
+      issue("mobileClass", "Choose the number class");
+    }
+    if (s.mobileOwnership !== true) {
+      issue("mobileOwnership", "Confirm the number is registered to you and can be transferred");
     }
   } else if (d.category === "property") {
     // UAE property ads must carry the permit, BRN, company and ORN.

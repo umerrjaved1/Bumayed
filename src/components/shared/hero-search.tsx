@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Loader2, Minus, Plus, Search } from "lucide-react";
 import { isArabic } from "@/lib/locale";
 import { useRouter } from "@/i18n/navigation";
+import type { VehicleCategoryCode } from "@/modules/listings/types";
 import { startNavigationProgress } from "@/components/layout/navigation-progress";
 import { CATEGORY_ICONS } from "@/components/shared/category-icons";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-type Category = "cars" | "motorcycles" | "boats" | "plates" | "property";
+type Category = VehicleCategoryCode;
 type Makes = { name: string; models: string[] }[];
 
 const EMPTY = {
@@ -52,6 +53,7 @@ export function HeroSearch({
   const t = useTranslations("common");
   const tf = useTranslations("filters");
   const tn = useTranslations("nav");
+  const isMobile = (c: Category) => c === "mobile-numbers";
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [category, setCategory] = useState<Category>("cars");
@@ -98,12 +100,16 @@ export function HeroSearch({
   }
 
   const keywordField = (
-    <Field id="h-keyword" label={tf("keyword")}>
+    <Field
+      id="h-keyword"
+      label={isMobile(category) ? tn("mobile-numbers") : tf("keyword")}
+    >
       <Input
         id="h-keyword"
         value={form.keyword}
         onChange={(e) => set("keyword")(e.target.value)}
         enterKeyHint="search"
+        inputMode={isMobile(category) ? "numeric" : undefined}
         className="h-11"
       />
     </Field>

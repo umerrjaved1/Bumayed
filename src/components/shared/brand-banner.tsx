@@ -17,7 +17,11 @@ export type BannerStop = {
 };
 
 /** Centre of each subject in the wide photos, from the left edge. */
-const PLACE: Record<"day" | "night", Record<VehicleCategoryCode, string>> = {
+const PLACE: Record<
+  "day" | "night",
+  // The photos have no subject for mobile numbers, so it has no banner stop.
+  Partial<Record<VehicleCategoryCode, string>>
+> = {
   day: {
     cars: "15%",
     motorcycles: "32.5%",

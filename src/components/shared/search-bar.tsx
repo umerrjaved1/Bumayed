@@ -32,7 +32,14 @@ const EMIRATE_CODES = [
   "RAK",
   "FUJ",
 ] as const;
-const CATEGORIES = ["cars", "motorcycles", "boats", "plates", "property"] as const;
+const CATEGORIES = [
+  "cars",
+  "motorcycles",
+  "boats",
+  "plates",
+  "property",
+  "mobile-numbers",
+] as const;
 type Category = (typeof CATEGORIES)[number];
 
 /** Recent searches stay in this browser only (localStorage). */

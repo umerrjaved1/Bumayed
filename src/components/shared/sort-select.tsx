@@ -28,7 +28,7 @@ export function SortSelect({
   className,
 }: {
   className?: string;
-  /** Plates have no mileage or model year, so those sorts are hidden. */
+  /** Plates and mobile numbers have no mileage or model year, so those sorts are hidden. */
   category?: VehicleCategoryCode;
   value: ListingSort;
   /** Serialized current search params (filters preserved on sort change). */
@@ -55,7 +55,9 @@ export function SortSelect({
       <SelectContent>
         {SORTS.filter(
           (s) =>
-            (category !== "plates" && category !== "property") ||
+            (category !== "plates" &&
+              category !== "property" &&
+              category !== "mobile-numbers") ||
             (s !== "mileageAsc" && s !== "yearDesc"),
         ).map((s) => (
           <SelectItem key={s} value={s}>

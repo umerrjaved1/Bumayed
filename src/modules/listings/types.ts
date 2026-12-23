@@ -1,6 +1,7 @@
 /** Public DTOs + query types shared by UI, API and services. */
 
 import type { CurrencyCode, GccCode } from "@/lib/gcc";
+import type { MobileDetails } from "./mobile-numbers";
 import type { PropertyDetails } from "./property";
 
 /** First-level region code of any GCC country (RUH, KWC, DXB…). */
@@ -13,7 +14,8 @@ export type VehicleCategoryCode =
   | "motorcycles"
   | "boats"
   | "plates"
-  | "property";
+  | "property"
+  | "mobile-numbers";
 
 /** Every marketplace category, in menu order. The code doubles as the URL path. */
 export const ALL_CATEGORY_CODES: readonly VehicleCategoryCode[] = [
@@ -22,6 +24,7 @@ export const ALL_CATEGORY_CODES: readonly VehicleCategoryCode[] = [
   "boats",
   "plates",
   "property",
+  "mobile-numbers",
 ];
 
 export type ListingSellerDto = {
@@ -89,6 +92,8 @@ export type ListingPublicDto = {
   plateCode?: string;
   plateNumber?: string;
   plateType?: "private" | "motorcycle" | "classic";
+  /** Mobile numbers only. */
+  mobile?: MobileDetails;
   /** Real estate only. */
   property?: PropertyDetails;
   seller: ListingSellerDto;
@@ -128,6 +133,14 @@ export type ListingQuery = {
   plateType?: string;
   plateDigits?: string;
   plateCode?: string;
+  /** Mobile numbers: digits the number contains / ends with (no leading 0). */
+  numberContains?: string;
+  numberEnds?: string;
+  operator?: string;
+  numberPrefix?: string;
+  mobilePlan?: string;
+  numberClass?: string;
+  pattern?: string;
   /** Real estate: sale or rent. */
   purpose?: string;
   propertyType?: string;
@@ -157,6 +170,7 @@ export const CATEGORY_CODE_TO_ENUM = {
   boats: "BOATS",
   plates: "PLATES",
   property: "REAL_ESTATE",
+  "mobile-numbers": "MOBILE_NUMBERS",
 } as const;
 
 export const CATEGORY_ENUM_TO_CODE = {
@@ -165,4 +179,5 @@ export const CATEGORY_ENUM_TO_CODE = {
   BOATS: "boats",
   PLATES: "plates",
   REAL_ESTATE: "property",
+  MOBILE_NUMBERS: "mobile-numbers",
 } as const;

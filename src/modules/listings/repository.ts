@@ -9,6 +9,7 @@ import {
   type VehicleCategoryCode,
 } from "./types";
 import { keywordTerms, termVariants } from "./keyword";
+import { mobileSearchDigits, PATTERN_SPEC_KEY, type MobilePattern } from "./mobile-numbers";
 import { invalidatePublicListings } from "./invalidate";
 import { rangeToAed } from "@/lib/currency";
 import { boostTier, planBoostedPage, rankBoosted } from "@/modules/payments/boosts";
@@ -56,6 +57,15 @@ function upper(v: string | undefined): string | undefined {
   return v ? v.toUpperCase() : undefined;
 }
 
+function mobileKeyword(word: string): Prisma.ListingWhereInput[] {
+  // Only words that are all digits; a single digit would match almost any number.
+  if (!/^\+?\d+$/.test(word)) return [];
+  const digits = mobileSearchDigits(word);
+  return digits.length < 2
+    ? []
+    : [{ specs: { path: ["mobileNumber"], string_contains: digits } }];
+}
+
 /**
  * One condition per keyword word: each word (or one of its spelling variants)
  * must appear in the title, description, or the make/model name in English
@@ -75,6 +85,8 @@ function keywordWhere(keyword: string): Prisma.ListingWhereInput[] {
       // Number plates: "1234" finds the plate even if the title was edited.
       { specs: { path: ["plateNumber"], string_contains: v } },
       { specs: { path: ["plateCode"], equals: v.toUpperCase() } },
+      // Mobile numbers: "050 123" finds 0501237777 (stored without the 0).
+      ...mobileKeyword(v),
       // Property: developer names and permit numbers are searchable too.
       {
         specs: {
@@ -189,8 +201,28 @@ export function buildSearchWhere(q: ListingQuery): Prisma.ListingWhereInput {
   }
 
   if (q.category === "property") and.push(...propertyWhere(q));
+  if (q.category === "mobile-numbers") and.push(...mobileWhere(q));
 
   return { AND: and };
+}
+
+/** Mobile-number filters on the specs JSON (see mobile-numbers.ts for the keys). */
+function mobileWhere(q: ListingQuery): Prisma.ListingWhereInput[] {
+  const and: Prisma.ListingWhereInput[] = [];
+  const eq = (key: string, value: string | boolean) =>
+    and.push({ specs: { path: [key], equals: value } });
+  if (q.numberContains) {
+    and.push({ specs: { path: ["mobileNumber"], string_contains: q.numberContains } });
+  }
+  if (q.numberEnds) {
+    and.push({ specs: { path: ["mobileNumber"], string_ends_with: q.numberEnds } });
+  }
+  if (q.operator) eq("mobileOperator", q.operator);
+  if (q.numberPrefix) eq("mobilePrefix", q.numberPrefix);
+  if (q.mobilePlan) eq("mobilePlan", q.mobilePlan);
+  if (q.numberClass) eq("mobileClass", q.numberClass);
+  if (q.pattern) eq(PATTERN_SPEC_KEY[q.pattern as MobilePattern], true);
+  return and;
 }
 
 /** Real-estate filters on the specs JSON (see property.ts for the keys). */

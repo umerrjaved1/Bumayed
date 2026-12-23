@@ -42,6 +42,17 @@ import {
 } from "@/modules/listings/plates";
 
 import {
+  ALL_MOBILE_PREFIXES,
+  MOBILE_CLASSES,
+  MOBILE_OPERATOR_CODES,
+  MOBILE_PATTERNS,
+  MOBILE_PLANS,
+  MOBILE_RULES,
+  operatorName,
+  toDigits,
+} from "@/modules/listings/mobile-numbers";
+
+import {
   BATHROOM_FILTERS,
   BEDROOM_FILTERS,
   COMPLETION_STATUSES,
@@ -103,6 +114,7 @@ export function FilterForm({
   const t = useTranslations("filters");
   const tp = useTranslations("plates");
   const tpr = useTranslations("property");
+  const tm = useTranslations("mobile");
   const te = useTranslations("emirates");
   const router = useRouter();
   const pathname = usePathname();
@@ -129,6 +141,13 @@ export function FilterForm({
     plateType: values.plateType ?? "",
     plateDigits: values.plateDigits ?? "",
     plateCode: values.plateCode ?? "",
+    numberContains: values.numberContains ?? "",
+    numberEnds: values.numberEnds ?? "",
+    operator: values.operator ?? "",
+    numberPrefix: values.numberPrefix ?? "",
+    mobilePlan: values.mobilePlan ?? "",
+    numberClass: values.numberClass ?? "",
+    pattern: values.pattern ?? "",
     purpose: values.purpose ?? "",
     propertyType: values.propertyType ?? "",
     beds: values.beds ?? "",
@@ -184,6 +203,9 @@ export function FilterForm({
 
   const isPlates = category === "plates";
   const isProperty = category === "property";
+  const isMobile = category === "mobile-numbers";
+  // Operators and prefixes of the browsed country; everything for the whole GCC.
+  const mobileRules = values.country ? MOBILE_RULES[values.country] : null;
   const areaUnit = tpr(`unit.${areaUnitFor(values.country)}`);
   const selectedModels =
     makes.find((m) => m.name.toLowerCase() === form.make.toLowerCase())
@@ -192,6 +214,83 @@ export function FilterForm({
 
   return (
     <form onSubmit={apply} className="flex flex-col gap-4">
+      {isMobile && (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            {(["numberContains", "numberEnds"] as const).map((key) => (
+              <div key={key} className="space-y-1.5">
+                <Label htmlFor={`f-${key}`}>{tm(key)}</Label>
+                <Input
+                  id={`f-${key}`}
+                  inputMode="numeric"
+                  maxLength={15}
+                  dir="ltr"
+                  value={form[key]}
+                  placeholder={key === "numberEnds" ? "7777" : "123"}
+                  onChange={(e) => set(key)(toDigits(e.target.value))}
+                />
+              </div>
+            ))}
+          </div>
+          <FilterSelect
+            id="f-operator"
+            label={tm("operator")}
+            value={form.operator}
+            anyLabel={t("any")}
+            onChange={set("operator")}
+            options={(mobileRules?.operators ?? MOBILE_OPERATOR_CODES).map(
+              (v) => ({ value: v, label: operatorName(v, locale) }),
+            )}
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <FilterSelect
+              id="f-numberPrefix"
+              label={tm("prefix")}
+              value={form.numberPrefix}
+              anyLabel={t("any")}
+              onChange={set("numberPrefix")}
+              options={(mobileRules?.prefixes ?? ALL_MOBILE_PREFIXES).map(
+                (v) => ({ value: v, label: v }),
+              )}
+            />
+            <FilterSelect
+              id="f-mobilePlan"
+              label={tm("planLabel")}
+              value={form.mobilePlan}
+              anyLabel={t("any")}
+              onChange={set("mobilePlan")}
+              options={MOBILE_PLANS.map((v) => ({
+                value: v,
+                label: tm(`plan.${v}`),
+              }))}
+            />
+          </div>
+          <FilterSelect
+            id="f-numberClass"
+            label={tm("classLabel")}
+            value={form.numberClass}
+            anyLabel={t("any")}
+            onChange={set("numberClass")}
+            options={MOBILE_CLASSES.map((v) => ({
+              value: v,
+              label: tm(`class.${v}`),
+            }))}
+          />
+          <FilterSelect
+            id="f-pattern"
+            label={tm("patternLabel")}
+            value={form.pattern}
+            anyLabel={t("any")}
+            onChange={set("pattern")}
+            options={MOBILE_PATTERNS.map((v) => ({
+              value: v,
+              label: tm(`pattern.${v}`),
+            }))}
+          />
+        </>
+      )}
+
+      {!isMobile && (
       <div className="space-y-1.5">
         <Label htmlFor="f-keyword">
           {isPlates
@@ -214,6 +313,7 @@ export function FilterForm({
           inputMode={isPlates ? "numeric" : undefined}
         />
       </div>
+      )}
 
       {isPlates && (
         <>
@@ -434,7 +534,7 @@ export function FilterForm({
             </div>
           </>
         )}
-        {!isPlates && !isProperty && (
+        {!isPlates && !isProperty && !isMobile && (
           <>
             <div className="space-y-1.5">
               <Label htmlFor="f-yearMin">{t("yearMin")}</Label>
@@ -476,7 +576,7 @@ export function FilterForm({
         </div>
       )}
 
-      {!isPlates && (
+      {!isPlates && !isMobile && (
         <>
           {regions.length > 0 && (
             <FilterSelect

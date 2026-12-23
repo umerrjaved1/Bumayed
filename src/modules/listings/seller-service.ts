@@ -15,10 +15,11 @@ import {
 } from "./policies";
 import * as repo from "./repository";
 import { isCurrency, maxPriceFor, toAedEquivalent } from "@/lib/currency";
-import type { CurrencyCode } from "@/lib/gcc";
+import type { CurrencyCode, GccCode } from "@/lib/gcc";
 import { assertListingQuota } from "@/modules/payments/service";
 import { slugifyTitle } from "./slug";
 import { readPlateSpecs } from "./plates";
+import { MOBILE_SPEC_KEYS, mobileToSpecs, readMobileSpecs } from "./mobile-numbers";
 import {
   PROPERTY_SPEC_KEYS,
   parsePropertySpecs,
@@ -103,7 +104,23 @@ async function resolveVideo(videoUrl: string | null | undefined) {
  * emirate + code + number. Store only those (plus the derived digit count the
  * filters use) so a crafted request cannot attach vehicle fields to a plate.
  */
-function normalizeCategoryFields(data: ListingWriteInput) {
+function normalizeCategoryFields(data: ListingWriteInput, countryCode: string) {
+  if (data.category === "mobile-numbers") {
+    // The number has to be a real mobile format for the ad's own country.
+    const country = countryCode as GccCode;
+    const mobile = readMobileSpecs(data.specs, country);
+    if (!mobile) throw new Error("INVALID_MOBILE_NUMBER");
+    return {
+      specs: mobileToSpecs(mobile, country),
+      makeId: null,
+      modelId: null,
+      customMake: null,
+      customModel: null,
+      trimId: null,
+      year: null,
+      mileageKm: null,
+    };
+  }
   if (data.category === "property") {
     // Only the keys that apply to this purpose and type are kept (a rental
     // never stores an off-plan payment plan, land never stores bedrooms).
@@ -216,7 +233,7 @@ export async function createSellerListing(input: {
     : null;
   const status = submitted?.status ?? ListingStatus.DRAFT;
 
-  const fields = normalizeCategoryFields(input.data);
+  const fields = normalizeCategoryFields(input.data, emirate.country.code);
   const row = await repo.createListing({
     seller: { connect: { id: input.user.id } },
     category: { connect: { id: category.id } },
@@ -306,7 +323,7 @@ ${input.data.description}`,
     throw new Error("INVALID_CITY");
   }
   const video = await resolveVideo(input.data.videoUrl);
-  const fields = normalizeCategoryFields(input.data);
+  const fields = normalizeCategoryFields(input.data, emirate.country.code);
 
   let nextStatus: ListingStatus = existing.status;
   let submittedAt = existing.submittedAt;
@@ -595,6 +612,11 @@ export type EditableListing = {
   plateCode: string;
   plateNumber: string;
   plateType: string;
+  mobileNumber: string;
+  mobileOperator: string;
+  mobilePlan: string;
+  mobileClass: string;
+  mobileOwnership: boolean;
   /** Real-estate specs exactly as stored ({} for other categories). */
   propertySpecs: Record<string, string | number | boolean>;
   title: string;
@@ -629,6 +651,7 @@ const WIZARD_SPEC_KEYS = new Set([
   "plateNumber",
   "plateType",
   "plateDigits",
+  ...MOBILE_SPEC_KEYS,
   ...PROPERTY_SPEC_KEYS,
 ]);
 
@@ -687,6 +710,13 @@ export async function getEditableListing(
     category === "plates"
       ? readPlateSpecs((specs ?? {}) as Record<string, unknown>)
       : null;
+  const mobile =
+    category === "mobile-numbers"
+      ? readMobileSpecs(
+          (specs ?? {}) as Record<string, unknown>,
+          row.countryCode as GccCode,
+        )
+      : null;
   return {
     id: row.id,
     status: row.status,
@@ -711,6 +741,12 @@ export async function getEditableListing(
     plateCode: plate?.code ?? "",
     plateNumber: plate?.number ?? "",
     plateType: plate?.type ?? "private",
+    mobileNumber: mobile?.number ?? "",
+    mobileOperator: mobile?.operator ?? "",
+    mobilePlan: mobile?.plan ?? "prepaid",
+    mobileClass: mobile?.numberClass ?? "regular",
+    // Declared when the ad was last saved.
+    mobileOwnership: !!mobile,
     propertySpecs:
       category === "property" ? propertySpecsOf(specs) : {},
     title: row.title,

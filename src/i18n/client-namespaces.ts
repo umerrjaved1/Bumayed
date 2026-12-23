@@ -30,5 +30,6 @@ export const CLIENT_NAMESPACES = [
   "promote",
   "plates",
   "property",
+  "mobile",
   "profile",
 ] as const;

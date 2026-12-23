@@ -16,6 +16,7 @@ import type {
 } from "@/generated/prisma/client";
 import { publicUrlForKey } from "@/lib/storage/local";
 import type { CurrencyCode, GccCode } from "@/lib/gcc";
+import { readMobileSpecs } from "./mobile-numbers";
 import { readPlateSpecs } from "./plates";
 import { readPropertySpecs } from "./property";
 import {
@@ -144,6 +145,12 @@ export function toPublicDto(row: ListingRow): ListingPublicDto {
     engineType:
       typeof specs.engineType === "string" ? specs.engineType : undefined,
     ...plateFields(specs),
+    ...(category === "mobile-numbers"
+      ? {
+          mobile:
+            readMobileSpecs(specs, row.countryCode as GccCode) ?? undefined,
+        }
+      : {}),
     ...(category === "property"
       ? { property: readPropertySpecs(specs) ?? undefined }
       : {}),

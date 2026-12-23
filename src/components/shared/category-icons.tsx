@@ -86,6 +86,16 @@ function PropertyIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+function MobileNumberIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Glyph {...props}>
+      <path d="M6 1.5h8.6c.5 0 1 .2 1.4.6l3.400 3.400c.4.4.6.9.6 1.4V20a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.500 20V4A2.500 2.500 0 0 1 6 1.500Z" />
+      <rect x="7" y="9.5" width="10" height="9" rx="1.6" fill={GOLD} />
+      <path d="M10.3 9.5v9M13.700 9.500v9M7 14h10" stroke="currentColor" strokeWidth="1" />
+    </Glyph>
+  );
+}
+
 /** One icon per category, shared by navigation, tabs, tiles and placeholders. */
 export const CATEGORY_ICONS: Record<VehicleCategoryCode, CategoryIcon> = {
   cars: CarIcon,
@@ -93,4 +103,5 @@ export const CATEGORY_ICONS: Record<VehicleCategoryCode, CategoryIcon> = {
   boats: BoatIcon,
   plates: PlateIcon,
   property: PropertyIcon,
+  "mobile-numbers": MobileNumberIcon,
 };

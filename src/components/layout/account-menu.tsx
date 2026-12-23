@@ -73,7 +73,8 @@ export function AccountMenu({
           className="size-4 shrink-0 text-muted-foreground"
           aria-hidden
         />
-        <span className="truncate">{name}</span>
+        {/* Six category links leave no room for the name below 1536px. */}
+        <span className="truncate xl:max-2xl:hidden">{name}</span>
         <ChevronDown
           className="size-3.5 shrink-0 text-muted-foreground"
           aria-hidden

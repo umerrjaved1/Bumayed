@@ -9,6 +9,16 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { GCC_COUNTRIES } from "../src/lib/gcc";
 import { GCC_REGIONS } from "../src/lib/gcc-locations";
 import { toAedEquivalent } from "../src/lib/currency";
+import { gccByCode, type GccCode } from "../src/lib/gcc";
+import {
+  formatMobile,
+  MOBILE_OPERATORS,
+  MOBILE_RULES,
+  mobileToSpecs,
+  type MobileClass,
+  type MobileOperator,
+  type MobilePlan,
+} from "../src/modules/listings/mobile-numbers";
 import {
   ContentStatus,
   DealerVerificationStatus,
@@ -194,6 +204,17 @@ async function seedCatalog() {
       nameAr: "عقارات",
       slug: "property",
       sortOrder: 5,
+    },
+  });
+  const mobileNumbers = await prisma.category.upsert({
+    where: { code: VehicleCategory.MOBILE_NUMBERS },
+    update: {},
+    create: {
+      code: VehicleCategory.MOBILE_NUMBERS,
+      nameEn: "Mobile numbers",
+      nameAr: "أرقام الهواتف",
+      slug: "mobile-numbers",
+      sortOrder: 6,
     },
   });
   // Admin-visible field list; the rules themselves live in src/modules/listings/property.ts.
@@ -519,6 +540,7 @@ async function seedCatalog() {
     boats,
     plates,
     realEstate,
+    mobileNumbers,
     nissan,
     toyota,
     mercedes,
@@ -1081,7 +1103,10 @@ async function seedUsersAndListings(catalog: Awaited<ReturnType<typeof seedCatal
 
 // Plates have no make/model pool, so they are seeded by seedPlateListings().
 // Real estate has no make/model pool either: see seedPropertyListings().
-const BULK_COUNTS: Record<Exclude<VehicleCategory, "PLATES" | "REAL_ESTATE">, number> = {
+const BULK_COUNTS: Record<
+  Exclude<VehicleCategory, "PLATES" | "REAL_ESTATE" | "MOBILE_NUMBERS">,
+  number
+> = {
   CARS: 45,
   MOTORCYCLES: 18,
   BOATS: 15,
@@ -1116,7 +1141,11 @@ async function seedBulkListings() {
 
   let created = 0;
   for (const category of Object.values(VehicleCategory)) {
-    if (category === VehicleCategory.PLATES || category === VehicleCategory.REAL_ESTATE) continue;
+    if (category === VehicleCategory.PLATES ||
+      category === VehicleCategory.REAL_ESTATE ||
+      category === VehicleCategory.MOBILE_NUMBERS
+    )
+      continue;
     const pool = models.filter((m) => m.make.category.code === category);
     if (pool.length === 0) continue;
     const count = BULK_COUNTS[category];
@@ -1400,6 +1429,103 @@ async function seedPlateListings(catalog: Awaited<ReturnType<typeof seedCatalog>
     }
   }
   console.log(`Seeded ${plates.length} number-plate listings.`);
+}
+
+/** Extra numbers so every country, class and pattern filter has something to show. */
+function buildBulkNumbers() {
+  // Endings and prices follow the class, from most to least sought after.
+  const tiers: [MobileClass, string[], number][] = [
+    ["diamond", ["0000000", "5555555", "9999999"], 250_000],
+    ["platinum", ["7770000", "1112222", "8888000"], 55_000],
+    ["gold", ["4567890", "1234321", "7007007"], 12_000],
+    ["silver", ["2405050", "3019090", "6142424"], 2_500],
+    ["regular", ["4829173", "7361528", "9047362"], 400],
+  ];
+  return GCC_COUNTRIES.flatMap((c, ci) => {
+    const { prefixes, operators } = MOBILE_RULES[c.code];
+    return Array.from({ length: 10 }, (_, i) => {
+      const [numberClass, endings, priceAed] = tiers[i % tiers.length]!;
+      const prefix = prefixes[(i + ci) % prefixes.length]!;
+      const ending = endings[(ci + Math.floor(i / tiers.length)) % endings.length]!;
+      const own = c.nationalLength - prefix.length;
+      // Longer than the ending in some countries: fill with a repeated digit.
+      const number = prefix + ending.padStart(own, String((i % 8) + 1)).slice(-own);
+      const price = Math.max(50, Math.round(priceAed / c.aedPerUnit / 50) * 50);
+      const plan: MobilePlan = i % 2 ? "prepaid" : "postpaid";
+      return [c.code, number, operators[i % operators.length]!, plan, numberClass, price] as const;
+    });
+  });
+}
+
+/** Sample mobile-number ads for every GCC country (no photos: the site draws the card). */
+async function seedMobileNumberListings(
+  catalog: Awaited<ReturnType<typeof seedCatalog>>,
+) {
+  const dealer = await prisma.user.findUniqueOrThrow({
+    where: { email: "dealer.dev@bumayed.local" },
+  });
+  const samples: [GccCode, string, MobileOperator, MobilePlan, MobileClass, number][] = [
+    ["AE", "501234567", "eand", "postpaid", "gold", 18_000],
+    ["AE", "557777777", "du", "postpaid", "diamond", 450_000],
+    ["AE", "543330000", "eand", "prepaid", "platinum", 65_000],
+    ["AE", "521117788", "du", "prepaid", "silver", 3_500],
+    ["AE", "585004004", "virgin", "prepaid", "regular", 900],
+    ["AE", "506666000", "eand", "postpaid", "platinum", 72_000],
+    ["SA", "505555123", "stc", "postpaid", "platinum", 40_000],
+    ["SA", "541234000", "mobily", "prepaid", "gold", 9_000],
+    ["QA", "55551212", "ooredoo", "postpaid", "gold", 14_000],
+    ["KW", "99990000", "zain", "postpaid", "diamond", 3_000],
+    ["BH", "36663666", "batelco", "prepaid", "gold", 600],
+    ["OM", "99887766", "omantel", "postpaid", "silver", 350],
+  ];
+  const cities = await prisma.city.findMany({
+    include: { emirate: { include: { country: true } } },
+    orderBy: { nameEn: "asc" },
+  });
+  let count = 0;
+  const all = [...samples, ...buildBulkNumbers()];
+  for (const [i, [country, number, operator, plan, numberClass, price]] of all.entries()) {
+    const local = cities.filter((c) => c.emirate.country.code === country);
+    const city = local[i % local.length];
+    if (!city) continue;
+    const slug = `mobile-${country.toLowerCase()}-${number}`;
+    const title = `${MOBILE_OPERATORS[operator].en} number ${formatMobile(number, country)}`;
+    const money = {
+      price,
+      priceAed: toAedEquivalent(price, gccByCode(country)!.currency),
+    };
+    const specs: Prisma.InputJsonValue = mobileToSpecs(
+      { number, operator, plan, numberClass },
+      country,
+    );
+    await prisma.listing.upsert({
+      where: { slug },
+      update: { title, specs, status: ListingStatus.ACTIVE, ...money },
+      create: {
+        sellerId: dealer.id,
+        categoryId: catalog.mobileNumbers.id,
+        status: ListingStatus.ACTIVE,
+        title,
+        slug,
+        description: `DEV SAMPLE. ${title}. Registered to the seller; ownership transfer at the operator's store.`,
+        currency: gccByCode(country)!.currency,
+        countryCode: country,
+        ...money,
+        negotiable: i % 3 === 0,
+        emirateId: city.emirateId,
+        cityId: city.id,
+        specs,
+        contactPhone: "+971501112233",
+        contactWhatsapp: "+971501112233",
+        submittedAt: new Date(Date.now() - i * 5_400_000),
+        approvedAt: new Date(),
+        expiresAt: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
+        createdAt: new Date(Date.now() - i * 5_400_000),
+      },
+    });
+    count += 1;
+  }
+  console.log(`Seeded ${count} mobile-number listings.`);
 }
 
 const GCC_BULK_COUNTS = { cars: 12, motorcycles: 6, boats: 4 } as const;
@@ -1776,6 +1902,7 @@ async function main() {
   await seedUsersAndListings(catalog);
   await seedBulkListings();
   await seedPlateListings(catalog);
+  await seedMobileNumberListings(catalog);
   await seedGccListings(catalog);
   await seedPropertyListings(catalog);
   console.log("Seed complete.");

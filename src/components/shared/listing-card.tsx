@@ -8,7 +8,12 @@ import { Camera, MapPin } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { CATEGORY_ICONS } from "@/components/shared/category-icons";
 import { PriceDisplay } from "@/components/shared/price-display";
+import { MobileNumberBadge } from "@/components/shared/mobile-number-badge";
 import { PlateBadge } from "@/components/shared/plate-badge";
+import {
+  formatMobile,
+  operatorName,
+} from "@/modules/listings/mobile-numbers";
 import { SaveHeart } from "@/components/shared/save-heart";
 import { formatLocale, isArabic } from "@/lib/locale";
 import type { ListingPublicDto } from "@/modules/listings/types";
@@ -42,6 +47,7 @@ export type ListingCardData = Partial<
     | "plateNumber"
     | "plateType"
     | "property"
+    | "mobile"
   > & {
     /** Only the seller type is read; saved "Recently viewed" entries omit it. */
     seller?: Pick<ListingPublicDto["seller"], "type">;
@@ -58,6 +64,7 @@ export function ListingCard({
   const te = useTranslations("emirates");
   const tp = useTranslations("plates");
   const tpr = useTranslations("property");
+  const tm = useTranslations("mobile");
   const locale = useLocale();
   // Region names come with the ad; entries saved on this device before
   // countries existed fall back to the UAE emirate names.
@@ -79,6 +86,8 @@ export function ListingCard({
         }
       : null;
   const Icon = CATEGORY_ICONS[listing.category];
+  const mobile =
+    listing.category === "mobile-numbers" ? listing.mobile : undefined;
 
   const nf = new Intl.NumberFormat(formatLocale(locale));
   const photoCount = listing.photoCount || listing.photos.length;
@@ -87,7 +96,9 @@ export function ListingCard({
     listing.category === "property" ? listing.property : undefined;
   const specs = plate
     ? [tp(`type.${plate.type}`)]
-    : property
+    : mobile
+      ? [operatorName(mobile.operator, locale), tm(`plan.${mobile.plan}`)]
+      : property
       ? [
           tpr(`type.${property.type}`),
           ...(property.bedrooms != null
@@ -127,6 +138,21 @@ export function ListingCard({
                       emirate: te(plate.emirate),
                       code: plate.code,
                       number: plate.number,
+                    })}
+                  />
+                </div>
+              </div>
+            ) : mobile && listing.country ? (
+              <div className="grid h-full place-items-center bg-[linear-gradient(135deg,var(--surface),var(--secondary))] px-2">
+                <div className="max-sm:in-data-[view=dense]:[zoom:0.75] max-sm:in-data-[view=row]:[zoom:0.75]">
+                  <MobileNumberBadge
+                    number={mobile.number}
+                    country={listing.country}
+                    operator={operatorName(mobile.operator, locale)}
+                    numberClass={mobile.numberClass}
+                    classLabel={tm(`class.${mobile.numberClass}`)}
+                    label={tm("label", {
+                      number: formatMobile(mobile.number, listing.country),
                     })}
                   />
                 </div>
@@ -184,7 +210,7 @@ export function ListingCard({
               </div>
             )}
 
-            {photoCount > 1 && !plate && (
+            {photoCount > 1 && !plate && !mobile && (
               <span
                 className="absolute start-2.5 bottom-2.5 inline-flex h-6 items-center gap-1 rounded-md bg-black/60 px-2 text-xs font-medium text-white tabular-nums"
                 aria-label={t("photos", { count: photoCount })}
