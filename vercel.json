@@ -1,9 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["sin1"],
-  "git": {
-    "deploymentEnabled": { "feature/mobile-numbers-category": false }
-  },
   "crons": [
     { "path": "/api/admin/notifications/sweep", "schedule": "0 2 * * *" }
   ],
