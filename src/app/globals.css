@@ -379,6 +379,9 @@ html.listing-view-switching {
   .site-tab-bar {
     view-transition-name: site-tab-bar;
   }
+  .listing-view-fab {
+    view-transition-name: listing-view-fab;
+  }
 }
 /* One gentle ease for everything that moves, so nothing lands early or bounces */
 html.listing-view-switching::view-transition-group(*),
@@ -400,6 +403,7 @@ html.listing-view-switching::view-transition-new(*) {
 ::view-transition-group(listing-toolbar) {
   z-index: 10;
 }
+::view-transition-group(listing-view-fab),
 ::view-transition-group(site-header),
 ::view-transition-group(site-tab-bar) {
   z-index: 11;

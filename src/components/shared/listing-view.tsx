@@ -105,7 +105,10 @@ export function ListingViewGrid({ children }: { children: ReactNode }) {
   );
 }
 
-/** One button that steps through the views; the cards glide into place. */
+/**
+ * Floating button that steps through the views; the cards glide into place.
+ * It sits above the back-to-top and WhatsApp buttons in the same corner.
+ */
 export function ListingViewToggle({ label }: { label: string }) {
   const { view, setView } = useListingView();
   const running = useRef(0);
@@ -185,7 +188,7 @@ export function ListingViewToggle({ label }: { label: string }) {
     <Button
       variant="accent"
       size="icon"
-      className="size-11 shrink-0 shadow-raised md:size-9"
+      className="listing-view-fab fixed end-[1.375rem] bottom-[calc(12.25rem+env(safe-area-inset-bottom))] z-40 size-11 rounded-full shadow-lg md:end-[1.875rem] md:bottom-[9rem]"
       onClick={toggle}
       aria-label={label}
       title={label}

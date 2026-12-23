@@ -173,8 +173,8 @@ export async function CategoryResults({
                 currentParams={flat}
                 className="min-w-0 flex-1 sm:w-52 sm:flex-none"
               />
-              <ListingViewToggle label={tr("changeView")} />
             </div>
+            {items.length > 0 && <ListingViewToggle label={tr("changeView")} />}
             <p className="mt-3 text-sm text-muted-foreground sm:hidden">
               {tr("count", { count: total })}
             </p>

@@ -25,7 +25,6 @@ const CATEGORIES = ALL_CATEGORY_CODES;
 export type HomeData = {
   featured: ListingPublicDto[];
   latest: ListingPublicDto[];
-  popularMakes: string[];
   counts: Record<VehicleCategoryCode, number>;
 };
 
@@ -36,12 +35,10 @@ export type HomeData = {
 const homeDataForCountry = unstable_cache(
   async (country: string): Promise<HomeData> => {
     const only = country === "all" ? undefined : country;
-    const [featuredRows, latestRows, popularMakes, ...counts] =
+    const [featuredRows, latestRows, ...counts] =
       await Promise.all([
         repo.findFeatured(8, only),
         repo.findLatest(16, only),
-        // Only makes with live ads, so no chip leads to an empty results page.
-        repo.findMakesWithActiveListings("cars", only),
         ...CATEGORIES.map((c) =>
           repo.countListings(
             parseListingQuery({}, c, only as GccCode | undefined),
@@ -58,7 +55,6 @@ const homeDataForCountry = unstable_cache(
     return {
       featured,
       latest,
-      popularMakes,
       counts: Object.fromEntries(
         CATEGORIES.map((c, i) => [c, counts[i] ?? 0]),
       ) as Record<VehicleCategoryCode, number>,

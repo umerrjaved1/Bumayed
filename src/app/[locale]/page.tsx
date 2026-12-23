@@ -1,10 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   ArrowRight,
-  BadgeCheck,
   Languages,
-  Megaphone,
-  MessagesSquare,
   ShieldCheck,
   Store,
 } from "lucide-react";
@@ -13,6 +10,8 @@ import { isUaeDaytime } from "@/lib/uae-daylight";
 import { HeroSearch } from "@/components/shared/hero-search";
 import { CATEGORY_ICONS } from "@/components/shared/category-icons";
 import { CategoryCard } from "@/components/shared/category-card";
+import { BrandGrid, FEATURED_BRANDS } from "@/components/shared/brand-grid";
+import { SellSteps } from "@/components/shared/sell-steps";
 import { ListingCard } from "@/components/shared/listing-card";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
@@ -72,7 +71,6 @@ export default async function HomePage({
   let country: Awaited<ReturnType<typeof selectedCountry>> = "AE";
   let featured: Awaited<ReturnType<typeof getHomeData>>["featured"] = [];
   let latest: Awaited<ReturnType<typeof getHomeData>>["latest"] = [];
-  let popularMakes: string[] = [];
   let counts: Awaited<ReturnType<typeof getHomeData>>["counts"] = {
     cars: 0,
     motorcycles: 0,
@@ -95,7 +93,6 @@ export default async function HomePage({
     ]);
     featured = loaded[0].featured;
     latest = loaded[0].latest;
-    popularMakes = loaded[0].popularMakes;
     counts = loaded[0].counts;
     session = loaded[1];
     regions = loaded[2];
@@ -166,15 +163,6 @@ export default async function HomePage({
     count: number;
   }[];
 
-  const steps = [
-    { icon: Megaphone, title: t("howStep1Title"), body: t("howStep1Body") },
-    {
-      icon: MessagesSquare,
-      title: t("howStep2Title"),
-      body: t("howStep2Body"),
-    },
-    { icon: BadgeCheck, title: t("howStep3Title"), body: t("howStep3Body") },
-  ];
 
   const trust = [
     { icon: ShieldCheck, label: t("trustModerated") },
@@ -264,15 +252,10 @@ export default async function HomePage({
               : t("categoriesSubtitleGcc")
           }
         />
-        {/* Phones: two across, a leftover card filling the row. Desktop: one row. */}
-        <ul
-          className={`mt-6 grid grid-cols-2 gap-3 sm:gap-4 max-lg:[&>li:last-child:nth-child(odd)]:col-span-2 ${categories.length === 6 ? "lg:grid-cols-6" : "lg:grid-cols-5"}`}
-        >
+        {/* Three to a row at every width. */}
+        <ul className="mt-6 grid grid-cols-3 gap-2 sm:gap-4">
           {categories.map(({ key, href, count }) => (
-            <li
-              key={key}
-              className="aspect-[47/43] max-lg:[&:last-child:nth-child(odd)]:aspect-[96/38] lg:aspect-[3/4]"
-            >
+            <li key={key} className="aspect-square lg:aspect-[4/3]">
               <CategoryCard
                 category={key}
                 href={href}
@@ -323,61 +306,20 @@ export default async function HomePage({
         clearLabel={tcommon("clear")}
       />
 
-      {/* ---------------- Popular makes ---------------- */}
-      {popularMakes.length > 0 && (
-        <section className="container-page py-10 sm:py-14">
-          <SectionHeading
-            title={t("popularMakes")}
-            subtitle={t("makesSubtitle")}
-          />
-          <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] sm:gap-3">
-            {popularMakes.slice(0, 12).map((make) => (
-              <li key={make}>
-                <Link
-                  href={`/cars?make=${encodeURIComponent(make)}`}
-                  className="flex h-12 items-center justify-between gap-2 rounded-lg border bg-card px-4 text-sm font-semibold transition-colors hover:border-primary/40 hover:bg-surface"
-                >
-                  <span className="truncate">{make}</span>
-                  <ArrowRight
-                    className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
-                    aria-hidden
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* ---------------- How it works ---------------- */}
-      <section className="border-t bg-surface">
-        <div className="container-page py-10 sm:py-14">
-          <SectionHeading title={t("howItWorks")} subtitle={t("howSubtitle")} />
-          <ol className="mt-6 grid gap-4 md:grid-cols-3">
-            {steps.map(({ icon: Icon, title, body }, i) => (
-              <li
-                key={i}
-                className="flex gap-4 rounded-xl border bg-card p-5 sm:p-6"
-              >
-                <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary text-accent">
-                  <Icon className="size-5" aria-hidden />
-                </span>
-                <div>
-                  <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase tabular-nums">
-                    {String(i + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-0.5 font-heading text-base font-bold">
-                    {title}
-                  </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                    {body}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+      {/* ---------------- Browse by brand ---------------- */}
+      <section className="container-page py-10 sm:py-14">
+        <SectionHeading
+          title={t("browseBrands")}
+          action={{ href: "/brands", label: t("viewAllBrands") }}
+          className="[&_a]:text-accent [&_h2]:text-2xl [&_h2]:text-primary sm:[&_h2]:text-3xl"
+        />
+        <div className="mt-6">
+          <BrandGrid makes={FEATURED_BRANDS} />
         </div>
       </section>
+
+      {/* ---------------- How it works ---------------- */}
+      <SellSteps />
 
       {/* ---------------- Boost teaser: posting is free, boosting is optional ---------------- */}
       {boostOffers.length > 0 && (
