@@ -93,7 +93,7 @@ export function MobileTabBar({ signedIn, accountHref }: MobileTabBarProps) {
     <nav
       aria-label="Quick navigation"
       data-hidden={hidden || undefined}
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] transition-transform duration-300 data-[hidden]:translate-y-full md:hidden"
+      className="site-tab-bar fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] transition-transform duration-300 data-[hidden]:translate-y-full md:hidden"
     >
       <ul className="relative grid grid-cols-5 items-center px-1">
         {tabs.map((tab, i) =>

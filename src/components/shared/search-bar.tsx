@@ -3,16 +3,12 @@
 import { useEffect, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { isArabic } from "@/lib/locale";
+import { CATEGORY_ICONS } from "@/components/shared/category-icons";
 import {
-  Building2,
-  Car,
-  CircleGauge,
-  Hash,
   History,
   Loader2,
   MapPin,
   Search,
-  Ship,
   TrendingUp,
 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -38,13 +34,6 @@ const EMIRATE_CODES = [
 ] as const;
 const CATEGORIES = ["cars", "motorcycles", "boats", "plates", "property"] as const;
 type Category = (typeof CATEGORIES)[number];
-const CATEGORY_ICONS = {
-  cars: Car,
-  motorcycles: CircleGauge,
-  boats: Ship,
-  plates: Hash,
-  property: Building2,
-};
 
 /** Recent searches stay in this browser only (localStorage). */
 type RecentSearch = { category: Category; keyword: string; emirate: string };

@@ -1,14 +1,10 @@
 import { useTranslations } from "next-intl";
 import {
   ArrowRight,
-  Building2,
-  Car,
-  CircleGauge,
-  Hash,
   Home,
-  Ship,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { CATEGORY_ICONS } from "@/components/shared/category-icons";
 import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/shared/search-bar";
 
@@ -21,11 +17,11 @@ export default function NotFound() {
   const tn = useTranslations("nav");
 
   const categories = [
-    { href: "/cars", label: tn("cars"), icon: Car },
-    { href: "/motorcycles", label: tn("motorcycles"), icon: CircleGauge },
-    { href: "/boats", label: tn("boats"), icon: Ship },
-    { href: "/plates", label: tn("plates"), icon: Hash },
-    { href: "/property", label: tn("property"), icon: Building2 },
+    { href: "/cars", label: tn("cars"), icon: CATEGORY_ICONS.cars },
+    { href: "/motorcycles", label: tn("motorcycles"), icon: CATEGORY_ICONS.motorcycles },
+    { href: "/boats", label: tn("boats"), icon: CATEGORY_ICONS.boats },
+    { href: "/plates", label: tn("plates"), icon: CATEGORY_ICONS.plates },
+    { href: "/property", label: tn("property"), icon: CATEGORY_ICONS.property },
   ];
 
   return (

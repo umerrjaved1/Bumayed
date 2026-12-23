@@ -171,15 +171,18 @@
     "yearDesc": "Year: newest first"
   },
   "results": {
+    "loadMore": "Load more ads",
+    "loadingMore": "Loading more ads…",
+    "loadFailed": "Could not load more ads.",
+    "retry": "Try again",
+    "allShown": "{count, plural, one {You have seen the only result} other {You have seen all # results}}",
+    "fromStart": "Show from the first ad",
     "filtersTitle": "Filters",
     "count": "{count, plural, =0 {No results} one {# result} other {# results}}",
     "noResultsTitle": "No listings match your filters",
     "noResultsBody": "Try widening your search or clearing some filters.",
     "clearFilters": "Clear filters",
-    "previous": "Previous",
-    "next": "Next",
-    "previousPage": "Go to previous page",
-    "nextPage": "Go to next page",
+    "changeView": "Change view",
     "foundElsewhere": "{count, plural, one {# match} other {# matches}} in {category}",
     "browse": "Browse",
     "sortBy": "Sort"
@@ -255,7 +258,6 @@
     "rejectionReason": "Reason",
     "editResubmit": "Edit & resubmit",
     "editDraft": "Continue editing",
-    "views": "{count, plural, one {# view} other {# views}}",
     "adId": "Ad ID {id}"
   },
   "content": {

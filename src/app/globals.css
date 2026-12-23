@@ -302,3 +302,47 @@ html[dir="rtl"] {
     min-height: 2.75rem;
   }
 }
+
+/* ---------- Grid size switch (listing-view.tsx) ----------
+ * While switching, each card is its own view transition so it glides from its
+ * old spot to the new one. The bars that float over the list stay on top.
+ */
+html.listing-view-switching {
+  .listing-grid > li[data-moving] {
+    view-transition-name: var(--vt);
+    view-transition-class: listing-card;
+  }
+  header[data-site-header] {
+    view-transition-name: site-header;
+  }
+  .listing-toolbar {
+    view-transition-name: listing-toolbar;
+  }
+  .site-tab-bar {
+    view-transition-name: site-tab-bar;
+  }
+}
+/* One gentle ease for everything that moves, so nothing lands early or bounces */
+html.listing-view-switching::view-transition-group(*),
+html.listing-view-switching::view-transition-old(*),
+html.listing-view-switching::view-transition-new(*) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-group(*.listing-card) {
+  overflow: clip;
+  border-radius: calc(var(--radius) * 1.4);
+}
+::view-transition-old(*.listing-card),
+::view-transition-new(*.listing-card) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+::view-transition-group(listing-toolbar) {
+  z-index: 10;
+}
+::view-transition-group(site-header),
+::view-transition-group(site-tab-bar) {
+  z-index: 11;
+}

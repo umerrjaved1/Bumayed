@@ -171,15 +171,18 @@
     "yearDesc": "السنة: من الأحدث"
   },
   "results": {
+    "loadMore": "عرض المزيد من الإعلانات",
+    "loadingMore": "جارٍ تحميل المزيد…",
+    "loadFailed": "تعذر تحميل المزيد من الإعلانات.",
+    "retry": "إعادة المحاولة",
+    "allShown": "{count, plural, one {شاهدت النتيجة الوحيدة} two {شاهدت النتيجتين} few {شاهدت كل النتائج (#)} many {شاهدت كل النتائج (#)} other {شاهدت كل النتائج (#)}}",
+    "fromStart": "العرض من أول إعلان",
     "filtersTitle": "عوامل التصفية",
     "count": "{count, plural, =0 {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {{count} نتائج} many {{count} نتيجة} other {{count} نتيجة}}",
     "noResultsTitle": "لا توجد إعلانات تطابق التصفية",
     "noResultsBody": "جرّب توسيع البحث أو إزالة بعض عوامل التصفية.",
     "clearFilters": "مسح التصفية",
-    "previous": "السابق",
-    "next": "التالي",
-    "previousPage": "الانتقال إلى الصفحة السابقة",
-    "nextPage": "الانتقال إلى الصفحة التالية",
+    "changeView": "تغيير طريقة العرض",
     "foundElsewhere": "{count, plural, one {نتيجة واحدة} two {نتيجتان} few {{count} نتائج} many {{count} نتيجة} other {{count} نتيجة}} في {category}",
     "browse": "تصفح",
     "sortBy": "ترتيب"
@@ -255,7 +258,6 @@
     "rejectionReason": "السبب",
     "editResubmit": "تعديل وإعادة الإرسال",
     "editDraft": "متابعة التعديل",
-    "views": "{count, plural, zero {لا مشاهدات} one {مشاهدة واحدة} two {مشاهدتان} few {{count} مشاهدات} many {{count} مشاهدة} other {{count} مشاهدة}}",
     "adId": "رقم الإعلان {id}"
   },
   "content": {

@@ -2,31 +2,16 @@
  * Server-rendered by default (no "use client"): only the save heart below
  * hydrates. Client components such as Recently viewed can still import it.
  */
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Building2,
-  Camera,
-  Car,
-  CircleGauge,
-  Hash,
-  MapPin,
-  Ship,
-} from "lucide-react";
+import { CardImage } from "@/components/shared/card-image";
+import { Camera, MapPin } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { CATEGORY_ICONS } from "@/components/shared/category-icons";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { PlateBadge } from "@/components/shared/plate-badge";
 import { SaveHeart } from "@/components/shared/save-heart";
 import { formatLocale, isArabic } from "@/lib/locale";
 import type { ListingPublicDto } from "@/modules/listings/types";
-
-const CATEGORY_ICONS = {
-  cars: Car,
-  motorcycles: CircleGauge,
-  boats: Ship,
-  plates: Hash,
-  property: Building2,
-};
 
 /** The fields a card needs (also what "Recently viewed" keeps on the device). */
 export type ListingCardData = Partial<
@@ -98,7 +83,8 @@ export function ListingCard({
   const nf = new Intl.NumberFormat(formatLocale(locale));
   const photoCount = listing.photoCount || listing.photos.length;
 
-  const property = listing.category === "property" ? listing.property : undefined;
+  const property =
+    listing.category === "property" ? listing.property : undefined;
   const specs = plate
     ? [tp(`type.${plate.type}`)]
     : property
@@ -113,14 +99,14 @@ export function ListingCard({
           `${nf.format(property.areaValue)} ${tpr(`unit.${property.areaUnit}`)}`,
         ]
       : [
-        new Intl.NumberFormat(formatLocale(locale), {
-          useGrouping: false,
-          numberingSystem: "latn",
-        }).format(listing.year),
-        ...(listing.mileageKm != null
-          ? [`${nf.format(listing.mileageKm)} ${t("km")}`]
-          : []),
-      ];
+          new Intl.NumberFormat(formatLocale(locale), {
+            useGrouping: false,
+            numberingSystem: "latn",
+          }).format(listing.year),
+          ...(listing.mileageKm != null
+            ? [`${nf.format(listing.mileageKm)} ${t("km")}`]
+            : []),
+        ];
 
   return (
     <div className="group/card relative h-full">
@@ -128,22 +114,25 @@ export function ListingCard({
         href={`/listings/${listing.slug}`}
         className="block h-full rounded-xl outline-offset-2"
       >
-        <article className="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow] duration-200 group-hover/card:border-primary/25 group-hover/card:shadow-raised">
+        <article className="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow] duration-200 group-hover/card:border-primary/25 group-hover/card:shadow-raised in-data-[view=row]:flex-row">
           {/* Photo: one fixed ratio everywhere so grids line up */}
-          <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+          <div className="relative aspect-[4/3] overflow-hidden bg-muted in-data-[view=row]:w-1/2 in-data-[view=row]:shrink-0 sm:in-data-[view=row]:aspect-[16/10] sm:in-data-[view=single]:aspect-video">
             {plate ? (
               <div className="grid h-full place-items-center bg-[linear-gradient(135deg,var(--surface),var(--secondary))]">
-                <PlateBadge
-                  {...plate}
-                  label={tp("label", {
-                    emirate: te(plate.emirate),
-                    code: plate.code,
-                    number: plate.number,
-                  })}
-                />
+                {/* Half a phone is narrower than the plate, so shrink it there */}
+                <div className="max-sm:in-data-[view=dense]:[zoom:0.8] max-sm:in-data-[view=row]:[zoom:0.8]">
+                  <PlateBadge
+                    {...plate}
+                    label={tp("label", {
+                      emirate: te(plate.emirate),
+                      code: plate.code,
+                      number: plate.number,
+                    })}
+                  />
+                </div>
               </div>
             ) : listing.photos[0] ? (
-              <Image
+              <CardImage
                 src={listing.photos[0]}
                 alt={listing.title}
                 fill
@@ -207,13 +196,13 @@ export function ListingCard({
           </div>
 
           {/* Body: price first, then title, then specs */}
-          <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+          <div className="flex min-w-0 flex-1 flex-col p-3.5 max-sm:in-data-[view=row]:p-2.5 sm:p-4 sm:in-data-[view=row]:p-6">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <PriceDisplay
                 // Older "Recently viewed" entries saved before countries existed are in dirhams.
                 amount={listing.price ?? listing.priceAed}
                 currency={listing.currency ?? "AED"}
-                className="font-heading text-lg font-bold text-primary"
+                className="font-heading text-lg font-bold text-primary max-sm:in-data-[view=row]:text-base sm:in-data-[view=row]:text-2xl"
               />
               {property?.purpose === "rent" && property.rentFrequency && (
                 <span className="text-xs font-medium text-muted-foreground">
@@ -226,7 +215,7 @@ export function ListingCard({
                 </span>
               )}
             </div>
-            <h3 className="mt-1 line-clamp-1 text-[0.9375rem] font-semibold text-foreground">
+            <h3 className="mt-1 line-clamp-1 text-[0.9375rem] font-semibold text-foreground in-data-[view=row]:line-clamp-2 sm:in-data-[view=row]:mt-2 sm:in-data-[view=row]:text-lg">
               {listing.title}
             </h3>
 

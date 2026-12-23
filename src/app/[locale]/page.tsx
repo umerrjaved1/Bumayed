@@ -4,17 +4,14 @@ import {
   ArrowRight,
   BadgeCheck,
   Building2,
-  Car,
-  CircleGauge,
-  Hash,
   Languages,
   Megaphone,
   MessagesSquare,
   ShieldCheck,
-  Ship,
   Store,
 } from "lucide-react";
 import { SearchBar } from "@/components/shared/search-bar";
+import { CATEGORY_ICONS } from "@/components/shared/category-icons";
 import { CategoryCard } from "@/components/shared/category-card";
 import { PlateBadge } from "@/components/shared/plate-badge";
 import { ListingCard } from "@/components/shared/listing-card";
@@ -137,19 +134,19 @@ export default async function HomePage({
         : "/auth/register?type=dealer";
 
   const categories = [
-    { key: "cars", href: "/cars", icon: Car, count: carCount },
+    { key: "cars", href: "/cars", icon: CATEGORY_ICONS.cars, count: carCount },
     {
       key: "motorcycles",
       href: "/motorcycles",
-      icon: CircleGauge,
+      icon: CATEGORY_ICONS.motorcycles,
       count: motoCount,
     },
-    { key: "boats", href: "/boats", icon: Ship, count: boatCount },
-    { key: "plates", href: "/plates", icon: Hash, count: plateCount },
+    { key: "boats", href: "/boats", icon: CATEGORY_ICONS.boats, count: boatCount },
+    { key: "plates", href: "/plates", icon: CATEGORY_ICONS.plates, count: plateCount },
     {
       key: "property",
       href: "/property",
-      icon: Building2,
+      icon: CATEGORY_ICONS.property,
       count: propertyCount,
     },
   ].filter(
@@ -158,7 +155,7 @@ export default async function HomePage({
   ) as {
     key: "cars" | "motorcycles" | "boats" | "plates" | "property";
     href: string;
-    icon: typeof Car;
+    icon: (typeof CATEGORY_ICONS)["cars"];
     count: number;
   }[];
 

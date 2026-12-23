@@ -3,11 +3,9 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { isArabic } from "@/lib/locale";
+import { CATEGORY_ICONS } from "@/components/shared/category-icons";
 import {
-  Car,
   ChevronRight,
-  CircleGauge,
-  Hash,
   HelpCircle,
   Info,
   LayoutList,
@@ -15,8 +13,6 @@ import {
   LogOut,
   Mail,
   Menu,
-  Ship,
-  Building2,
   UserPlus,
 } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -24,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { CountrySwitcher } from "@/components/layout/country-switcher";
 import type { GccCode } from "@/lib/gcc";
+import type { VehicleCategoryCode } from "@/modules/listings/types";
 import {
   Sheet,
   SheetContent,
@@ -52,14 +49,6 @@ type MobileNavProps = {
   /** Countries that are switched on, and the one being browsed (undefined = whole GCC). */
   countries?: GccCode[];
   selectedCountry?: GccCode;
-};
-
-const LINK_ICONS: Record<string, typeof Car> = {
-  "/cars": Car,
-  "/motorcycles": CircleGauge,
-  "/boats": Ship,
-  "/plates": Hash,
-  "/property": Building2,
 };
 
 export function MobileNav({
@@ -158,7 +147,8 @@ export function MobileNav({
 
         <nav aria-label="Mobile" className="flex flex-col gap-1 p-3">
           {links.map((link) => {
-            const Icon = LINK_ICONS[link.href] ?? Car;
+            const Icon =
+              CATEGORY_ICONS[link.href.slice(1) as VehicleCategoryCode];
             const active = pathname === link.href;
             return (
               <Link

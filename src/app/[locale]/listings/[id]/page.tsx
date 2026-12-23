@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { formatLocale, isArabic } from "@/lib/locale";
+import { CATEGORY_ICONS } from "@/components/shared/category-icons";
 import { safeJsonLd } from "@/lib/json-ld";
 import {
   BadgeCheck,
@@ -10,11 +11,8 @@ import {
   Building2,
   Calendar,
   ChevronRight,
-  Car,
-  CircleGauge,
   Cog,
   ExternalLink,
-  Eye,
   Fuel,
   Gauge,
   Hash,
@@ -23,7 +21,6 @@ import {
   Phone,
   Ruler,
   ShieldCheck,
-  Ship,
   Sparkles,
 } from "lucide-react";
 import { cache } from "react";
@@ -58,13 +55,6 @@ import { railItem } from "@/components/motion/rail-item";
 import { publicMetadata } from "@/lib/seo";
 import { SectionHeading } from "@/components/shared/section-heading";
 
-const CATEGORY_ICONS = {
-  cars: Car,
-  motorcycles: CircleGauge,
-  boats: Ship,
-  plates: Hash,
-  property: Building2,
-};
 
 /** Metadata and the page both need the ad: load it once per request. */
 const loadListing = cache(
@@ -624,10 +614,6 @@ export default async function ListingDetailPage({
               <span className="inline-flex items-center gap-1">
                 <Calendar className="size-4" aria-hidden />
                 {t("postedOn", { date: postedDate })}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Eye className="size-4" aria-hidden />
-                {t("views", { count: listing.views })}
               </span>
               <span className="inline-flex items-center gap-1 tabular-nums">
                 {t("adId", { id: listing.id.slice(0, 8).toUpperCase() })}

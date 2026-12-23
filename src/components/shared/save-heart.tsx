@@ -25,7 +25,7 @@ export function SaveHeart({
       aria-pressed={on}
       aria-label={`${on ? t("remove") : t("add")}: ${title}`}
       className={cn(
-        "absolute end-2.5 top-2.5 z-10 grid size-9 place-items-center rounded-full bg-white/95 shadow-xs transition-colors hover:bg-white disabled:opacity-60",
+        "absolute end-2.5 top-2.5 z-10 in-data-[view=row]:end-[calc(50%+0.625rem)] grid size-9 place-items-center rounded-full bg-white/95 shadow-xs transition-colors hover:bg-white disabled:opacity-60",
         on ? "text-destructive" : "text-foreground/80 hover:text-foreground",
       )}
     >

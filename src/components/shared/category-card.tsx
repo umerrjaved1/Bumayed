@@ -52,15 +52,15 @@ export function CategoryCard({
           </div>
         ) : null}
       </div>
-      <div className="flex flex-1 items-start gap-3 p-3.5 sm:p-4">
-        <span className="mt-0.5 hidden size-9 shrink-0 place-items-center rounded-lg bg-primary/[0.07] text-primary sm:grid">
-          <Icon className="size-[1.1rem]" aria-hidden />
+      <div className="flex flex-1 items-start gap-2 p-3 sm:gap-3 sm:p-4">
+        <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-primary/[0.07] text-primary sm:size-9">
+          <Icon className="size-4 sm:size-[1.1rem]" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="flex items-start justify-between gap-2 font-heading text-[0.9375rem] leading-snug font-bold sm:text-base">
             <span className="min-w-0">{title}</span>
             <ArrowRight
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary rtl:rotate-180"
+              className="mt-0.5 hidden size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary sm:block rtl:rotate-180"
               aria-hidden
             />
           </h3>

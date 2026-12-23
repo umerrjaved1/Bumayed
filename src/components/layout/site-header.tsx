@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { Plus, UserRound } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { CATEGORY_ICONS } from "@/components/shared/category-icons";
+import type { VehicleCategoryCode } from "@/modules/listings/types";
 import { getSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
@@ -115,11 +117,16 @@ export async function SiteHeader() {
           aria-label="Main"
           className="ms-4 hidden items-center lg:flex xl:ms-8"
         >
-          {links.map((link) => (
-            <NavLink key={link.href} href={link.href}>
-              {link.label}
-            </NavLink>
-          ))}
+          {links.map((link) => {
+            const Icon =
+              CATEGORY_ICONS[link.href.slice(1) as VehicleCategoryCode];
+            return (
+              <NavLink key={link.href} href={link.href}>
+                <Icon className="hidden size-4 xl:block" aria-hidden />
+                {link.label}
+              </NavLink>
+            );
+          })}
         </nav>
 
         <div className="ms-auto flex items-center gap-1 sm:gap-1.5">
