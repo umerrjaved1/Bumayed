@@ -38,8 +38,8 @@ const homeDataForCountry = unstable_cache(
     const only = country === "all" ? undefined : country;
     const [featuredRows, latestRows, popularMakes, ...counts] =
       await Promise.all([
-        repo.findFeatured(6, only),
-        repo.findLatest(12, only),
+        repo.findFeatured(8, only),
+        repo.findLatest(16, only),
         // Only makes with live ads, so no chip leads to an empty results page.
         repo.findMakesWithActiveListings("cars", only),
         ...CATEGORIES.map((c) =>
@@ -54,7 +54,7 @@ const homeDataForCountry = unstable_cache(
     const latest = latestRows
       .map(toPublicDto)
       .filter((l) => !featuredSlugs.has(l.slug))
-      .slice(0, 6);
+      .slice(0, 8);
     return {
       featured,
       latest,
@@ -65,7 +65,7 @@ const homeDataForCountry = unstable_cache(
     };
   },
   // v3: ads now carry price/currency/country; older cached rows lack them.
-  ["home-data-v4"],
+  ["home-data-v5"],
   { revalidate: 60, tags: [PUBLIC_LISTINGS_TAG] },
 );
 

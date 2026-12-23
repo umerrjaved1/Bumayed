@@ -1,78 +1,76 @@
-import Image from "next/image";
-import type { LucideIcon } from "lucide-react";
+import { getImageProps } from "next/image";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
+import type { VehicleCategoryCode } from "@/modules/listings/types";
 
-type CategoryCardProps = {
-  href: string;
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  image?: string;
-  /** Shown instead of a photo, e.g. a sample number plate. */
-  visual?: React.ReactNode;
-  countLabel?: string;
-  /** Kept for API compatibility; the whole tile is the link. */
-  ctaLabel?: string;
-  className?: string;
-};
-
-/** Category tile: photo on top, name + live ad count below. */
+/**
+ * Category tile: a photo filling the card, with the name and live ad count on
+ * it (the count is optional). Each category has two crops (/brand/category-<key>-phone and -wide), and
+ * the browser downloads only the one that fits the screen.
+ */
 export function CategoryCard({
+  category,
   href,
-  icon: Icon,
   title,
-  description,
-  image,
-  visual,
   countLabel,
-  className,
-}: CategoryCardProps) {
+}: {
+  category: VehicleCategoryCode;
+  href: string;
+  title: string;
+  countLabel?: string;
+}) {
+  const common = { alt: "", quality: 85 } as const;
+  const {
+    props: { srcSet: wide },
+  } = getImageProps({
+    ...common,
+    src: `/brand/category-${category}-wide.webp`,
+    width: 728,
+    height: 968,
+    sizes: "16rem",
+  });
+  const { props: phone } = getImageProps({
+    ...common,
+    src: `/brand/category-${category}-phone.webp`,
+    width: 940,
+    height: 864,
+    sizes: "(min-width: 40rem) 50vw, 100vw",
+  });
+
   return (
     <Link
       href={href}
-      className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow] duration-200 hover:border-primary/30 hover:shadow-raised",
-        className,
-      )}
+      className="group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-2xl bg-ink text-white shadow-raised outline-offset-2 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl"
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-[linear-gradient(135deg,var(--surface),var(--secondary))]">
-        {image ? (
-          <Image
-            src={image}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 25vw, 50vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-          />
-        ) : visual ? (
-          <div aria-hidden className="grid h-full place-items-center px-3">
-            {visual}
-          </div>
-        ) : null}
-      </div>
-      <div className="flex flex-1 items-start gap-2 p-3 sm:gap-3 sm:p-4">
-        <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-primary/[0.07] text-primary sm:size-9">
-          <Icon className="size-4 sm:size-[1.1rem]" aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="flex items-start justify-between gap-2 font-heading text-[0.9375rem] leading-snug font-bold sm:text-base">
-            <span className="min-w-0">{title}</span>
-            <ArrowRight
-              className="mt-0.5 hidden size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary sm:block rtl:rotate-180"
-              aria-hidden
-            />
+      <picture>
+        <source media="(min-width: 64rem)" srcSet={wide} sizes="16rem" />
+        <img
+          {...phone}
+          alt=""
+          className="absolute inset-0 -z-10 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+      </picture>
+      {/* Keeps white text readable on any photo */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-linear-to-t from-ink via-ink/60 to-transparent"
+      />
+
+      <div className="flex items-end justify-between gap-2 p-2.5 sm:p-5">
+        <div className="min-w-0">
+          <h3 className="font-heading text-sm leading-tight font-bold sm:text-2xl lg:text-xl">
+            {title}
           </h3>
           {countLabel && (
-            <p className="text-sm font-medium text-muted-foreground tabular-nums">
+            <p className="text-xs font-bold text-accent tabular-nums sm:mt-1 sm:text-lg">
               {countLabel}
             </p>
           )}
-          <p className="mt-1 hidden text-sm text-muted-foreground lg:block">
-            <span className="line-clamp-2">{description}</span>
-          </p>
         </div>
+        <ArrowRight
+          className="size-4 shrink-0 transition-[translate] duration-300 group-hover:translate-x-1 sm:size-6 rtl:rotate-180 rtl:group-hover:-translate-x-1"
+          aria-hidden
+        />
       </div>
     </Link>
   );

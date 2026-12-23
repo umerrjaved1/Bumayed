@@ -270,6 +270,64 @@ html[dir="rtl"] {
   }
 }
 
+/* ---------- Home banner: cinematic entrance ---------- */
+@keyframes banner-push-in {
+  from {
+    scale: 1.12;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes banner-breathe {
+  to {
+    scale: 1.035;
+  }
+}
+@keyframes banner-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+@keyframes banner-sweep {
+  from {
+    transform: translateX(-110%) skewX(-18deg);
+  }
+  45%,
+  to {
+    transform: translateX(420%) skewX(-18deg);
+  }
+}
+
+.banner-sweep {
+  display: none;
+}
+
+/* Only transform and opacity move, so it stays smooth on phones. */
+@media (prefers-reduced-motion: no-preference) {
+  .banner-camera {
+    transform-origin: 50% 65%;
+    animation:
+      banner-push-in 6s cubic-bezier(0.16, 1, 0.3, 1) both,
+      banner-breathe 14s ease-in-out 6s infinite alternate;
+  }
+  .banner-rise {
+    animation: banner-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s)
+      backwards;
+  }
+  .banner-sweep {
+    display: block;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 244 214 / 0.28),
+      transparent
+    );
+    animation: banner-sweep 9s ease-in-out 1.5s infinite both;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,26 +1,29 @@
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   ArrowRight,
   BadgeCheck,
-  Building2,
   Languages,
   Megaphone,
   MessagesSquare,
   ShieldCheck,
   Store,
 } from "lucide-react";
-import { SearchBar } from "@/components/shared/search-bar";
+import { BrandBanner } from "@/components/shared/brand-banner";
+import { isUaeDaytime } from "@/lib/uae-daylight";
+import { HeroSearch } from "@/components/shared/hero-search";
 import { CATEGORY_ICONS } from "@/components/shared/category-icons";
 import { CategoryCard } from "@/components/shared/category-card";
-import { PlateBadge } from "@/components/shared/plate-badge";
 import { ListingCard } from "@/components/shared/listing-card";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
 import { Rail } from "@/components/motion/rail";
 import { railItem } from "@/components/motion/rail-item";
 import { getSession } from "@/lib/session";
-import { getHomeData } from "@/modules/listings/cache";
+import {
+  getCachedMakesForCategory,
+  getHomeData,
+} from "@/modules/listings/cache";
+import { gccByCode } from "@/lib/gcc";
 import { selectedCountry } from "@/lib/country";
 import { getRegionsWithCities } from "@/modules/locations/service";
 import { RecentlyViewedRail } from "@/components/shared/recently-viewed";
@@ -30,22 +33,17 @@ import { listPromotionOffers } from "@/modules/payments/service";
 
 export const dynamic = "force-dynamic";
 
-const CATEGORY_IMAGES = {
-  cars: "/seed-photos/mercedes-g63-amg-2024.jpg",
-  motorcycles: "/seed-photos/harley-fat-boy-114-2021.jpg",
-  boats: "/seed-photos/gulf-craft-majesty-62-2020.jpg",
-} as const;
+/** Live ad numbers (banner badge, categories) are hidden for now. */
+const SHOW_AD_COUNTS: boolean = false;
 
-const HERO_IMAGE = "/seed-photos/toyota-land-cruiser-gxr-2022.jpg";
-
-/** Listing grid: a swipe row on phones, 2 → 3 columns from tablet up. */
+/** Listing grid: a swipe row on phones, 2 → 4 columns from tablet up. */
 function ListingGrid({
   listings,
 }: {
   listings: Awaited<ReturnType<typeof getHomeData>>["featured"];
 }) {
   return (
-    <Rail className="sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+    <Rail className="sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
       {listings.map((listing) => (
         <div key={listing.slug} className={`${railItem} h-auto sm:h-full`}>
           <ListingCard listing={listing} />
@@ -57,8 +55,10 @@ function ListingGrid({
 
 export default async function HomePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ scene?: string | string[] }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -114,8 +114,6 @@ export default async function HomePage({
       cities: [],
     }));
   }
-  // UAE keeps its own wording ("7 emirates"); every other view says GCC / regions.
-  const inUae = country === "AE";
   const {
     cars: carCount,
     motorcycles: motoCount,
@@ -175,103 +173,109 @@ export default async function HomePage({
     { icon: Languages, label: t("trustBilingual") },
   ];
 
+  // Make and model lists for the search panel; without them it falls back to keyword.
+  const [carMakes, motoMakes, boatMakes] = await Promise.all(
+    (["cars", "motorcycles", "boats"] as const).map((c) =>
+      getCachedMakesForCategory(c).catch(() => []),
+    ),
+  );
+
+  // ?scene=day or ?scene=night previews a banner whatever the time is.
+  const { scene: asked } = await searchParams;
+  const scene =
+    asked === "day" || asked === "night"
+      ? asked
+      : isUaeDaytime()
+        ? "day"
+        : "night";
+  const liveAds = categories.reduce((sum, c) => sum + c.count, 0);
+  // In the order they stand in the banner photo, not menu order.
+  const stops = (["cars", "motorcycles", "plates", "boats", "property"] as const)
+    .flatMap((key) => categories.filter((c) => c.key === key))
+    .map(({ key, href, count }) => ({
+      key,
+      href,
+      name: tc(key),
+      moment: scene === "day" ? t(`storyStop.${key}`) : undefined,
+      ads:
+        SHOW_AD_COUNTS && count > 0 ? t("adsCount", { count }) : undefined,
+    }));
 
   return (
     <div className="overflow-x-clip">
-      {/* ---------------- Hero: search is the primary task ---------------- */}
-      <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
-        <Image
-          src={HERO_IMAGE}
-          alt=""
-          fill
-          preload
-          quality={60}
-          sizes="100vw"
-          className="-z-20 object-cover object-[75%_center] opacity-60 rtl:object-[25%_center]"
+      {/* ---------------- Brand banner, with the search panel over its lower edge ---------------- */}
+      <BrandBanner
+        scene={scene}
+        badge={
+          SHOW_AD_COUNTS && liveAds > 0
+            ? t("liveAds", { count: liveAds })
+            : undefined
+        }
+        {...(scene === "night"
+          ? {
+              title: t("storyStart"),
+              titleAccent: t("storyEnd"),
+              subtitle: t("nightSubtitle"),
+            }
+          : {
+              title: t("dayTitle"),
+              subtitle:
+                country === "AE" ? t("daySubtitle") : t("daySubtitleGcc"),
+            })}
+        cta={t("boostPostCta")}
+        stops={stops}
+      />
+
+      <div className="container-page relative z-10 -mt-14">
+        <HeroSearch
+          categories={categories.map(({ key }) => key)}
+          makes={{ cars: carMakes, motorcycles: motoMakes, boats: boatMakes }}
+          regions={regions}
+          country={country}
+          advancedLabel={t("advancedSearch")}
+          currency={(country && gccByCode(country)?.currency) || "AED"}
         />
-        {/* One overlay: solid on the copy side so text and the form stay legible. */}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/90 to-ink/40 rtl:bg-gradient-to-l" />
-
-        <div className="container-page py-10 sm:py-14 lg:py-20">
-          <div className="max-w-3xl">
-            <h1 className="font-heading text-[1.75rem] leading-tight font-bold tracking-tight sm:text-4xl lg:text-[2.75rem]">
-              {inUae ? t("heroTitle") : t("heroTitleGcc")}
-            </h1>
-            <p className="mt-3 max-w-2xl text-base text-white/75 sm:text-lg">
-              {inUae ? t("heroSubtitle") : t("heroSubtitleGcc")}
-            </p>
-          </div>
-
-          <div className="mt-7 max-w-4xl sm:mt-8">
-            <SearchBar
-              popular={popularMakes}
-              regions={regions}
-              country={country}
-              showPlates={country === undefined || country === "AE"}
-            />
-          </div>
-
-          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
-            {trust.map(({ icon: Icon, label }) => (
-              <li key={label} className="inline-flex items-center gap-2">
-                <Icon className="size-4 text-accent" aria-hidden />
-                {label}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+        <ul className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          {trust.map(({ icon: Icon, label }) => (
+            <li key={label} className="inline-flex items-center gap-2">
+              <Icon className="size-4 text-accent-strong" aria-hidden />
+              {label}
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {/* ---------------- Categories ---------------- */}
       <section className="container-page py-10 sm:py-14">
         <SectionHeading
           title={t("browseCategories")}
-          subtitle={t("categoriesSubtitle")}
+          subtitle={
+            country === "AE"
+              ? t("categoriesSubtitle")
+              : t("categoriesSubtitleGcc")
+          }
         />
+        {/* Phones: two across, a leftover card filling the row. Desktop: one row. */}
         <ul
           className={`mt-6 grid grid-cols-2 gap-3 sm:gap-4 max-lg:[&>li:last-child:nth-child(odd)]:col-span-2 ${categories.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}
         >
-          {categories.map(({ key, href, icon, count }) => (
-            <li key={key}>
+          {categories.map(({ key, href, count }) => (
+            <li
+              key={key}
+              className="aspect-[47/43] max-lg:[&:last-child:nth-child(odd)]:aspect-[96/38] lg:aspect-[3/4]"
+            >
               <CategoryCard
+                category={key}
                 href={href}
-                icon={icon}
                 title={tc(key)}
-                description={tc(`${key}Description`)}
-                image={
-                  key === "plates" || key === "property"
-                    ? undefined
-                    : CATEGORY_IMAGES[key]
+                countLabel={
+                  SHOW_AD_COUNTS ? t("adsCount", { count }) : undefined
                 }
-                visual={
-                  key === "property" ? (
-                    <Building2
-                      className="size-14 text-primary/70"
-                      strokeWidth={1.4}
-                    />
-                  ) : key === "plates" ? (
-                    <PlateBadge
-                      emirate="DXB"
-                      code="A"
-                      number="7"
-                      size="sm"
-                      label=""
-                    />
-                  ) : undefined
-                }
-                countLabel={t("adsCount", { count })}
               />
             </li>
           ))}
         </ul>
       </section>
-
-      {/* ---------------- Recently viewed (only for returning visitors) ---------------- */}
-      <RecentlyViewedRail
-        title={t("recentTitle")}
-        subtitle={t("recentSubtitle")}
-        clearLabel={tcommon("clear")}
-      />
 
       {/* ---------------- Featured ---------------- */}
       {featured.length > 0 && (
@@ -303,6 +307,13 @@ export default async function HomePage({
         </section>
       )}
 
+      {/* ---------------- Recently viewed (only for returning visitors) ---------------- */}
+      <RecentlyViewedRail
+        title={t("recentTitle")}
+        subtitle={t("recentSubtitle")}
+        clearLabel={tcommon("clear")}
+      />
+
       {/* ---------------- Popular makes ---------------- */}
       {popularMakes.length > 0 && (
         <section className="container-page py-10 sm:py-14">
@@ -310,7 +321,7 @@ export default async function HomePage({
             title={t("popularMakes")}
             subtitle={t("makesSubtitle")}
           />
-          <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
+          <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] sm:gap-3">
             {popularMakes.slice(0, 12).map((make) => (
               <li key={make}>
                 <Link

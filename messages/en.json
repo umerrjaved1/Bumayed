@@ -1,5 +1,6 @@
 {
   "common": {
+    "backToTop": "Go to top",
     "brand": "BuMayed",
     "tagline": "UAE Motors Marketplace",
     "postAd": "Post an Ad",
@@ -33,9 +34,22 @@
     "pricing": "Pricing"
   },
   "home": {
-    "heroTitle": "Find your next car, motorcycle or boat in the UAE",
-    "heroSubtitle": "Browse moderated ads from dealers and private sellers across all seven emirates.",
-    "browseCategories": "Browse categories",
+    "storyStart": "From your first car",
+    "storyEnd": "to your forever home",
+    "nightSubtitle": "Find your next milestone on BuMayed.",
+    "dayTitle": "Discover more. Live more.",
+    "daySubtitle": "Your UAE marketplace for every milestone.",
+    "daySubtitleGcc": "Your Gulf marketplace for every milestone.",
+    "liveAds": "{count, plural, one {# ad live now} other {# ads live now}}",
+    "storyStop": {
+      "cars": "The first car",
+      "motorcycles": "The open road",
+      "plates": "The number that's you",
+      "boats": "Weekends at sea",
+      "property": "The forever home"
+    },
+    "advancedSearch": "Advanced search",
+    "browseCategories": "Explore the marketplace",
     "featuredAds": "Featured ads",
     "latestAds": "Latest ads",
     "popularMakes": "Popular makes",
@@ -55,7 +69,8 @@
     "statLive": "Live ads",
     "statEmirates": "Emirates covered",
     "statLanguages": "Languages",
-    "categoriesSubtitle": "Pick a lane — every ad is reviewed before it goes live.",
+    "categoriesSubtitle": "Find what you’re looking for across the UAE.",
+    "categoriesSubtitleGcc": "Find what you’re looking for across the Gulf.",
     "featuredSubtitle": "Hand-picked, promoted ads from trusted sellers.",
     "latestSubtitle": "Fresh off the road — the newest approved ads.",
     "makesSubtitle": "Jump straight to the brands buyers love.",
@@ -72,8 +87,6 @@
     "statRegions": "Regions covered",
     "statCountries": "Countries",
     "heroEyebrowGcc": "Live across the GCC",
-    "heroSubtitleGcc": "Browse moderated ads from dealers and private sellers across the Gulf.",
-    "heroTitleGcc": "Find your next car, motorcycle or boat in the Gulf",
     "boostTitle": "Sell faster with a boost",
     "boostSubtitle": "Posting your ad is always free. Add a boost only if you want more eyes on it.",
     "boostPostCta": "Post a free ad",

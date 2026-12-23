@@ -13,6 +13,7 @@ import { siteUrl } from "@/lib/seo";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteTabBar } from "@/components/layout/site-tab-bar";
+import { BackToTop } from "@/components/layout/back-to-top";
 import { WhatsAppFab } from "@/components/layout/whatsapp-fab";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
@@ -126,6 +127,7 @@ export default async function LocaleLayout({
                 </main>
                 <SiteFooter />
                 <SiteTabBar />
+                <BackToTop />
                 <WhatsAppFab number={contactT("whatsapp")} label={footerT("whatsapp")} />
                 <Toaster richColors position="top-center" />
               </FavoritesProvider>

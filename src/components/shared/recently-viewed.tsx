@@ -85,7 +85,7 @@ export function RecentlyViewedRail({
         </Button>
       </SectionHeading>
       <div className="mt-6">
-        <Rail className="sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        <Rail className="sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {items.map((l) => (
             <div key={l.slug} className={`${railItem} h-auto sm:h-full`}>
               <ListingCard listing={l} />
