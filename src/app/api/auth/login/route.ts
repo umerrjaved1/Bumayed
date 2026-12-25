@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { CredentialsSignin } from "next-auth";
 import { signIn } from "@/auth";
 import { loginSchema } from "@/modules/auth/schemas";
-import { clientIp } from "@/modules/auth/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +40,6 @@ export async function POST(request: Request) {
     const result = await signIn("credentials", {
       identifier: parsed.data.identifier,
       password: parsed.data.password,
-      ip: clientIp(request),
       redirect: false,
     });
 

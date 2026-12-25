@@ -6,6 +6,7 @@ import { verifyPassword } from "../src/modules/auth/password";
 async function main() {
   const user = await prisma.user.findUnique({
     where: { email: "dealer.dev@bumayed.local" },
+    omit: { passwordHash: false },
   });
   console.log({
     found: !!user,
