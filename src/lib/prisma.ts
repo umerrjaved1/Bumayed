@@ -13,6 +13,9 @@ export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
     adapter: new PrismaPg({ connectionString }),
+    // Hashes stay in the database unless a query asks for them, so a user
+    // included in an API response can never carry one.
+    omit: { user: { passwordHash: true } },
   });
 
 if (env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

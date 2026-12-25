@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { authenticateCredentials } from "@/modules/auth/service";
+import { clientIp } from "@/modules/auth/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/modules/auth/schemas";
 import {
@@ -25,10 +26,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         identifier: { label: "Email or phone", type: "text" },
         password: { label: "Password", type: "password" },
-        // Passed from the API route for rate-limit bucketing
-        ip: { label: "ip", type: "text" },
       },
-      authorize: async (credentials) => {
+      // The IP comes from the request headers: anything in `credentials` is
+      // whatever the caller typed, and could dodge the rate limit.
+      authorize: async (credentials, request) => {
         const parsed = loginSchema.safeParse({
           identifier: credentials?.identifier,
           password: credentials?.password,
@@ -38,10 +39,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const result = await authenticateCredentials({
           identifier: parsed.data.identifier,
           password: parsed.data.password,
-          ip:
-            typeof credentials?.ip === "string" && credentials.ip
-              ? credentials.ip
-              : "unknown",
+          ip: clientIp(request),
         });
 
         if (!result.ok) {

@@ -269,6 +269,7 @@ export async function authenticateCredentials(input: {
             ],
           },
     include: { profile: true },
+    omit: { passwordHash: false },
   });
 
   // Constant-ish failure path — no enumeration
@@ -329,7 +330,10 @@ export async function requestPasswordReset(
   const email = normalizeEmail(emailRaw);
   if (!email) return { ok: true, message: GENERIC_OK };
 
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await prisma.user.findUnique({
+    where: { email },
+    omit: { passwordHash: false },
+  });
   const disabled =
     user?.status === UserStatus.SUSPENDED || user?.status === UserStatus.BLOCKED;
   if (user?.passwordHash && !disabled) {

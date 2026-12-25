@@ -505,6 +505,8 @@ export async function runSellerAction(input: {
 
   if (input.action === "submit") {
     const row = await repo.findListingById(input.listingId);
+    // Checked before anything is read or written: this path publishes directly.
+    if (row) assertOwnsListing(input.user, row.sellerId);
     if (row && !row.submittedAt) await assertListingQuota(input.user);
     if (
       row &&
