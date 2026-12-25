@@ -245,6 +245,7 @@ export default async function HomePage({
       {/* ---------------- Categories ---------------- */}
       <section className="container-page py-10 sm:py-14">
         <SectionHeading
+size="page"
           title={t("browseCategories")}
           subtitle={
             country === "AE"
@@ -273,6 +274,7 @@ export default async function HomePage({
       {featured.length > 0 && (
         <section className="container-page pb-10 sm:pb-14">
           <SectionHeading
+size="page"
             title={t("featuredAds")}
             subtitle={t("featuredSubtitle")}
             action={{ href: "/cars", label: t("viewAll") }}
@@ -288,6 +290,7 @@ export default async function HomePage({
         <section className="border-y bg-surface">
           <div className="container-page py-10 sm:py-14">
             <SectionHeading
+size="page"
               title={t("latestAds")}
               subtitle={t("latestSubtitle")}
               action={{ href: "/cars?sort=newest", label: t("viewAll") }}
@@ -309,9 +312,9 @@ export default async function HomePage({
       {/* ---------------- Browse by brand ---------------- */}
       <section className="container-page py-10 sm:py-14">
         <SectionHeading
+size="page"
           title={t("browseBrands")}
           action={{ href: "/brands", label: t("viewAllBrands") }}
-          className="[&_a]:text-accent [&_h2]:text-2xl [&_h2]:text-primary sm:[&_h2]:text-3xl"
         />
         <div className="mt-6">
           <BrandGrid makes={FEATURED_BRANDS} />
@@ -325,7 +328,7 @@ export default async function HomePage({
       {boostOffers.length > 0 && (
         <section className="border-y bg-surface">
           <div className="container-page py-10 sm:py-14">
-            <SectionHeading title={t("boostTitle")} subtitle={t("boostSubtitle")} />
+            <SectionHeading size="page" title={t("boostTitle")} subtitle={t("boostSubtitle")} />
             <div className="mt-8">
               <BoostTiers offers={boostOffers} />
             </div>

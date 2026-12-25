@@ -8,6 +8,7 @@ export function SectionHeading({
   subtitle,
   action,
   as: Tag = "h2",
+  size = "default",
   className,
   children,
 }: {
@@ -15,6 +16,8 @@ export function SectionHeading({
   subtitle?: string;
   action?: { href: string; label: string };
   as?: "h2" | "h3";
+  /** "page" is the larger heading that every homepage section uses. */
+  size?: "default" | "page";
   className?: string;
   /** Custom trailing control (instead of a link `action`). */
   children?: React.ReactNode;
@@ -22,7 +25,14 @@ export function SectionHeading({
   return (
     <div className={cn("flex items-end justify-between gap-4", className)}>
       <div className="min-w-0">
-        <Tag className="font-heading text-xl leading-tight font-bold tracking-tight sm:text-2xl">
+        <Tag
+          className={cn(
+            "font-heading leading-tight font-bold tracking-tight",
+            size === "page"
+              ? "text-2xl text-primary sm:text-3xl"
+              : "text-xl sm:text-2xl",
+          )}
+        >
           {title}
         </Tag>
         {subtitle && (

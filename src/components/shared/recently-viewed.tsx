@@ -78,7 +78,7 @@ export function RecentlyViewedRail({
 
   return (
     <section className="container-page pb-10 sm:pb-14">
-      <SectionHeading title={title} subtitle={subtitle}>
+      <SectionHeading size="page" title={title} subtitle={subtitle}>
         <Button variant="ghost" size="sm" onClick={clear} className="shrink-0 text-muted-foreground">
           <X className="size-4" aria-hidden />
           {clearLabel}
