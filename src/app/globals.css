@@ -408,3 +408,68 @@ html.listing-view-switching::view-transition-new(*) {
 ::view-transition-group(site-tab-bar) {
   z-index: 11;
 }
+
+/* ---------- Ad feed ----------
+ * The footer stays out of the way while more ads are still to come.
+ */
+body:has([data-feed-more]) [data-site-footer] {
+  display: none;
+}
+
+/* Phones: one ad per screen, swiped like reels. This is the default view and
+ * "single"; the view button still switches to the compact lists.
+ */
+@media (width < 40rem) {
+  html:has(.listing-grid:is([data-view="auto"], [data-view="single"])) {
+    /* Header and sticky toolbar above each ad, tab bar below it */
+    --reel-top: 8.0625rem;
+    --reel-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: var(--reel-top);
+
+    [data-site-footer] {
+      display: none;
+    }
+    [data-feed-top] {
+      scroll-snap-align: start;
+    }
+    [data-feed-end] {
+      scroll-snap-align: end;
+      padding-bottom: var(--reel-bottom);
+    }
+    /* Stays put, so the ad never has a gap under it */
+    .site-tab-bar {
+      translate: none;
+    }
+
+    .listing-grid {
+      gap: 0.5rem;
+
+      > li {
+        height: calc(100svh - var(--reel-top) - var(--reel-bottom) - 0.5rem);
+        min-height: 22rem;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+      }
+      > li > div,
+      .group\/card {
+        height: 100%;
+      }
+      /* The whole photo on a dark stage: cars are never cropped */
+      [data-card-photo] {
+        aspect-ratio: auto;
+        flex: 1;
+        min-height: 0;
+        background-color: var(--ink);
+        img {
+          object-fit: contain;
+        }
+      }
+      [data-card-body] {
+        flex: none;
+        /* Clear of the floating buttons */
+        padding-inline-end: 5rem;
+      }
+    }
+  }
+}

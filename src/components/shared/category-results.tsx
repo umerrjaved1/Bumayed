@@ -92,44 +92,50 @@ export async function CategoryResults({
 
   return (
     <div>
-      <PageHeader
-        title={tc(category)}
-        description={tc(`${category}Description`)}
-        breadcrumb={[{ label: tn("home"), href: "/" }, { label: tc(category) }]}
-      >
-        {/* Category switcher: underlined tabs, current one carries the result count */}
-        <nav
-          aria-label={tr("browse")}
-          className="-mx-4 scrollbar-none overflow-x-auto px-4 sm:mx-0 sm:px-0"
+      {/* Where a swipe back up from the first ad lands (globals.css) */}
+      <div data-feed-top="">
+        <PageHeader
+          title={tc(category)}
+          description={tc(`${category}Description`)}
+          breadcrumb={[
+            { label: tn("home"), href: "/" },
+            { label: tc(category) },
+          ]}
         >
-          <ul className="flex min-w-max gap-1 border-b">
-            {CATEGORIES.map((c) => {
-              const Icon = CATEGORY_ICONS[c];
-              return (
-                <li key={c}>
-                  <Link
-                    href={`/${c}`}
-                    aria-current={c === category ? "page" : undefined}
-                    className={
-                      c === category
-                        ? "-mb-px inline-flex h-11 items-center gap-2 border-b-2 border-accent px-3 text-sm font-semibold text-foreground"
-                        : "-mb-px inline-flex h-11 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-                    }
-                  >
-                    <Icon className="size-4" aria-hidden />
-                    {tc(c)}
-                    {c === category && (
-                      <span className="rounded-md bg-primary/[0.08] px-1.5 py-0.5 text-xs font-semibold text-primary tabular-nums">
-                        {total}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </PageHeader>
+          {/* Category switcher: underlined tabs, current one carries the result count */}
+          <nav
+            aria-label={tr("browse")}
+            className="-mx-4 scrollbar-none overflow-x-auto px-4 sm:mx-0 sm:px-0"
+          >
+            <ul className="flex min-w-max gap-1 border-b">
+              {CATEGORIES.map((c) => {
+                const Icon = CATEGORY_ICONS[c];
+                return (
+                  <li key={c}>
+                    <Link
+                      href={`/${c}`}
+                      aria-current={c === category ? "page" : undefined}
+                      className={
+                        c === category
+                          ? "-mb-px inline-flex h-11 items-center gap-2 border-b-2 border-accent px-3 text-sm font-semibold text-foreground"
+                          : "-mb-px inline-flex h-11 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                      }
+                    >
+                      <Icon className="size-4" aria-hidden />
+                      {tc(c)}
+                      {c === category && (
+                        <span className="rounded-md bg-primary/[0.08] px-1.5 py-0.5 text-xs font-semibold text-primary tabular-nums">
+                          {total}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </PageHeader>
+      </div>
 
       <div className="container-page grid gap-8 pb-16 lg:mt-8 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="hidden lg:block" aria-label={tr("filtersTitle")}>
