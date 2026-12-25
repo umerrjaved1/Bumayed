@@ -136,6 +136,9 @@ export function ListingFeed({
 
       <div
         ref={sentinel}
+        // Keeps the site footer away while there is more to load (globals.css).
+        data-feed-more={hasMore || undefined}
+        data-feed-end=""
         className="mt-8 flex min-h-11 flex-col items-center justify-center gap-2 text-sm text-muted-foreground"
         aria-live="polite"
       >

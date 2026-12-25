@@ -10,10 +10,7 @@ import { CATEGORY_ICONS } from "@/components/shared/category-icons";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { MobileNumberBadge } from "@/components/shared/mobile-number-badge";
 import { PlateBadge } from "@/components/shared/plate-badge";
-import {
-  formatMobile,
-  operatorName,
-} from "@/modules/listings/mobile-numbers";
+import { formatMobile, operatorName } from "@/modules/listings/mobile-numbers";
 import { SaveHeart } from "@/components/shared/save-heart";
 import { formatLocale, isArabic } from "@/lib/locale";
 import type { ListingPublicDto } from "@/modules/listings/types";
@@ -99,25 +96,25 @@ export function ListingCard({
     : mobile
       ? [operatorName(mobile.operator, locale), tm(`plan.${mobile.plan}`)]
       : property
-      ? [
-          tpr(`type.${property.type}`),
-          ...(property.bedrooms != null
-            ? [tpr("bedsCount", { count: property.bedrooms })]
-            : []),
-          ...(property.bathrooms != null
-            ? [tpr("bathsCount", { count: property.bathrooms })]
-            : []),
-          `${nf.format(property.areaValue)} ${tpr(`unit.${property.areaUnit}`)}`,
-        ]
-      : [
-          new Intl.NumberFormat(formatLocale(locale), {
-            useGrouping: false,
-            numberingSystem: "latn",
-          }).format(listing.year),
-          ...(listing.mileageKm != null
-            ? [`${nf.format(listing.mileageKm)} ${t("km")}`]
-            : []),
-        ];
+        ? [
+            tpr(`type.${property.type}`),
+            ...(property.bedrooms != null
+              ? [tpr("bedsCount", { count: property.bedrooms })]
+              : []),
+            ...(property.bathrooms != null
+              ? [tpr("bathsCount", { count: property.bathrooms })]
+              : []),
+            `${nf.format(property.areaValue)} ${tpr(`unit.${property.areaUnit}`)}`,
+          ]
+        : [
+            new Intl.NumberFormat(formatLocale(locale), {
+              useGrouping: false,
+              numberingSystem: "latn",
+            }).format(listing.year),
+            ...(listing.mileageKm != null
+              ? [`${nf.format(listing.mileageKm)} ${t("km")}`]
+              : []),
+          ];
 
   return (
     <div className="group/card relative h-full">
@@ -127,7 +124,10 @@ export function ListingCard({
       >
         <article className="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow] duration-200 group-hover/card:border-primary/25 group-hover/card:shadow-raised in-data-[view=row]:flex-row">
           {/* Photo: one fixed ratio everywhere so grids line up */}
-          <div className="relative aspect-[4/3] overflow-hidden bg-muted in-data-[view=row]:w-1/2 in-data-[view=row]:shrink-0 sm:in-data-[view=row]:aspect-[16/10] sm:in-data-[view=single]:aspect-video">
+          <div
+            data-card-photo=""
+            className="relative aspect-[4/3] overflow-hidden bg-muted in-data-[view=row]:w-1/2 in-data-[view=row]:shrink-0 sm:in-data-[view=row]:aspect-[16/10] sm:in-data-[view=single]:aspect-video"
+          >
             {plate ? (
               <div className="grid h-full place-items-center bg-[linear-gradient(135deg,var(--surface),var(--secondary))]">
                 {/* Half a phone is narrower than the plate, so shrink it there */}
@@ -222,7 +222,10 @@ export function ListingCard({
           </div>
 
           {/* Body: price first, then title, then specs */}
-          <div className="flex min-w-0 flex-1 flex-col p-3.5 max-sm:in-data-[view=row]:p-2.5 sm:p-4 sm:in-data-[view=row]:p-6">
+          <div
+            data-card-body=""
+            className="flex min-w-0 flex-1 flex-col p-3.5 max-sm:in-data-[view=row]:p-2.5 sm:p-4 sm:in-data-[view=row]:p-6"
+          >
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <PriceDisplay
                 // Older "Recently viewed" entries saved before countries existed are in dirhams.
